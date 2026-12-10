@@ -67,10 +67,10 @@ func (t *Toolsets) RegisterCreateNamespace(s *mcp.Server, perms map[string]ToolP
 	}) (*mcp.CallToolResult, any, error) {
 		annotations := map[string]string{}
 		if args.DisplayName != "" {
-			annotations["openchoreo.dev/display-name"] = args.DisplayName
+			annotations["openriti.dev/display-name"] = args.DisplayName
 		}
 		if args.Description != "" {
-			annotations["openchoreo.dev/description"] = args.Description
+			annotations["openriti.dev/description"] = args.Description
 		}
 
 		createReq := &gen.CreateNamespaceJSONRequestBody{

@@ -18,7 +18,7 @@ import (
 func predicateTestPlane() *openchoreov1alpha1.DataPlane {
 	return &openchoreov1alpha1.DataPlane{ObjectMeta: metav1.ObjectMeta{
 		Name: "dp", Namespace: "ns", Generation: 1, ResourceVersion: "1",
-		Finalizers: []string{"openchoreo.dev/dataplane-cleanup"},
+		Finalizers: []string{"openriti.dev/dataplane-cleanup"},
 	}}
 }
 

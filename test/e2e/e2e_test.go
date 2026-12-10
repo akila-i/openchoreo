@@ -41,22 +41,22 @@ var _ = Describe("Platform Health", Ordered, Label("tier1"), func() {
 
 	Context("CRDs", func() {
 		crds := []string{
-			"projects.openchoreo.dev",
-			"components.openchoreo.dev",
-			"componenttypes.openchoreo.dev",
-			"clustercomponenttypes.openchoreo.dev",
-			"traits.openchoreo.dev",
-			"clustertraits.openchoreo.dev",
-			"environments.openchoreo.dev",
-			"dataplanes.openchoreo.dev",
-			"clusterdataplanes.openchoreo.dev",
-			"deploymentpipelines.openchoreo.dev",
-			"componentreleases.openchoreo.dev",
-			"releasebindings.openchoreo.dev",
-			"renderedreleases.openchoreo.dev",
-			"workloads.openchoreo.dev",
-			"workflows.openchoreo.dev",
-			"clusterworkflows.openchoreo.dev",
+			"projects.openriti.dev",
+			"components.openriti.dev",
+			"componenttypes.openriti.dev",
+			"clustercomponenttypes.openriti.dev",
+			"traits.openriti.dev",
+			"clustertraits.openriti.dev",
+			"environments.openriti.dev",
+			"dataplanes.openriti.dev",
+			"clusterdataplanes.openriti.dev",
+			"deploymentpipelines.openriti.dev",
+			"componentreleases.openriti.dev",
+			"releasebindings.openriti.dev",
+			"renderedreleases.openriti.dev",
+			"workloads.openriti.dev",
+			"workflows.openriti.dev",
+			"clusterworkflows.openriti.dev",
 		}
 
 		for _, crd := range crds {

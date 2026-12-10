@@ -21,11 +21,11 @@ func watchTestRelease() *openchoreov1alpha1.RenderedRelease {
 			Namespace:       "default",
 			ResourceVersion: "10",
 			Generation:      2,
-			Labels:          map[string]string{"openchoreo.dev/component": "c"},
+			Labels:          map[string]string{"openriti.dev/component": "c"},
 			Annotations:     map[string]string{"example.com/note": "a"},
 			Finalizers:      []string{DataPlaneCleanupFinalizer},
 			OwnerReferences: []metav1.OwnerReference{{
-				APIVersion: "openchoreo.dev/v1alpha1", Kind: "ReleaseBinding", Name: "binding", UID: "uid-1",
+				APIVersion: "openriti.dev/v1alpha1", Kind: "ReleaseBinding", Name: "binding", UID: "uid-1",
 			}},
 		},
 	}
@@ -71,7 +71,7 @@ func TestIgnoreStatusOnlyUpdates(t *testing.T) {
 			name: "label change passes",
 			mutate: func(n *openchoreov1alpha1.RenderedRelease) {
 				n.ResourceVersion = "11"
-				n.Labels["openchoreo.dev/component"] = "d"
+				n.Labels["openriti.dev/component"] = "d"
 			},
 			want: true,
 		},

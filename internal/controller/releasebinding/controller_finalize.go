@@ -21,7 +21,7 @@ import (
 
 const (
 	// ReleaseBindingFinalizer is the finalizer that ensures Releases are deleted before ReleaseBinding
-	ReleaseBindingFinalizer = "openchoreo.dev/releasebinding-cleanup"
+	ReleaseBindingFinalizer = "openriti.dev/releasebinding-cleanup"
 )
 
 // ensureFinalizer ensures that the finalizer is added to the ReleaseBinding.

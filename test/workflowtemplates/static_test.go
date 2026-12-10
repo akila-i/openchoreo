@@ -386,9 +386,9 @@ func TestGenerateWorkload_SharedContract(t *testing.T) {
 				`RESPONSE=$(curl`,
 				`-X POST "${API_URL}/api/v1/namespaces/${NAMESPACE_NAME}/workloads"`,
 				`-d @"${WORKLOAD_JSON}"`,
-				"-eq 409",                 // conflict handling
-				".spec.container.image",   // image-only merge on auto-generated
-				"openchoreo.dev/workload", // WorkflowRun annotation
+				"-eq 409",               // conflict handling
+				".spec.container.image", // image-only merge on auto-generated
+				"openriti.dev/workload", // WorkflowRun annotation
 				"workload-from-source",
 				"readlink -f",
 				"resolves outside the repository",

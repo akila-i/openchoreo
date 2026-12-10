@@ -316,7 +316,7 @@ func (s *AlertService) checkAlertSuppression(ctx context.Context, ruleName, rule
 	}
 
 	since := time.Now().UTC().Add(-s.config.Alerting.AlertSuppressionWindow)
-	componentUID := alertRule.Labels[labels.LabelKeyComponentUID]
+	componentUID := labels.Get(alertRule.Labels, labels.LabelKeyComponentUID)
 	if componentUID == "" {
 		s.logger.Warn("Skipping suppression check: component UID label is missing",
 			"ruleName", ruleName, "ruleNamespace", ruleNamespace)
@@ -367,15 +367,15 @@ func (s *AlertService) buildAlertDetails(req internalgen.AlertWebhookRequest, al
 		AlertThreshold:   strconv.FormatInt(alertRule.Spec.Condition.Threshold, 10),
 		AlertValue:       alertValue,
 		AlertType:        string(alertRule.Spec.Source.Type),
-		Namespace:        alertRule.Labels[labels.LabelKeyNamespaceName],
-		ComponentID:      alertRule.Labels[labels.LabelKeyComponentUID],
-		EnvironmentID:    alertRule.Labels[labels.LabelKeyEnvironmentUID],
-		ProjectID:        alertRule.Labels[labels.LabelKeyProjectUID],
-		Component:        alertRule.Labels[labels.LabelKeyComponentName],
-		Project:          alertRule.Labels[labels.LabelKeyProjectName],
-		Environment:      alertRule.Labels[labels.LabelKeyEnvironmentName],
-		ReleaseLine:      alertRule.Labels[labels.LabelKeyReleaseLine],
-		ReleaseLineID:    alertRule.Labels[labels.LabelKeyReleaseLineUID],
+		Namespace:        labels.Get(alertRule.Labels, labels.LabelKeyNamespaceName),
+		ComponentID:      labels.Get(alertRule.Labels, labels.LabelKeyComponentUID),
+		EnvironmentID:    labels.Get(alertRule.Labels, labels.LabelKeyEnvironmentUID),
+		ProjectID:        labels.Get(alertRule.Labels, labels.LabelKeyProjectUID),
+		Component:        labels.Get(alertRule.Labels, labels.LabelKeyComponentName),
+		Project:          labels.Get(alertRule.Labels, labels.LabelKeyProjectName),
+		Environment:      labels.Get(alertRule.Labels, labels.LabelKeyEnvironmentName),
+		ReleaseLine:      labels.Get(alertRule.Labels, labels.LabelKeyReleaseLine),
+		ReleaseLineID:    labels.Get(alertRule.Labels, labels.LabelKeyReleaseLineUID),
 	}
 
 	alertDetails.NotificationChannels = make([]string, 0, len(alertRule.Spec.Actions.Notifications.Channels))
@@ -584,7 +584,7 @@ func (s *AlertService) getNotificationChannelConfig(ctx context.Context, namespa
 	if err := s.k8sClient.Get(ctx, key, configMap); err != nil {
 		return nil, channelLookupError(fmt.Errorf("failed to get notification channel ConfigMap %s: %w", key, err))
 	}
-	if configMap.Labels[labels.LabelKeyNotificationChannelName] != channelName {
+	if labels.Get(configMap.Labels, labels.LabelKeyNotificationChannelName) != channelName {
 		return nil, fmt.Errorf("notification channel ConfigMap %s is not labeled %s=%s", key, labels.LabelKeyNotificationChannelName, channelName)
 	}
 
@@ -592,7 +592,7 @@ func (s *AlertService) getNotificationChannelConfig(ctx context.Context, namespa
 	if err := s.k8sClient.Get(ctx, key, secret); err != nil {
 		return nil, channelLookupError(fmt.Errorf("failed to get notification channel Secret %s: %w", key, err))
 	}
-	if secret.Labels[labels.LabelKeyNotificationChannelName] != channelName {
+	if labels.Get(secret.Labels, labels.LabelKeyNotificationChannelName) != channelName {
 		return nil, fmt.Errorf("notification channel Secret %s is not labeled %s=%s", key, labels.LabelKeyNotificationChannelName, channelName)
 	}
 

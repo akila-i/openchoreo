@@ -13,12 +13,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /validate-openchoreo-dev-v1alpha1-authzrolebinding
+      path: /validate-openriti-dev-v1alpha1-authzrolebinding
   failurePolicy: Fail
   name: vauthzrolebinding-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -33,12 +33,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /validate-openchoreo-dev-v1alpha1-clusterauthzrolebinding
+      path: /validate-openriti-dev-v1alpha1-clusterauthzrolebinding
   failurePolicy: Fail
   name: vclusterauthzrolebinding-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -53,12 +53,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /validate-openchoreo-dev-v1alpha1-component
+      path: /validate-openriti-dev-v1alpha1-component
   failurePolicy: Fail
   name: vcomponent-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -73,12 +73,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /validate-openchoreo-dev-v1alpha1-componentrelease
+      path: /validate-openriti-dev-v1alpha1-componentrelease
   failurePolicy: Fail
   name: vcomponentrelease-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -93,12 +93,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /validate-openchoreo-dev-v1alpha1-clustercomponenttype
+      path: /validate-openriti-dev-v1alpha1-clustercomponenttype
   failurePolicy: Fail
   name: vclustercomponenttype-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -113,12 +113,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /validate-openchoreo-dev-v1alpha1-componenttype
+      path: /validate-openriti-dev-v1alpha1-componenttype
   failurePolicy: Fail
   name: vcomponenttype-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -133,12 +133,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /validate-openchoreo-dev-v1alpha1-releasebinding
+      path: /validate-openriti-dev-v1alpha1-releasebinding
   failurePolicy: Fail
   name: vreleasebinding-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -153,12 +153,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /validate-openchoreo-dev-v1alpha1-resourcerelease
+      path: /validate-openriti-dev-v1alpha1-resourcerelease
   failurePolicy: Fail
   name: vresourcerelease-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -173,12 +173,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /validate-openchoreo-dev-v1alpha1-endpointtype
+      path: /validate-openriti-dev-v1alpha1-endpointtype
   failurePolicy: Fail
   name: vendpointtype-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -193,12 +193,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /validate-openchoreo-dev-v1alpha1-clusterendpointtype
+      path: /validate-openriti-dev-v1alpha1-clusterendpointtype
   failurePolicy: Fail
   name: vclusterendpointtype-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -213,12 +213,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /validate-openchoreo-dev-v1alpha1-endpointrelease
+      path: /validate-openriti-dev-v1alpha1-endpointrelease
   failurePolicy: Fail
   name: vendpointrelease-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -233,12 +233,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /validate-openchoreo-dev-v1alpha1-resourcetype
+      path: /validate-openriti-dev-v1alpha1-resourcetype
   failurePolicy: Fail
   name: vresourcetype-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -253,12 +253,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /validate-openchoreo-dev-v1alpha1-clusterresourcetype
+      path: /validate-openriti-dev-v1alpha1-clusterresourcetype
   failurePolicy: Fail
   name: vclusterresourcetype-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -273,12 +273,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /validate-openchoreo-dev-v1alpha1-trait
+      path: /validate-openriti-dev-v1alpha1-trait
   failurePolicy: Fail
   name: vtrait-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -293,12 +293,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /validate-openchoreo-dev-v1alpha1-workflow
+      path: /validate-openriti-dev-v1alpha1-workflow
   failurePolicy: Fail
   name: vworkflow-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -313,12 +313,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /validate-openchoreo-dev-v1alpha1-clusterworkflow
+      path: /validate-openriti-dev-v1alpha1-clusterworkflow
   failurePolicy: Fail
   name: vclusterworkflow-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -333,12 +333,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /validate-openchoreo-dev-v1alpha1-workload
+      path: /validate-openriti-dev-v1alpha1-workload
   failurePolicy: Fail
   name: vworkload-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:

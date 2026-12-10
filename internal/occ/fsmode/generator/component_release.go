@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	componentReleaseAPIVersion = "openchoreo.dev/v1alpha1"
+	componentReleaseAPIVersion = "openriti.dev/v1alpha1"
 	componentReleaseKind       = "ComponentRelease"
 )
 

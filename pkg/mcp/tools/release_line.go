@@ -71,7 +71,7 @@ func (a releaseLineArgs) toReleaseLine(name string) (*gen.ReleaseLine, error) {
 	}
 	metadata := map[string]any{"name": name}
 	if a.Description != "" {
-		metadata["annotations"] = map[string]any{"openchoreo.dev/description": a.Description}
+		metadata["annotations"] = map[string]any{"openriti.dev/description": a.Description}
 	}
 	raw, err := json.Marshal(map[string]any{"metadata": metadata, "spec": spec})
 	if err != nil {

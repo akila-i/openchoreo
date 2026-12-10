@@ -92,7 +92,7 @@ var _ = Describe("Connection Resolution", Ordered, Label("tier1"), func() {
 			kubeContext,
 			"get", "renderedrelease",
 			"-n", cpNs,
-			"-l", fmt.Sprintf("openchoreo.dev/component=%s,openchoreo.dev/environment=development", componentName),
+			"-l", fmt.Sprintf("openriti.dev/component=%s,openriti.dev/environment=development", componentName),
 			"-o", "json",
 		)
 		Expect(err).NotTo(HaveOccurred(), "failed to get RenderedRelease for %s", componentName)

@@ -31,7 +31,7 @@ import (
 const (
 	testExportNamespace = "acme"
 	testExportName      = "sample"
-	testExportVersion   = "openchoreo.dev/v1alpha1"
+	testExportVersion   = "openriti.dev/v1alpha1"
 )
 
 func manifestResource(kind string) Resource {

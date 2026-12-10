@@ -18,7 +18,7 @@ import (
 )
 
 const expectedLineWorkloadYAML = `
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Workload
 metadata:
   name: my-svc-next-1ddb7a65-workload
@@ -38,7 +38,7 @@ func setupRepoWithReleaseLine(t *testing.T, withLineWorkload bool) string {
 	repoDir := setupRepoWithWorkload(t)
 
 	testutil.WriteYAML(t, repoDir, "projects/myproj/components/my-svc/release-line-next.yaml", `
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ReleaseLine
 metadata:
   name: next
@@ -50,7 +50,7 @@ spec:
 `)
 	if withLineWorkload {
 		testutil.WriteYAML(t, repoDir, "projects/myproj/components/my-svc/next/workload.yaml", `
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Workload
 metadata:
   name: my-svc-next-1ddb7a65-workload

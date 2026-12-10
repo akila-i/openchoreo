@@ -10,13 +10,13 @@
 #   kubectl apply -f samples/getting-started/all.yaml
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterProjectType
 metadata:
   name: default
   annotations:
-    openchoreo.dev/display-name: Default Project Type
-    openchoreo.dev/description: >-
+    openriti.dev/display-name: Default Project Type
+    openriti.dev/description: >-
       Minimal project type that provisions only the cell namespace per
       environment. Per-environment labels and annotations can be added
       to the namespace via ProjectReleaseBinding.spec.environmentConfigs
@@ -24,7 +24,7 @@ metadata:
       template when no additional shared infrastructure (NetworkPolicies,
       ResourceQuotas, baseline RBAC) is needed.
   labels:
-    openchoreo.dev/name: default
+    openriti.dev/name: default
 spec:
   environmentConfigs:
     openAPIV3Schema:
@@ -51,16 +51,16 @@ spec:
           annotations: ${environmentConfigs.namespaceAnnotations}
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Project
 metadata:
   name: default
   namespace: default
   annotations:
-    openchoreo.dev/display-name: Default Project
-    openchoreo.dev/description: Your first project to get started
+    openriti.dev/display-name: Default Project
+    openriti.dev/description: Your first project to get started
   labels:
-    openchoreo.dev/name: default
+    openriti.dev/name: default
 spec:
   deploymentPipelineRef:
     name: default
@@ -74,56 +74,56 @@ spec:
 # with the latest ProjectRelease. Advancing it afterwards (promotion) is
 # manual.
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ProjectReleaseBinding
 metadata:
   name: default-development
   namespace: default
   labels:
-    openchoreo.dev/project: default
-    openchoreo.dev/environment: development
+    openriti.dev/project: default
+    openriti.dev/environment: development
 spec:
   owner:
     projectName: default
   environment: development
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ProjectReleaseBinding
 metadata:
   name: default-staging
   namespace: default
   labels:
-    openchoreo.dev/project: default
-    openchoreo.dev/environment: staging
+    openriti.dev/project: default
+    openriti.dev/environment: staging
 spec:
   owner:
     projectName: default
   environment: staging
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ProjectReleaseBinding
 metadata:
   name: default-production
   namespace: default
   labels:
-    openchoreo.dev/project: default
-    openchoreo.dev/environment: production
+    openriti.dev/project: default
+    openriti.dev/environment: production
 spec:
   owner:
     projectName: default
   environment: production
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: DeploymentPipeline
 metadata:
   name: default
   namespace: default
   annotations:
-    openchoreo.dev/display-name: Default Pipeline
-    openchoreo.dev/description: Standard deployment pipeline with dev, staging, and prod environments
+    openriti.dev/display-name: Default Pipeline
+    openriti.dev/description: Standard deployment pipeline with dev, staging, and prod environments
   labels:
-    openchoreo.dev/name: default
+    openriti.dev/name: default
 spec:
   promotionPaths:
     - sourceEnvironmentRef:
@@ -136,48 +136,48 @@ spec:
         - name: production
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Environment
 metadata:
   name: development
   namespace: default
   annotations:
-    openchoreo.dev/display-name: Development
-    openchoreo.dev/description: Development
+    openriti.dev/display-name: Development
+    openriti.dev/description: Development
   labels:
-    openchoreo.dev/name: development
+    openriti.dev/name: development
 spec:
   dataPlaneRef:
     kind: ClusterDataPlane
     name: default
   isProduction: false
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Environment
 metadata:
   name: staging
   namespace: default
   annotations:
-    openchoreo.dev/display-name: Staging
-    openchoreo.dev/description: Staging
+    openriti.dev/display-name: Staging
+    openriti.dev/description: Staging
   labels:
-    openchoreo.dev/name: staging
+    openriti.dev/name: staging
 spec:
   dataPlaneRef:
     kind: ClusterDataPlane
     name: default
   isProduction: false
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Environment
 metadata:
   name: production
   namespace: default
   annotations:
-    openchoreo.dev/display-name: Production
-    openchoreo.dev/description: Production
+    openriti.dev/display-name: Production
+    openriti.dev/description: Production
   labels:
-    openchoreo.dev/name: production
+    openriti.dev/name: production
 spec:
   dataPlaneRef:
     kind: ClusterDataPlane
@@ -185,12 +185,12 @@ spec:
   isProduction: true
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterComponentType
 metadata:
   name: worker
   annotations:
-    openchoreo.dev/description: "A long-running background or event-driven component with no endpoints"
+    openriti.dev/description: "A long-running background or event-driven component with no endpoints"
 spec:
   workloadType: deployment
 
@@ -386,13 +386,13 @@ spec:
                   ${has(file.remoteRef.property) ? file.remoteRef.property : oc_omit()}
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterComponentType
 metadata:
   name: service
   annotations:
-    openchoreo.dev/legacy-endpoints: "true"
-    openchoreo.dev/description: "A long-running request-serving component with one or more endpoints"
+    openriti.dev/legacy-endpoints: "true"
+    openriti.dev/description: "A long-running request-serving component with one or more endpoints"
 spec:
   workloadType: deployment
 
@@ -547,7 +547,7 @@ spec:
         metadata:
           name: '${oc_generate_name(metadata.releaseLineName == "" ? metadata.componentName : metadata.componentLineName, endpoint.key)}'
           namespace: ${metadata.namespace}
-          labels: '${oc_merge(metadata.labels, {"openchoreo.dev/endpoint-name": endpoint.key, "openchoreo.dev/endpoint-visibility": "external"})}'
+          labels: '${oc_merge(metadata.labels, {"openriti.dev/endpoint-name": endpoint.key, "openriti.dev/endpoint-visibility": "external"})}'
         spec:
           parentRefs:
             - name: ${gateway.ingress.external.name}
@@ -591,7 +591,7 @@ spec:
         metadata:
           name: '${oc_generate_name(metadata.releaseLineName == "" ? metadata.componentName : metadata.componentLineName, endpoint.key, "internal")}'
           namespace: ${metadata.namespace}
-          labels: '${oc_merge(metadata.labels, {"openchoreo.dev/endpoint-name": endpoint.key, "openchoreo.dev/endpoint-visibility": "internal"})}'
+          labels: '${oc_merge(metadata.labels, {"openriti.dev/endpoint-name": endpoint.key, "openriti.dev/endpoint-visibility": "internal"})}'
         spec:
           parentRefs:
             - name: ${gateway.ingress.internal.name}
@@ -687,13 +687,13 @@ spec:
                   ${has(file.remoteRef.property) ? file.remoteRef.property : oc_omit()}
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterComponentType
 metadata:
   name: web-application
   annotations:
-    openchoreo.dev/legacy-endpoints: "true"
-    openchoreo.dev/description: "A long-running component that serves web requests and exposes at least one HTTP endpoint"
+    openriti.dev/legacy-endpoints: "true"
+    openriti.dev/description: "A long-running component that serves web requests and exposes at least one HTTP endpoint"
 spec:
   workloadType: deployment
 
@@ -837,7 +837,7 @@ spec:
         metadata:
           name: '${oc_generate_name(metadata.releaseLineName == "" ? metadata.componentName : metadata.componentLineName, endpoint.key)}'
           namespace: ${metadata.namespace}
-          labels: '${oc_merge(metadata.labels, {"openchoreo.dev/endpoint-name": endpoint.key, "openchoreo.dev/endpoint-visibility": "external"})}'
+          labels: '${oc_merge(metadata.labels, {"openriti.dev/endpoint-name": endpoint.key, "openriti.dev/endpoint-visibility": "external"})}'
         spec:
           parentRefs:
             - name: ${gateway.ingress.external.name}
@@ -859,7 +859,7 @@ spec:
         metadata:
           name: '${oc_generate_name(metadata.releaseLineName == "" ? metadata.componentName : metadata.componentLineName, endpoint.key, "internal")}'
           namespace: ${metadata.namespace}
-          labels: '${oc_merge(metadata.labels, {"openchoreo.dev/endpoint-name": endpoint.key, "openchoreo.dev/endpoint-visibility": "internal"})}'
+          labels: '${oc_merge(metadata.labels, {"openriti.dev/endpoint-name": endpoint.key, "openriti.dev/endpoint-visibility": "internal"})}'
         spec:
           parentRefs:
             - name: ${gateway.ingress.internal.name}
@@ -945,12 +945,12 @@ spec:
                   ${has(file.remoteRef.property) ? file.remoteRef.property : oc_omit()}
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterComponentType
 metadata:
   name: scheduled-task
   annotations:
-    openchoreo.dev/description: "A component that runs to completion on a schedule"
+    openriti.dev/description: "A component that runs to completion on a schedule"
 spec:
   workloadType: cronjob
 
@@ -1166,13 +1166,13 @@ spec:
                   ${has(file.remoteRef.property) ? file.remoteRef.property : oc_omit()}
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterResourceType
 metadata:
   name: postgres
   annotations:
-    openchoreo.dev/local-dev-addresses: client=outputs.host:outputs.port
-    openchoreo.dev/description: >-
+    openriti.dev/local-dev-addresses: client=outputs.host:outputs.port
+    openriti.dev/description: >-
       In-cluster PostgreSQL database backed by a single-replica StatefulSet.
       Storage defaults to ephemeral (emptyDir), for demonstration purposes
       only; set environmentConfigs.persistenceEnabled to back it with a PVC
@@ -1587,13 +1587,13 @@ spec:
                   port: 8080
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterResourceType
 metadata:
   name: valkey
   annotations:
-    openchoreo.dev/local-dev-addresses: client=outputs.host:outputs.port
-    openchoreo.dev/description: >-
+    openriti.dev/local-dev-addresses: client=outputs.host:outputs.port
+    openriti.dev/description: >-
       In-cluster Valkey cache (Redis-protocol-compatible) backed by a
       single-replica StatefulSet. In-memory only; data is lost on pod restart.
       For demonstration purposes only.
@@ -1842,13 +1842,13 @@ spec:
                   port: 8081
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterResourceType
 metadata:
   name: nats
   annotations:
-    openchoreo.dev/local-dev-addresses: client=outputs.host:outputs.port
-    openchoreo.dev/description: >-
+    openriti.dev/local-dev-addresses: client=outputs.host:outputs.port
+    openriti.dev/description: >-
       In-cluster NATS Core pub/sub server (no JetStream) backed by a
       single-replica Deployment. Stateless and in-memory; for demonstration
       purposes only. Token-based auth on the client port; the monitoring
@@ -2035,14 +2035,14 @@ spec:
                   port: 8222
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterWorkflow
 metadata:
   name: paketo-buildpacks-builder
   labels:
-    openchoreo.dev/workflow-type: "component"
+    openriti.dev/workflow-type: "component"
   annotations:
-    openchoreo.dev/description: "Supports building Java, Node.js, Python, Go, .NET, Ruby, PHP, and more. See https://paketo.io/docs/"
+    openriti.dev/description: "Supports building Java, Node.js, Python, Go, .NET, Ruby, PHP, and more. See https://paketo.io/docs/"
 spec:
   workflowPlaneRef:
     kind: ClusterWorkflowPlane
@@ -2112,13 +2112,13 @@ spec:
       arguments:
         parameters:
           - name: component-name
-            value: ${metadata.labels['openchoreo.dev/component']}
+            value: ${metadata.labels['openriti.dev/component']}
           - name: project-name
-            value: ${metadata.labels['openchoreo.dev/project']}
+            value: ${metadata.labels['openriti.dev/project']}
           - name: workflowrun-name
             value: ${metadata.workflowRunName}
           - name: release-line
-            value: "${'openchoreo.dev/release-line' in metadata.labels ? metadata.labels['openchoreo.dev/release-line'] : ''}"
+            value: "${'openriti.dev/release-line' in metadata.labels ? metadata.labels['openriti.dev/release-line'] : ''}"
           - name: namespace-name
             value: ${metadata.namespaceName}
           - name: git-repo
@@ -2133,9 +2133,9 @@ spec:
             value: ${parameters.buildEnv}
           # PE-controlled parameters
           - name: image-name
-            value: ${metadata.namespaceName}-${metadata.labels['openchoreo.dev/project']}-${metadata.labels['openchoreo.dev/component']}
+            value: ${metadata.namespaceName}-${metadata.labels['openriti.dev/project']}-${metadata.labels['openriti.dev/component']}
           - name: image-tag
-            value: "${'openchoreo.dev/release-line' in metadata.labels ? 'v1-' + metadata.labels['openchoreo.dev/release-line'] : 'v1'}"
+            value: "${'openriti.dev/release-line' in metadata.labels ? 'v1-' + metadata.labels['openriti.dev/release-line'] : 'v1'}"
           - name: git-secret
             value: ${metadata.workflowRunName}-git-secret
           - name: registry-push-secret
@@ -2200,7 +2200,7 @@ spec:
                 storage: 2Gi
   externalRefs:
     - id: git-secret-reference
-      apiVersion: openchoreo.dev/v1alpha1
+      apiVersion: openriti.dev/v1alpha1
       kind: SecretReference
       name: ${parameters.repository.secretRef}
   resources:
@@ -2256,14 +2256,14 @@ spec:
                 property: value
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterWorkflow
 metadata:
   name: gcp-buildpacks-builder
   labels:
-    openchoreo.dev/workflow-type: "component"
+    openriti.dev/workflow-type: "component"
   annotations:
-    openchoreo.dev/description: "Supports building Go, Java, Node.js, Python, and .NET applications. See https://cloud.google.com/docs/buildpacks/overview"
+    openriti.dev/description: "Supports building Go, Java, Node.js, Python, and .NET applications. See https://cloud.google.com/docs/buildpacks/overview"
 spec:
   workflowPlaneRef:
     kind: ClusterWorkflowPlane
@@ -2333,13 +2333,13 @@ spec:
       arguments:
         parameters:
           - name: component-name
-            value: ${metadata.labels['openchoreo.dev/component']}
+            value: ${metadata.labels['openriti.dev/component']}
           - name: project-name
-            value: ${metadata.labels['openchoreo.dev/project']}
+            value: ${metadata.labels['openriti.dev/project']}
           - name: workflowrun-name
             value: ${metadata.workflowRunName}
           - name: release-line
-            value: "${'openchoreo.dev/release-line' in metadata.labels ? metadata.labels['openchoreo.dev/release-line'] : ''}"
+            value: "${'openriti.dev/release-line' in metadata.labels ? metadata.labels['openriti.dev/release-line'] : ''}"
           - name: namespace-name
             value: ${metadata.namespaceName}
           - name: git-repo
@@ -2353,9 +2353,9 @@ spec:
           - name: build-env
             value: ${parameters.buildEnv}
           - name: image-name
-            value: ${metadata.namespaceName}-${metadata.labels['openchoreo.dev/project']}-${metadata.labels['openchoreo.dev/component']}
+            value: ${metadata.namespaceName}-${metadata.labels['openriti.dev/project']}-${metadata.labels['openriti.dev/component']}
           - name: image-tag
-            value: "${'openchoreo.dev/release-line' in metadata.labels ? 'v1-' + metadata.labels['openchoreo.dev/release-line'] : 'v1'}"
+            value: "${'openriti.dev/release-line' in metadata.labels ? 'v1-' + metadata.labels['openriti.dev/release-line'] : 'v1'}"
           - name: git-secret
             value: ${metadata.workflowRunName}-git-secret
           - name: registry-push-secret
@@ -2420,7 +2420,7 @@ spec:
                 storage: 2Gi
   externalRefs:
     - id: git-secret-reference
-      apiVersion: openchoreo.dev/v1alpha1
+      apiVersion: openriti.dev/v1alpha1
       kind: SecretReference
       name: ${parameters.repository.secretRef}
   resources:
@@ -2476,14 +2476,14 @@ spec:
                 property: value
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterWorkflow
 metadata:
   name: ballerina-buildpack-builder
   labels:
-    openchoreo.dev/workflow-type: "component"
+    openriti.dev/workflow-type: "component"
   annotations:
-    openchoreo.dev/description: "Workflow for building applications written in Ballerina"
+    openriti.dev/description: "Workflow for building applications written in Ballerina"
 spec:
   workflowPlaneRef:
     kind: ClusterWorkflowPlane
@@ -2553,13 +2553,13 @@ spec:
       arguments:
         parameters:
           - name: component-name
-            value: ${metadata.labels['openchoreo.dev/component']}
+            value: ${metadata.labels['openriti.dev/component']}
           - name: project-name
-            value: ${metadata.labels['openchoreo.dev/project']}
+            value: ${metadata.labels['openriti.dev/project']}
           - name: workflowrun-name
             value: ${metadata.workflowRunName}
           - name: release-line
-            value: "${'openchoreo.dev/release-line' in metadata.labels ? metadata.labels['openchoreo.dev/release-line'] : ''}"
+            value: "${'openriti.dev/release-line' in metadata.labels ? metadata.labels['openriti.dev/release-line'] : ''}"
           - name: namespace-name
             value: ${metadata.namespaceName}
           - name: git-repo
@@ -2573,9 +2573,9 @@ spec:
           - name: build-env
             value: ${parameters.buildEnv}
           - name: image-name
-            value: ${metadata.namespaceName}-${metadata.labels['openchoreo.dev/project']}-${metadata.labels['openchoreo.dev/component']}
+            value: ${metadata.namespaceName}-${metadata.labels['openriti.dev/project']}-${metadata.labels['openriti.dev/component']}
           - name: image-tag
-            value: "${'openchoreo.dev/release-line' in metadata.labels ? 'v1-' + metadata.labels['openchoreo.dev/release-line'] : 'v1'}"
+            value: "${'openriti.dev/release-line' in metadata.labels ? 'v1-' + metadata.labels['openriti.dev/release-line'] : 'v1'}"
           - name: git-secret
             value: ${metadata.workflowRunName}-git-secret
           - name: registry-push-secret
@@ -2642,7 +2642,7 @@ spec:
                 storage: 2Gi
   externalRefs:
     - id: git-secret-reference
-      apiVersion: openchoreo.dev/v1alpha1
+      apiVersion: openriti.dev/v1alpha1
       kind: SecretReference
       name: ${parameters.repository.secretRef}
   resources:
@@ -2698,14 +2698,14 @@ spec:
                 property: value
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterWorkflow
 metadata:
   name: dockerfile-builder
   labels:
-    openchoreo.dev/workflow-type: "component"
+    openriti.dev/workflow-type: "component"
   annotations:
-    openchoreo.dev/description: "Build with a provided Dockerfile/Containerfile/Podmanfile"
+    openriti.dev/description: "Build with a provided Dockerfile/Containerfile/Podmanfile"
 spec:
   workflowPlaneRef:
     kind: ClusterWorkflowPlane
@@ -2802,13 +2802,13 @@ spec:
       arguments:
         parameters:
           - name: component-name
-            value: ${metadata.labels['openchoreo.dev/component']}
+            value: ${metadata.labels['openriti.dev/component']}
           - name: project-name
-            value: ${metadata.labels['openchoreo.dev/project']}
+            value: ${metadata.labels['openriti.dev/project']}
           - name: workflowrun-name
             value: ${metadata.workflowRunName}
           - name: release-line
-            value: "${'openchoreo.dev/release-line' in metadata.labels ? metadata.labels['openchoreo.dev/release-line'] : ''}"
+            value: "${'openriti.dev/release-line' in metadata.labels ? metadata.labels['openriti.dev/release-line'] : ''}"
           - name: namespace-name
             value: ${metadata.namespaceName}
           - name: git-repo
@@ -2828,9 +2828,9 @@ spec:
           - name: build-args
             value: ${parameters.buildArgs}
           - name: image-name
-            value: ${metadata.namespaceName}-${metadata.labels['openchoreo.dev/project']}-${metadata.labels['openchoreo.dev/component']}
+            value: ${metadata.namespaceName}-${metadata.labels['openriti.dev/project']}-${metadata.labels['openriti.dev/component']}
           - name: image-tag
-            value: "${'openchoreo.dev/release-line' in metadata.labels ? 'v1-' + metadata.labels['openchoreo.dev/release-line'] : 'v1'}"
+            value: "${'openriti.dev/release-line' in metadata.labels ? 'v1-' + metadata.labels['openriti.dev/release-line'] : 'v1'}"
           - name: git-secret
             value: ${metadata.workflowRunName}-git-secret
           - name: registry-push-secret
@@ -2899,7 +2899,7 @@ spec:
                 storage: 2Gi
   externalRefs:
     - id: git-secret-reference
-      apiVersion: openchoreo.dev/v1alpha1
+      apiVersion: openriti.dev/v1alpha1
       kind: SecretReference
       name: ${parameters.repository.secretRef}
   resources:
@@ -2956,7 +2956,7 @@ spec:
 
 ---
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterTrait
 metadata:
   name: observability-alert-rule
@@ -3076,16 +3076,16 @@ spec:
     - targetPlane: observabilityplane
       includeWhen: ${has(dataplane.observabilityPlaneRef)}
       template:
-        apiVersion: openchoreo.dev/v1alpha1
+        apiVersion: openriti.dev/v1alpha1
         kind: ObservabilityAlertRule
         metadata:
           name: ${metadata.name}-${trait.instanceName}
           namespace: ${metadata.namespace}
           labels:
             # Required for observability backends. Automatically populated by the controller.
-            openchoreo.dev/component-uid: ${metadata.componentUID}
-            openchoreo.dev/project-uid: ${metadata.projectUID}
-            openchoreo.dev/environment-uid: ${metadata.environmentUID}
+            openriti.dev/component-uid: ${metadata.componentUID}
+            openriti.dev/project-uid: ${metadata.projectUID}
+            openriti.dev/environment-uid: ${metadata.environmentUID}
         spec:
           name: ${trait.instanceName}
           description: ${parameters.description}
@@ -3113,7 +3113,7 @@ spec:
 
 ---
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterTrait
 metadata:
   name: health-probes
@@ -3434,7 +3434,7 @@ spec:
 
 ---
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterTrait
 metadata:
   name: horizontal-pod-autoscaler
@@ -3575,7 +3575,7 @@ spec:
 
 ---
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterTrait
 metadata:
   name: persistent-volume-claim
@@ -3703,7 +3703,7 @@ spec:
 
 ---
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterTrait
 metadata:
   name: vertical-pod-autoscaler

@@ -51,7 +51,7 @@ func newReconcilerWithObjects(t *testing.T, objs ...client.Object) *Reconciler {
 func newEmailChannel(name, env string) *openchoreov1alpha1.ObservabilityAlertsNotificationChannel {
 	return &openchoreov1alpha1.ObservabilityAlertsNotificationChannel{
 		TypeMeta: metav1.TypeMeta{
-			APIVersion: "openchoreo.dev/v1alpha1",
+			APIVersion: "openriti.dev/v1alpha1",
 			Kind:       "ObservabilityAlertsNotificationChannel",
 		},
 		ObjectMeta: metav1.ObjectMeta{
@@ -76,7 +76,7 @@ func newEmailChannel(name, env string) *openchoreov1alpha1.ObservabilityAlertsNo
 func newWebhookChannel(name, env string) *openchoreov1alpha1.ObservabilityAlertsNotificationChannel { //nolint:unparam // env is parameterized for symmetry with newEmailChannel and future tests
 	return &openchoreov1alpha1.ObservabilityAlertsNotificationChannel{
 		TypeMeta: metav1.TypeMeta{
-			APIVersion: "openchoreo.dev/v1alpha1",
+			APIVersion: "openriti.dev/v1alpha1",
 			Kind:       "ObservabilityAlertsNotificationChannel",
 		},
 		ObjectMeta: metav1.ObjectMeta{

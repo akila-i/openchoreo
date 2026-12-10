@@ -476,7 +476,7 @@ Descriptions are preserved in API responses and can be used by UI generators.
 ### ComponentType with openAPIV3Schema
 
 ```yaml
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ComponentType
 metadata:
   name: service
@@ -530,7 +530,7 @@ spec:
 ### Trait with openAPIV3Schema
 
 ```yaml
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Trait
 metadata:
   name: observability-alert-rule
@@ -584,7 +584,7 @@ spec:
 ### Workflow with openAPIV3Schema
 
 ```yaml
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Workflow
 metadata:
   name: docker

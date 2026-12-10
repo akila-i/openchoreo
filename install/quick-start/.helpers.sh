@@ -794,7 +794,7 @@ create_dataplane_resource() {
     agent_ca=$(kubectl get secret cluster-agent-tls -n "$DATA_PLANE_NS" -o jsonpath='{.data.ca\.crt}' | base64 -d)
 
     kubectl apply -f - >/dev/null <<DPEOF
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterDataPlane
 metadata:
   name: default
@@ -840,7 +840,7 @@ create_workflowplane_resource() {
     agent_ca=$(kubectl get secret cluster-agent-tls -n "$WORKFLOW_PLANE_NS" -o jsonpath='{.data.ca\.crt}' | base64 -d)
 
     kubectl apply -f - >/dev/null <<BPEOF
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterWorkflowPlane
 metadata:
   name: default
@@ -878,7 +878,7 @@ create_observabilityplane_resource() {
     agent_ca=$(kubectl get secret cluster-agent-tls -n "$OBSERVABILITY_NS" -o jsonpath='{.data.ca\.crt}' | base64 -d)
 
     kubectl apply -f - >/dev/null <<OPEOF
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterObservabilityPlane
 metadata:
   name: default
@@ -1322,7 +1322,7 @@ install_default_resources() {
     log_info "Waiting for OpenChoreo CRDs to be ready..."
     local max_attempts=30
     local attempt=0
-    while ! kubectl get crd projects.openchoreo.dev >/dev/null 2>&1; do
+    while ! kubectl get crd projects.openriti.dev >/dev/null 2>&1; do
         attempt=$((attempt + 1))
         if [[ $attempt -ge $max_attempts ]]; then
             log_warning "Timed out waiting for CRDs, skipping default resources"
@@ -1355,7 +1355,7 @@ install_default_resources() {
 label_default_namespace() {
     log_info "Labeling default namespace..."
 
-    if kubectl label namespace default openchoreo.dev/control-plane=true --overwrite >/dev/null 2>&1; then
+    if kubectl label namespace default openriti.dev/control-plane=true --overwrite >/dev/null 2>&1; then
         log_success "Default namespace labeled successfully"
     else
         log_warning "Failed to label default namespace"

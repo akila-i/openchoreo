@@ -118,8 +118,8 @@ func (cp *Component) StartWorkflow(params StartWorkflowParams) error {
 		Parameters:   baseParams,
 		Set:          params.Set,
 		Labels: map[string]string{
-			"openchoreo.dev/component": params.ComponentName,
-			"openchoreo.dev/project":   params.Project,
+			"openriti.dev/component": params.ComponentName,
+			"openriti.dev/project":   params.Project,
 		},
 	})
 }

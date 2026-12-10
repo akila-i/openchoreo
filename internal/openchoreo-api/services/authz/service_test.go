@@ -43,7 +43,7 @@ func newService(t *testing.T) (Service, *authzcoremocks.MockPAP, *authzcoremocks
 // apierrors.IsInvalid → ValidationError branch.
 func newInvalidErr() error {
 	return apierrors.NewInvalid(
-		schema.GroupKind{Group: "openchoreo.dev", Kind: "AuthzRole"},
+		schema.GroupKind{Group: "openriti.dev", Kind: "AuthzRole"},
 		"bad request",
 		field.ErrorList{field.Invalid(field.NewPath("spec"), "x", "must be set")},
 	)

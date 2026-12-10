@@ -109,8 +109,8 @@ metadata:
 spec:
   podSelector:
     matchLabels:
-      openchoreo.dev/component: web-app
-      openchoreo.dev/project: my-project
+      openriti.dev/component: web-app
+      openriti.dev/project: my-project
   policyTypes:
     - Ingress
   ingress:
@@ -162,8 +162,8 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
-              openchoreo.dev/namespace: cp-ns
-              openchoreo.dev/environment: development
+              openriti.dev/namespace: cp-ns
+              openriti.dev/environment: development
       ports:
         - protocol: TCP
           port: 9090
@@ -211,7 +211,7 @@ spec:
         - namespaceSelector: {}
           podSelector:
             matchExpressions:
-              - key: openchoreo.dev/system-component
+              - key: openriti.dev/system-component
                 operator: Exists
       ports:
         - protocol: TCP
@@ -260,7 +260,7 @@ spec:
         - namespaceSelector: {}
           podSelector:
             matchExpressions:
-              - key: openchoreo.dev/system-component
+              - key: openriti.dev/system-component
                 operator: Exists
       ports:
         - protocol: TCP
@@ -323,8 +323,8 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
-              openchoreo.dev/namespace: cp-ns
-              openchoreo.dev/environment: development
+              openriti.dev/namespace: cp-ns
+              openriti.dev/environment: development
       ports:
         - protocol: TCP
           port: 8080
@@ -332,7 +332,7 @@ spec:
         - namespaceSelector: {}
           podSelector:
             matchExpressions:
-              - key: openchoreo.dev/system-component
+              - key: openriti.dev/system-component
                 operator: Exists
       ports:
         - protocol: TCP
@@ -435,8 +435,8 @@ metadata:
 spec:
   endpointSelector:
     matchLabels:
-      openchoreo.dev/component: web-app
-      openchoreo.dev/project: my-project
+      openriti.dev/component: web-app
+      openriti.dev/project: my-project
   ingress:
   - fromEndpoints:
     - {}
@@ -571,7 +571,7 @@ spec:
         - {}
   - fromEndpoints:
     - matchExpressions:
-      - key: openchoreo.dev/system-component
+      - key: openriti.dev/system-component
         operator: Exists
       - key: k8s:io.kubernetes.pod.namespace
         operator: Exists
@@ -630,8 +630,8 @@ spec:
       - key: k8s:io.kubernetes.pod.namespace
         operator: Exists
       matchLabels:
-        openchoreo.dev/namespace: cp-ns
-        openchoreo.dev/environment: development
+        openriti.dev/namespace: cp-ns
+        openriti.dev/environment: development
     toPorts:
     - ports:
       - port: "9090"
@@ -722,7 +722,7 @@ spec:
         - namespaceSelector: {}
           podSelector:
             matchExpressions:
-              - key: openchoreo.dev/system-component
+              - key: openriti.dev/system-component
                 operator: Exists
       ports:
         - protocol: TCP
@@ -750,8 +750,8 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
-              openchoreo.dev/namespace: cp-ns
-              openchoreo.dev/environment: development
+              openriti.dev/namespace: cp-ns
+              openriti.dev/environment: development
       ports:
         - protocol: TCP
           port: 9090
@@ -759,7 +759,7 @@ spec:
         - namespaceSelector: {}
           podSelector:
             matchExpressions:
-              - key: openchoreo.dev/system-component
+              - key: openriti.dev/system-component
                 operator: Exists
       ports:
         - protocol: TCP
@@ -818,7 +818,7 @@ spec:
         - namespaceSelector: {}
           podSelector:
             matchExpressions:
-              - key: openchoreo.dev/system-component
+              - key: openriti.dev/system-component
                 operator: Exists
       ports:
         - protocol: TCP
@@ -876,7 +876,7 @@ spec:
   ingress:
     - fromEndpoints:
         - matchExpressions:
-            - key: openchoreo.dev/system-component
+            - key: openriti.dev/system-component
               operator: Exists
             - key: k8s:io.kubernetes.pod.namespace
               operator: Exists

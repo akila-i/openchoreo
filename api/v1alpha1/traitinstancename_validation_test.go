@@ -22,12 +22,12 @@ import (
 func TestTraitInstanceNameCRDValidations(t *testing.T) {
 	// CRD file -> number of instanceName fields it must carry.
 	crds := map[string]int{
-		"openchoreo.dev_components.yaml":            1, // spec.traits
-		"openchoreo.dev_componenttypes.yaml":        1, // spec.traits
-		"openchoreo.dev_clustercomponenttypes.yaml": 1, // spec.traits
-		"openchoreo.dev_releaselines.yaml":          1, // spec.traits
+		"openriti.dev_components.yaml":            1, // spec.traits
+		"openriti.dev_componenttypes.yaml":        1, // spec.traits
+		"openriti.dev_clustercomponenttypes.yaml": 1, // spec.traits
+		"openriti.dev_releaselines.yaml":          1, // spec.traits
 		// spec.componentProfile.traits and the frozen spec.componentType.spec.traits
-		"openchoreo.dev_componentreleases.yaml": 2,
+		"openriti.dev_componentreleases.yaml": 2,
 	}
 
 	valid := []string{"a", "1", "scaler", "app-logging", "data-storage-2", "a--b", strings.Repeat("a", 63)}

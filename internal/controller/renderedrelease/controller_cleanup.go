@@ -48,7 +48,9 @@ func planCleanup(release *openchoreov1alpha1.RenderedRelease, rendered renderedS
 		switch {
 		case claimed.Has(identity) || hasClaimedLabel(obj):
 			plan.giveBack = append(plan.giveBack, obj)
-		case !rendered.ids.Has(obj.GetLabels()[labels.LabelKeyRenderedReleaseResourceID]):
+		case !rendered.ids.Has(labels.Get(obj.GetLabels(), labels.LabelKeyRenderedReleaseResourceID)),
+			// An openchoreo.dev object is not its openriti.dev form under the same ID.
+			obj.GroupVersionKind().Group == openchoreov1alpha1.LegacyGroupVersion.Group:
 			plan.remove = append(plan.remove, obj)
 		}
 	}
@@ -72,7 +74,7 @@ func renderedSetOf(desired []*unstructured.Unstructured) renderedSet {
 	}
 	for _, obj := range desired {
 		rendered.objects.Insert(identityOf(obj))
-		rendered.ids.Insert(obj.GetLabels()[labels.LabelKeyRenderedReleaseResourceID])
+		rendered.ids.Insert(labels.Get(obj.GetLabels(), labels.LabelKeyRenderedReleaseResourceID))
 	}
 	return rendered
 }
@@ -111,7 +113,7 @@ func (r *Reconciler) deleteResources(ctx context.Context, planeClient client.Cli
 		uid := obj.GetUID()
 		if err := planeClient.Delete(ctx, obj, client.Preconditions{UID: &uid}); err != nil {
 			errs = append(errs, fmt.Errorf("failed to delete stale resource %s: %w",
-				obj.GetLabels()[labels.LabelKeyRenderedReleaseResourceID], err))
+				labels.Get(obj.GetLabels(), labels.LabelKeyRenderedReleaseResourceID), err))
 			if ctx.Err() != nil {
 				break
 			}

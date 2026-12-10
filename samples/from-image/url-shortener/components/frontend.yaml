@@ -1,4 +1,4 @@
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Component
 metadata:
   name: snip-frontend
@@ -29,7 +29,7 @@ spec:
           threshold: 5
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Workload
 metadata:
   name: snip-frontend

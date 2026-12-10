@@ -79,13 +79,13 @@ func TestCreateDeploymentPipeline(t *testing.T) {
 	t.Run("annotation cleanup on empty values", func(t *testing.T) {
 		dpSvc := deploymentpipelinemocks.NewMockService(t)
 		annotations := map[string]string{
-			"openchoreo.dev/display-name": "",
-			"openchoreo.dev/description":  "",
+			"openriti.dev/display-name": "",
+			"openriti.dev/description":  "",
 		}
 		dpSvc.EXPECT().
 			CreateDeploymentPipeline(mock.Anything, testNS, mock.MatchedBy(func(dp *openchoreov1alpha1.DeploymentPipeline) bool {
-				_, hasDisplay := dp.Annotations["openchoreo.dev/display-name"]
-				_, hasDesc := dp.Annotations["openchoreo.dev/description"]
+				_, hasDisplay := dp.Annotations["openriti.dev/display-name"]
+				_, hasDesc := dp.Annotations["openriti.dev/description"]
 				return !hasDisplay && !hasDesc
 			})).
 			Return(makeCreated(), nil)

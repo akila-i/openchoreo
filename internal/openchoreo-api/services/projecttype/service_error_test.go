@@ -30,7 +30,7 @@ func newServiceWithInterceptor(t *testing.T, funcs interceptor.Funcs) Service {
 }
 
 var invalidErr = apierrors.NewInvalid(
-	schema.GroupKind{Group: "openchoreo.dev", Kind: "ProjectType"},
+	schema.GroupKind{Group: "openriti.dev", Kind: "ProjectType"},
 	"bad", field.ErrorList{field.Invalid(field.NewPath("spec"), "x", "boom")},
 )
 
@@ -120,7 +120,7 @@ func TestProjectTypeService_ClientErrors(t *testing.T) {
 	t.Run("create AlreadyExists on apply", func(t *testing.T) {
 		svc := newServiceWithInterceptor(t, interceptor.Funcs{
 			Create: func(context.Context, client.WithWatch, client.Object, ...client.CreateOption) error {
-				return apierrors.NewAlreadyExists(schema.GroupResource{Group: "openchoreo.dev", Resource: "projecttypes"}, "pt")
+				return apierrors.NewAlreadyExists(schema.GroupResource{Group: "openriti.dev", Resource: "projecttypes"}, "pt")
 			},
 		})
 		_, err := svc.CreateProjectType(ctx, testNamespace, testutil.NewProjectType(testNamespace, "pt"))

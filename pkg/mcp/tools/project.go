@@ -86,7 +86,7 @@ func (t *Toolsets) RegisterCreateProject(s *mcp.Server, perms map[string]ToolPer
 	}) (*mcp.CallToolResult, any, error) {
 		annotations := map[string]string{}
 		if args.Description != "" {
-			annotations["openchoreo.dev/description"] = args.Description
+			annotations["openriti.dev/description"] = args.Description
 		}
 
 		projectReq := &gen.CreateProjectJSONRequestBody{

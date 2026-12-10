@@ -35,7 +35,7 @@ type Config struct {
 // Defaults.
 const (
 	DefaultLabelSelector    = "app.kubernetes.io/managed-by=openchoreo-api-remote-connect"
-	DefaultSNIAnnotationKey = "openchoreo.dev/remote-connect-sni"
+	DefaultSNIAnnotationKey = "openriti.dev/remote-connect-sni"
 	DefaultRefreshInterval  = 5 * time.Second
 	DefaultDialTimeout      = 10 * time.Second
 )

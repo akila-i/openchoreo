@@ -105,6 +105,7 @@ func OpenAPIMiddlewares(opts OpenAPIMiddlewareOptions) ([]gen.MiddlewareFunc, er
 	return []gen.MiddlewareFunc{
 		WebhookRawBodyMiddleware,
 		OptionalTriggerBodyMiddleware,
+		LegacyInputMiddleware,
 		auditMw.Handler,
 		opts.AuthMiddleware,
 		loggerMw,

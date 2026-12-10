@@ -8,7 +8,7 @@ metadata:
   name: endpointtype-viewer-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - endpointtypes
   verbs:
@@ -16,7 +16,7 @@ rules:
   - list
   - watch
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - endpointtypes/status
   verbs:

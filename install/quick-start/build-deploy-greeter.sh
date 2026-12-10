@@ -88,19 +88,19 @@ fi
 
 # Parse and display the results
 echo "$apply_output" | while IFS= read -r line; do
-    if [[ "$line" == *"component.openchoreo.dev/${COMPONENT_NAME}"* ]]; then
+    if [[ "$line" == *"component.openriti.dev/${COMPONENT_NAME}"* ]]; then
         if [[ "$line" == *"created"* ]]; then
             log_success "Component '${COMPONENT_NAME}' created"
         elif [[ "$line" == *"configured"* ]] || [[ "$line" == *"unchanged"* ]]; then
             log_info "Component '${COMPONENT_NAME}' already exists"
         fi
-    elif [[ "$line" == *"workflowrun.openchoreo.dev/${WORKFLOWRUN_NAME}"* ]]; then
+    elif [[ "$line" == *"workflowrun.openriti.dev/${WORKFLOWRUN_NAME}"* ]]; then
         if [[ "$line" == *"created"* ]]; then
             log_success "WorkflowRun '${WORKFLOWRUN_NAME}' created"
         elif [[ "$line" == *"configured"* ]] || [[ "$line" == *"unchanged"* ]]; then
             log_info "WorkflowRun '${WORKFLOWRUN_NAME}' already exists"
         fi
-    elif [[ "$line" == *"releasebinding.openchoreo.dev/${RELEASE_BINDING_NAME}"* ]]; then
+    elif [[ "$line" == *"releasebinding.openriti.dev/${RELEASE_BINDING_NAME}"* ]]; then
         if [[ "$line" == *"created"* ]]; then
             log_success "ReleaseBinding '${RELEASE_BINDING_NAME}' created"
         elif [[ "$line" == *"configured"* ]] || [[ "$line" == *"unchanged"* ]]; then

@@ -35,7 +35,7 @@ const (
 	// managedByLabel marks resources created by the openchoreo-api secret
 	// service. UIs filter SecretReferences on this label to distinguish ones
 	// backed by a PushSecret from hand-written SecretReferences.
-	managedByLabel         = "openchoreo.dev/managed-by"
+	managedByLabel         = "openriti.dev/managed-by"
 	managedByOpenchoreoAPI = "openchoreo-api"
 
 	planeKindWorkflowPlane             = "WorkflowPlane"
@@ -51,7 +51,7 @@ const (
 	// syncTriggerAnnotation is stamped on Create so ESO reconciles the
 	// PushSecret immediately and pushes the K8s Secret values to the
 	// external store, instead of waiting for the next refreshInterval.
-	syncTriggerAnnotation = "openchoreo.dev/sync-trigger"
+	syncTriggerAnnotation = "openriti.dev/sync-trigger"
 )
 
 // remoteKeyFormat decides how keys in the external secret store are laid out.

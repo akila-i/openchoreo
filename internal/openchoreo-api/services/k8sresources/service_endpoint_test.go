@@ -45,7 +45,7 @@ func testEndpointRenderedRelease(erb *openchoreov1alpha1.EndpointReleaseBinding,
 			Namespace: testNamespace,
 			OwnerReferences: []metav1.OwnerReference{
 				{
-					APIVersion: "openchoreo.dev/v1alpha1",
+					APIVersion: "openriti.dev/v1alpha1",
 					Kind:       "EndpointReleaseBinding",
 					Name:       erb.Name,
 					UID:        erb.UID,

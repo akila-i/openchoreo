@@ -79,7 +79,7 @@ func makeTestIndex(t *testing.T, releaseNames []string) *fsmode.Index {
 		entry := &index.ResourceEntry{
 			Resource: &unstructured.Unstructured{
 				Object: map[string]interface{}{
-					"apiVersion": "openchoreo.dev/v1alpha1",
+					"apiVersion": "openriti.dev/v1alpha1",
 					"kind":       "ComponentRelease",
 					"metadata":   map[string]interface{}{"name": name},
 				},

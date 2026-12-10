@@ -28,7 +28,7 @@ import (
 )
 
 const (
-	ClusterWorkflowPlaneCleanupFinalizer = "openchoreo.dev/clusterworkflowplane-cleanup"
+	ClusterWorkflowPlaneCleanupFinalizer = "openriti.dev/clusterworkflowplane-cleanup"
 )
 
 // Reconciler reconciles a ClusterWorkflowPlane object
@@ -45,9 +45,9 @@ type Reconciler struct {
 	APIReader client.Reader
 }
 
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=clusterworkflowplanes,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=clusterworkflowplanes/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=clusterworkflowplanes/finalizers,verbs=update
+// +kubebuilder:rbac:groups=openriti.dev,resources=clusterworkflowplanes,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=clusterworkflowplanes/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=openriti.dev,resources=clusterworkflowplanes/finalizers,verbs=update
 
 // Reconcile is part of the main kubernetes reconciliation loop which aims to
 // move the current state of the cluster closer to the desired state.

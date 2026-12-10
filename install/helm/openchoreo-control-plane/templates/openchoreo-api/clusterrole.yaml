@@ -8,7 +8,7 @@ metadata:
     app.kubernetes.io/component: api-server
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - clusterauthzrolebindings
   - clusterauthzroles
@@ -89,7 +89,7 @@ rules:
   - update
   - watch
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - apibindings/status
   - apiclasses/status

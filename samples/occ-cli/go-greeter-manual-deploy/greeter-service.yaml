@@ -1,5 +1,5 @@
 # Component with autoDeploy disabled — requires manual workflow run, deploy, and promote via occ CLI.
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Component
 metadata:
   name: greeter-service

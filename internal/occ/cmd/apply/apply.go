@@ -18,6 +18,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/openchoreo/openchoreo/internal/labels"
+	"github.com/openchoreo/openchoreo/internal/legacyinput"
 	"github.com/openchoreo/openchoreo/internal/occ/cmd/config"
 	"github.com/openchoreo/openchoreo/internal/occ/resources/client"
 	"github.com/openchoreo/openchoreo/internal/openchoreo-api/api/gen"
@@ -74,6 +75,7 @@ func Apply(c *client.Client, params Params) error {
 		}
 
 		for _, resource := range resources {
+			warnLegacyInput(filePath, resource)
 			err := applyResource(ctx, genClient, registry, resource, defaultNamespace, params.DryRun)
 			var w *applyWarning
 			switch {
@@ -122,6 +124,18 @@ func Apply(c *client.Client, params Params) error {
 	return nil
 }
 
+// warnLegacyInput translates a resource written for OpenChoreo to OpenRiti, in place, and prints
+// a warning for each translation.
+func warnLegacyInput(filePath string, resource map[string]interface{}) {
+	for _, w := range legacyinput.Translate(resource) {
+		kind, _ := resource["kind"].(string)
+		metadata, _ := resource["metadata"].(map[string]interface{})
+		name, _ := metadata["name"].(string)
+		fmt.Fprintf(os.Stderr, "Warning: %s: %s/%s: %s (OpenChoreo input translated to OpenRiti)\n",
+			filePath, strings.ToLower(kind), name, w)
+	}
+}
+
 // applyWarning is returned by applyResource for resources that were skipped for an
 // expected reason, such as a create-only resource that already exists. Apply reports
 // these as warnings and does not count them as failures.
@@ -166,7 +180,7 @@ func stripKindAndAPIVersion(resource map[string]interface{}) ([]byte, error) {
 
 // isControlPlaneNamespace reports whether the resource is a core v1 Namespace labeled as an
 // OpenChoreo control plane namespace, as produced by 'occ export'. These map onto the
-// OpenChoreo Namespace API even though they are not in the openchoreo.dev group.
+// OpenChoreo Namespace API even though they are not in the openriti.dev group.
 func isControlPlaneNamespace(info resourceInfo, resource map[string]interface{}) bool {
 	if info.apiVersion != "v1" || info.kind != "Namespace" {
 		return false

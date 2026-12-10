@@ -27,7 +27,7 @@ import (
 
 // projectGVR is the canonical GVR used in handler tests.
 var projectGVR = schema.GroupVersionResource{
-	Group:    "openchoreo.dev",
+	Group:    "openriti.dev",
 	Version:  "v1alpha1",
 	Resource: "projects",
 }
@@ -36,16 +36,16 @@ var projectGVR = schema.GroupVersionResource{
 // OpenChoreo Project under the "default" namespace.
 func newProject(name string) *unstructured.Unstructured {
 	obj := map[string]interface{}{
-		"apiVersion": "openchoreo.dev/v1alpha1",
+		"apiVersion": "openriti.dev/v1alpha1",
 		"kind":       "Project",
 		"metadata": map[string]interface{}{
 			"name":      name,
 			"namespace": "default",
 			"labels": map[string]interface{}{
-				"openchoreo.dev/managed": "true",
+				"openriti.dev/managed": "true",
 			},
 			"annotations": map[string]interface{}{
-				"openchoreo.dev/display-name": name,
+				"openriti.dev/display-name": name,
 			},
 		},
 		"spec": map[string]interface{}{
@@ -298,7 +298,7 @@ func TestHandleEvent_ClusterScopedHasEmptyNamespace(t *testing.T) {
 	defer cleanup()
 
 	cct := &unstructured.Unstructured{Object: map[string]interface{}{
-		"apiVersion": "openchoreo.dev/v1alpha1",
+		"apiVersion": "openriti.dev/v1alpha1",
 		"kind":       "ClusterComponentType",
 		"metadata": map[string]interface{}{
 			"name":              "service",
@@ -306,7 +306,7 @@ func TestHandleEvent_ClusterScopedHasEmptyNamespace(t *testing.T) {
 		},
 	}}
 	f.handleEvent(cct, "created", schema.GroupVersionResource{
-		Group: "openchoreo.dev", Version: "v1alpha1", Resource: "clustercomponenttypes",
+		Group: "openriti.dev", Version: "v1alpha1", Resource: "clustercomponenttypes",
 	})
 
 	got := waitForEvent(t, cs)
@@ -321,7 +321,7 @@ func TestHandleEvent_ClusterScopedHasEmptyNamespace(t *testing.T) {
 
 func TestGVRList_AllOpenChoreoGroup(t *testing.T) {
 	for _, gvr := range gvrList() {
-		assert.Equal(t, "openchoreo.dev", gvr.Group, "every CRD watched should be in the openchoreo.dev API group")
+		assert.Equal(t, "openriti.dev", gvr.Group, "every CRD watched should be in the openriti.dev API group")
 		assert.Equal(t, "v1alpha1", gvr.Version)
 		assert.NotEmpty(t, gvr.Resource)
 	}

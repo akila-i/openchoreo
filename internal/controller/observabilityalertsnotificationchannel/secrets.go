@@ -389,10 +389,10 @@ func buildExternalSecret(
 				Template: &esv1.ExternalSecretTemplate{
 					Type: corev1.SecretTypeOpaque,
 					Metadata: esv1.ExternalSecretTemplateMetadata{
-						Labels: map[string]string{
+						Labels: labels.WithLegacy(map[string]string{
 							"app.kubernetes.io/name":               channel.Name,
 							labels.LabelKeyNotificationChannelName: channel.Name,
-						},
+						}),
 					},
 				},
 			},

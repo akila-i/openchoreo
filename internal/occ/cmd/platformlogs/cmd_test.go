@@ -114,7 +114,7 @@ func TestLogsParams(t *testing.T) {
 		"pod-namespace": "openchoreo-control-plane",
 		"pod":           "controller-manager-abc",
 		"container":     "manager",
-		"selector":      "openchoreo.dev/plane=controlplane",
+		"selector":      "openriti.dev/plane=controlplane",
 		"level":         "ERROR,WARN",
 		"search":        "reconcile failed",
 		"output":        outputJSON,
@@ -130,7 +130,7 @@ func TestLogsParams(t *testing.T) {
 	assert.Equal(t, []string{"openchoreo-control-plane"}, params.PodNamespaces)
 	assert.Equal(t, []string{"controller-manager-abc"}, params.Pods)
 	assert.Equal(t, []string{"manager"}, params.Containers)
-	assert.Equal(t, "openchoreo.dev/plane=controlplane", params.Selector)
+	assert.Equal(t, "openriti.dev/plane=controlplane", params.Selector)
 	assert.Equal(t, []string{"ERROR", "WARN"}, params.Levels)
 	assert.Equal(t, "reconcile failed", params.Search)
 	assert.Equal(t, outputJSON, params.Output)

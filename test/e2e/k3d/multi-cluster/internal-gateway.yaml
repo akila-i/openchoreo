@@ -13,7 +13,7 @@ spec:
   gatewayClassName: kgateway
   infrastructure:
     labels:
-      openchoreo.dev/system-component: gateway
+      openriti.dev/system-component: gateway
   listeners:
     - name: http
       protocol: HTTP

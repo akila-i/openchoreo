@@ -7,7 +7,7 @@
 # spec.dependencies — the component does not need to exist in OpenChoreo and this
 # sample never deploys it, so container.image is a placeholder for whatever you
 # build locally.
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Workload
 metadata:
   name: db-api

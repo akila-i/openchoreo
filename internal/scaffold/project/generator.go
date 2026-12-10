@@ -97,7 +97,7 @@ func (g *Generator) generateProject(jsonSchema *extv1.JSONSchemaProps, defaulted
 	b := render.NewYAMLBuilder()
 	g.projectHeader(b)
 
-	b.AddField("apiVersion", "openchoreo.dev/v1alpha1")
+	b.AddField("apiVersion", "openriti.dev/v1alpha1")
 	b.AddField("kind", "Project")
 	b.InMapping("metadata", func(b *render.YAMLBuilder) {
 		b.AddField("name", g.opts.ProjectName)
@@ -133,7 +133,7 @@ func (g *Generator) generateProject(jsonSchema *extv1.JSONSchemaProps, defaulted
 
 func (g *Generator) generateBinding(env string) (string, error) {
 	b := render.NewYAMLBuilder()
-	b.AddField("apiVersion", "openchoreo.dev/v1alpha1")
+	b.AddField("apiVersion", "openriti.dev/v1alpha1")
 	b.AddField("kind", "ProjectReleaseBinding")
 	b.InMapping("metadata", func(b *render.YAMLBuilder) {
 		b.AddField("name", fmt.Sprintf("%s-%s", g.opts.ProjectName, env))

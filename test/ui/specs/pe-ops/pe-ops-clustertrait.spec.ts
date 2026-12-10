@@ -74,7 +74,7 @@ test.describe('pe-ops: ClusterTrait lifecycle via scaffolder', () => {
           ).stdout.trim(),
         { timeout: 30_000, intervals: [2_000] },
       )
-      .toBe(`clustertrait.openchoreo.dev/${CLUSTER_TRAIT_NAME}`);
+      .toBe(`clustertrait.openriti.dev/${CLUSTER_TRAIT_NAME}`);
   });
 
   // ── 2. View ClusterTrait in catalog ────────────────────────────────────

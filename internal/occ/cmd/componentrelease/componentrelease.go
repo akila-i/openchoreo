@@ -134,6 +134,7 @@ func (cr *ComponentRelease) Generate(params GenerateParams) error {
 	if err != nil {
 		return fmt.Errorf("failed to build index: %w", err)
 	}
+	fsmode.WarnLegacyInput(persistentIndex.Index)
 
 	// Wrap generic index with OpenChoreo-specific functionality
 	ocIndex := fsmode.WrapIndex(persistentIndex.Index)

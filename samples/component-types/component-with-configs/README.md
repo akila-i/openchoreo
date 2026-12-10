@@ -107,19 +107,19 @@ kubectl get releasebinding demo-app-development -o yaml | grep -A 50 "^status:"
 ### Check ConfigMaps
 
 ```bash
-kubectl get configmap -A -l openchoreo.dev/component=demo-app
+kubectl get configmap -A -l openriti.dev/component=demo-app
 ```
 
 ### Check ExternalSecrets
 
 ```bash
-kubectl get externalsecret -A -l openchoreo.dev/component=demo-app
+kubectl get externalsecret -A -l openriti.dev/component=demo-app
 ```
 
 ### Check Deployment
 
 ```bash
-kubectl get deployment -A -l openchoreo.dev/component=demo-app
+kubectl get deployment -A -l openriti.dev/component=demo-app
 ```
 
 ## Verify Environment Variables and Config Files in Pod
@@ -129,7 +129,7 @@ Once the pods are running, you can verify that environment variables and config 
 ### Get a pod name
 
 ```bash
-POD_NAMESPACE=$(kubectl get deployment -A -l openchoreo.dev/component=demo-app -o jsonpath='{.items[0].metadata.namespace}')
+POD_NAMESPACE=$(kubectl get deployment -A -l openriti.dev/component=demo-app -o jsonpath='{.items[0].metadata.namespace}')
 POD_NAME=$(kubectl get pods -n $POD_NAMESPACE -o jsonpath='{.items[0].metadata.name}')
 ```
 
@@ -184,25 +184,25 @@ If the application is not accessible or resources are not created:
 
 3. **Check deployment status:**
    ```bash
-   kubectl get deployment -A -l openchoreo.dev/component=demo-app
+   kubectl get deployment -A -l openriti.dev/component=demo-app
    ```
 
 4. **Check pod logs:**
    ```bash
-   kubectl logs -n $(kubectl get pods -A -l openchoreo.dev/component=demo-app -o jsonpath='{.items[0].metadata.namespace}') -l openchoreo.dev/component=demo-app --tail=50
+   kubectl logs -n $(kubectl get pods -A -l openriti.dev/component=demo-app -o jsonpath='{.items[0].metadata.namespace}') -l openriti.dev/component=demo-app --tail=50
    ```
 
 5. **Verify ConfigMaps are created:**
    ```bash
-   kubectl get configmap -A -l openchoreo.dev/component=demo-app -o yaml
+   kubectl get configmap -A -l openriti.dev/component=demo-app -o yaml
    ```
 
 6. **Verify ExternalSecrets status:**
    ```bash
-   kubectl get externalsecret -A -l openchoreo.dev/component=demo-app -o yaml
+   kubectl get externalsecret -A -l openriti.dev/component=demo-app -o yaml
    ```
 
 7. **Check if secrets are synced:**
    ```bash
-   kubectl get secret -A -l openchoreo.dev/component=demo-app
+   kubectl get secret -A -l openriti.dev/component=demo-app
    ```

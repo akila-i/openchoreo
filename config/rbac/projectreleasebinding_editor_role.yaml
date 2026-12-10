@@ -8,7 +8,7 @@ metadata:
   name: projectreleasebinding-editor-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - projectreleasebindings
   verbs:
@@ -20,7 +20,7 @@ rules:
   - update
   - watch
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - projectreleasebindings/status
   verbs:

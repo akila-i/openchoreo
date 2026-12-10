@@ -112,12 +112,12 @@ func startEchoServer(t *testing.T) net.Listener {
 	return ln
 }
 
-const testWorkloadYAML = `apiVersion: openchoreo.dev/v1alpha1
+const testWorkloadYAML = `apiVersion: openriti.dev/v1alpha1
 kind: Component
 metadata:
   name: doclet-document
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Workload
 metadata:
   name: doclet-document
@@ -302,12 +302,12 @@ func tunnelRoundTrip(addr, msg string) error {
 	return nil
 }
 
-const consumerWorkloadYAML = `apiVersion: openchoreo.dev/v1alpha1
+const consumerWorkloadYAML = `apiVersion: openriti.dev/v1alpha1
 kind: Component
 metadata:
   name: comp1
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Workload
 metadata:
   name: comp1
@@ -324,12 +324,12 @@ spec:
           address: COMP2_URL
 `
 
-const providerWorkloadYAML = `apiVersion: openchoreo.dev/v1alpha1
+const providerWorkloadYAML = `apiVersion: openriti.dev/v1alpha1
 kind: Component
 metadata:
   name: comp2
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Workload
 metadata:
   name: comp2
@@ -763,7 +763,7 @@ const httpEndpointName = "http"
 
 // testEndpointWorkloadYAML declares an endpoint dependency on a component in another
 // project, which must be resolved remotely and tunneled.
-const testEndpointWorkloadYAML = `apiVersion: openchoreo.dev/v1alpha1
+const testEndpointWorkloadYAML = `apiVersion: openriti.dev/v1alpha1
 kind: Workload
 metadata:
   name: doclet-document

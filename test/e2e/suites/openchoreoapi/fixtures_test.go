@@ -12,7 +12,7 @@ import (
 // platformResourcesYAML returns YAML for a DeploymentPipeline and Environment
 // that enable the release chain (ComponentRelease → ReleaseBinding) for a test namespace.
 func platformResourcesYAML(namespace string) string {
-	return fmt.Sprintf(`apiVersion: openchoreo.dev/v1alpha1
+	return fmt.Sprintf(`apiVersion: openriti.dev/v1alpha1
 kind: DeploymentPipeline
 metadata:
   name: default
@@ -23,7 +23,7 @@ spec:
         name: development
       targetEnvironmentRefs: []
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Environment
 metadata:
   name: development
@@ -38,7 +38,7 @@ spec:
 
 // componentTypeYAML returns a minimal ComponentType YAML with a Deployment resource template.
 func componentTypeYAML(namespace, name string) string {
-	return fmt.Sprintf(`apiVersion: openchoreo.dev/v1alpha1
+	return fmt.Sprintf(`apiVersion: openriti.dev/v1alpha1
 kind: ComponentType
 metadata:
   name: %[2]s

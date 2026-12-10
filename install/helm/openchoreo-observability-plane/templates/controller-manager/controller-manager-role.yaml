@@ -28,7 +28,7 @@ rules:
     - create
     - patch
 - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
   resources:
     - observabilityalertrules
   verbs:
@@ -40,13 +40,13 @@ rules:
     - update
     - watch
 - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
   resources:
     - observabilityalertrules/finalizers
   verbs:
     - update
 - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
   resources:
     - observabilityalertrules/status
   verbs:

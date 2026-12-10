@@ -61,8 +61,8 @@ metadata:
 
   # Common labels for all resources
   labels: # ${metadata.labels}
-    openchoreo.dev/component: "my-service"
-    openchoreo.dev/project: "my-project"
+    openriti.dev/component: "my-service"
+    openriti.dev/project: "my-project"
     # ... other platform labels
 
   # Common annotations for all resources
@@ -70,12 +70,12 @@ metadata:
 
   # Pod selectors - use for selector.matchLabels, pod template labels, and service selectors
   podSelectors: # ${metadata.podSelectors}
-    openchoreo.dev/component-uid: "abc123"
-    openchoreo.dev/environment-uid: "dev"
-    openchoreo.dev/project-uid: "xyz789"
+    openriti.dev/component-uid: "abc123"
+    openriti.dev/environment-uid: "dev"
+    openriti.dev/project-uid: "xyz789"
 ```
 
-For a release line, `podSelectors` adds `openchoreo.dev/release-line` and `openchoreo.dev/release-line-uid`, and carries the component UID as `openchoreo.dev/release-line-component-uid` instead of `openchoreo.dev/component-uid`, so the main line's selectors never match the line's pods. Label pods with `podSelectors` only, not with `labels`, which keep `openchoreo.dev/component-uid` on every line. To find every pod of a component, match `openchoreo.dev/component-uid` or `openchoreo.dev/release-line-component-uid`.
+For a release line, `podSelectors` adds `openriti.dev/release-line` and `openriti.dev/release-line-uid`, and carries the component UID as `openriti.dev/release-line-component-uid` instead of `openriti.dev/component-uid`, so the main line's selectors never match the line's pods. Label pods with `podSelectors` only, not with `labels`, which keep `openriti.dev/component-uid` on every line. To find every pod of a component, match `openriti.dev/component-uid` or `openriti.dev/release-line-component-uid`.
 
 **Example usage:**
 
@@ -363,7 +363,7 @@ spec:
     metadata:
       name: '${oc_generate_name(metadata.releaseLineName == "" ? metadata.componentName : metadata.componentLineName, endpoint.key)}'
       namespace: ${metadata.namespace}
-      labels: '${oc_merge(metadata.labels, {"openchoreo.dev/endpoint-name": endpoint.key, "openchoreo.dev/endpoint-visibility": "external"})}'
+      labels: '${oc_merge(metadata.labels, {"openriti.dev/endpoint-name": endpoint.key, "openriti.dev/endpoint-visibility": "external"})}'
     spec:
       parentRefs:
         - name: ${gateway.ingress.external.name}
@@ -397,7 +397,7 @@ spec:
     metadata:
       name: '${oc_generate_name(metadata.releaseLineName == "" ? metadata.componentName : metadata.componentLineName, endpoint.key, "internal")}'
       namespace: ${metadata.namespace}
-      labels: '${oc_merge(metadata.labels, {"openchoreo.dev/endpoint-name": endpoint.key, "openchoreo.dev/endpoint-visibility": "internal"})}'
+      labels: '${oc_merge(metadata.labels, {"openriti.dev/endpoint-name": endpoint.key, "openriti.dev/endpoint-visibility": "internal"})}'
     spec:
       parentRefs:
         - name: ${gateway.ingress.internal.name}

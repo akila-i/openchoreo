@@ -297,12 +297,12 @@ spec:
 
             if [ "${WORKLOAD_FROM_SOURCE}" = "true" ]; then
               jq --rawfile wl "${WORKLOAD_JSON}" \
-                '.metadata.annotations["openchoreo.dev/workload"] = ($wl | rtrimstr("\n")) | .metadata.annotations["openchoreo.dev/workload-from-source"] = "true"' \
+                '.metadata.annotations["openriti.dev/workload"] = ($wl | rtrimstr("\n")) | .metadata.annotations["openriti.dev/workload-from-source"] = "true"' \
                 "${WORK_DIR}/workflowrun-get.json" \
                 > "${WORK_DIR}/workflowrun-updated.json"
             else
               jq --rawfile wl "${WORKLOAD_JSON}" \
-                '.metadata.annotations["openchoreo.dev/workload"] = ($wl | rtrimstr("\n")) | .metadata.annotations["openchoreo.dev/workload-from-source"] = "false"' \
+                '.metadata.annotations["openriti.dev/workload"] = ($wl | rtrimstr("\n")) | .metadata.annotations["openriti.dev/workload-from-source"] = "false"' \
                 "${WORK_DIR}/workflowrun-get.json" \
                 > "${WORK_DIR}/workflowrun-updated.json"
             fi

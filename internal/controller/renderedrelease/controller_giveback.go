@@ -32,10 +32,10 @@ var trackingLabels = []string{
 	labels.LabelKeyRenderedReleaseNamespace,
 }
 
-// hasClaimedLabel reports whether an object carries the claimed label, whatever its value.
+// hasClaimedLabel reports whether an object carries the claimed label, whatever its value,
+// under either key.
 func hasClaimedLabel(obj *unstructured.Unstructured) bool {
-	_, found := obj.GetLabels()[labels.LabelKeyClaimed]
-	return found
+	return labels.Has(obj.GetLabels(), labels.LabelKeyClaimed)
 }
 
 // addClaimedLabel adds the claimed label to a live object, and returns the object as it is
@@ -44,7 +44,7 @@ func hasClaimedLabel(obj *unstructured.Unstructured) bool {
 func addClaimedLabel(ctx context.Context, planeClient client.Client, live *unstructured.Unstructured) (*unstructured.Unstructured, error) {
 	labeled := sameObject(live)
 	labeled.SetUID(live.GetUID())
-	labeled.SetLabels(map[string]string{labels.LabelKeyClaimed: "true"})
+	labeled.SetLabels(labels.WithLegacy(map[string]string{labels.LabelKeyClaimed: "true"}))
 	if err := planeClient.Patch(ctx, labeled, client.Apply, client.FieldOwner(takeoverFieldManager)); err != nil {
 		return nil, fmt.Errorf("failed to label %s as claimed: %w", describeObject(live), err)
 	}
@@ -101,8 +101,10 @@ func giveBackPatch(live *unstructured.Unstructured) ([]byte, error) {
 	}
 	escape := strings.NewReplacer("~", "~0", "/", "~1")
 	for _, key := range append(slices.Clone(trackingLabels), labels.LabelKeyClaimed) {
-		if value, found := live.GetLabels()[key]; found {
-			remove("/metadata/labels/"+escape.Replace(key), value)
+		for _, k := range []string{key, labels.Legacy(key)} {
+			if value, found := live.GetLabels()[k]; found {
+				remove("/metadata/labels/"+escape.Replace(k), value)
+			}
 		}
 	}
 	return json.Marshal(ops)

@@ -43,7 +43,7 @@ func liveProjectObjects() []client.Object {
 }
 
 var invalidErr = apierrors.NewInvalid(
-	schema.GroupKind{Group: "openchoreo.dev", Kind: "ProjectRelease"},
+	schema.GroupKind{Group: "openriti.dev", Kind: "ProjectRelease"},
 	"bad", field.ErrorList{field.Invalid(field.NewPath("spec"), "x", "boom")},
 )
 
@@ -112,7 +112,7 @@ func TestProjectReleaseService_ClientErrors(t *testing.T) {
 	t.Run("create AlreadyExists on apply", func(t *testing.T) {
 		svc := newServiceWithInterceptor(t, interceptor.Funcs{
 			Create: func(context.Context, client.WithWatch, client.Object, ...client.CreateOption) error {
-				return apierrors.NewAlreadyExists(schema.GroupResource{Group: "openchoreo.dev", Resource: "projectreleases"}, "pr")
+				return apierrors.NewAlreadyExists(schema.GroupResource{Group: "openriti.dev", Resource: "projectreleases"}, "pr")
 			},
 		})
 		_, err := svc.CreateProjectRelease(ctx, testNamespace, testutil.NewProjectRelease(testNamespace, testProjectName, "pr"))

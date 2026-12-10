@@ -140,6 +140,8 @@ Parameters:
 {{- define "openchoreo-data-plane.platformIdentityLabels" -}}
 openchoreo.dev/plane: dataplane
 openchoreo.dev/plane-id: {{ .Values.clusterAgent.planeID | default .Release.Name | quote }}
+openriti.dev/plane: dataplane
+openriti.dev/plane-id: {{ .Values.clusterAgent.planeID | default .Release.Name | quote }}
 {{- end }}
 
 {{/*

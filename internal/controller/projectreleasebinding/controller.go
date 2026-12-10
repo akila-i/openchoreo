@@ -46,15 +46,15 @@ type Reconciler struct {
 	RenderTimeout time.Duration
 }
 
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=projectreleasebindings,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=projectreleasebindings/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=projectreleasebindings/finalizers,verbs=update
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=projectreleases,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=environments,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=dataplanes,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=clusterdataplanes,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=projects,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=renderedreleases,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=projectreleasebindings,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=projectreleasebindings/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=openriti.dev,resources=projectreleasebindings/finalizers,verbs=update
+// +kubebuilder:rbac:groups=openriti.dev,resources=projectreleases,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=environments,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=dataplanes,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=clusterdataplanes,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=projects,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=renderedreleases,verbs=get;list;watch;create;update;patch;delete
 
 // Reconcile is part of the main kubernetes reconciliation loop.
 func (r *Reconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {

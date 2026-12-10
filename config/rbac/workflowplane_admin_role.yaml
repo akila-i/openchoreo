@@ -14,13 +14,13 @@ metadata:
   name: workflowplane-admin-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - workflowplanes
   verbs:
   - '*'
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - workflowplanes/status
   verbs:

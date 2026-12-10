@@ -23,13 +23,13 @@ type TypeSpecSchema string
 
 const (
 	// ComponentTypeSpecSchema is the namespace-scoped ComponentType spec schema.
-	ComponentTypeSpecSchema TypeSpecSchema = "bases/openchoreo.dev_componenttypes.yaml"
+	ComponentTypeSpecSchema TypeSpecSchema = "bases/openriti.dev_componenttypes.yaml"
 	// ClusterComponentTypeSpecSchema is the cluster-scoped ClusterComponentType spec schema.
-	ClusterComponentTypeSpecSchema TypeSpecSchema = "bases/openchoreo.dev_clustercomponenttypes.yaml"
+	ClusterComponentTypeSpecSchema TypeSpecSchema = "bases/openriti.dev_clustercomponenttypes.yaml"
 	// TraitSpecSchema is the namespace-scoped Trait spec schema.
-	TraitSpecSchema TypeSpecSchema = "bases/openchoreo.dev_traits.yaml"
+	TraitSpecSchema TypeSpecSchema = "bases/openriti.dev_traits.yaml"
 	// ClusterTraitSpecSchema is the cluster-scoped ClusterTrait spec schema.
-	ClusterTraitSpecSchema TypeSpecSchema = "bases/openchoreo.dev_clustertraits.yaml"
+	ClusterTraitSpecSchema TypeSpecSchema = "bases/openriti.dev_clustertraits.yaml"
 )
 
 var (

@@ -331,7 +331,7 @@ EOF
 
 install_default_resources() {
     step "Installing default resources"
-    $KUBECTL label namespace default openchoreo.dev/control-plane=true --overwrite
+    $KUBECTL label namespace default openriti.dev/control-plane=true --overwrite
     $KUBECTL apply -f "$(asset samples/getting-started/all.yaml)"
 }
 
@@ -365,7 +365,7 @@ install_data_plane() {
     step "Registering the data plane"
     local ca; ca=$(agent_ca "$DATA_PLANE_NS" cluster-agent-dataplane-tls)
     $KUBECTL apply -f - <<EOF
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterDataPlane
 metadata:
   name: default
@@ -415,7 +415,7 @@ install_workflow_plane() {
     step "Registering the workflow plane"
     local ca; ca=$(agent_ca "$WORKFLOW_PLANE_NS" cluster-agent-workflowplane-tls)
     $KUBECTL apply -f - <<EOF
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterWorkflowPlane
 metadata:
   name: default
@@ -581,7 +581,7 @@ EOF
     step "Registering the observability plane"
     local ca; ca=$(agent_ca "$OBSERVABILITY_NS" cluster-agent-observabilityplane-tls)
     $KUBECTL apply -f - <<EOF
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterObservabilityPlane
 metadata:
   name: default

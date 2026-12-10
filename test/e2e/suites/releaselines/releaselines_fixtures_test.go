@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	openChoreoAPIVer   = "openchoreo.dev/v1alpha1"
+	openChoreoAPIVer   = "openriti.dev/v1alpha1"
 	kubernetesAPIVerV1 = "v1"
 
 	projectName = "rl-proj"
@@ -46,8 +46,8 @@ const (
 	testerName    = "rl-tester"
 	testerContain = "tester"
 
-	labelComponent   = "openchoreo.dev/component"
-	labelReleaseLine = "openchoreo.dev/release-line"
+	labelComponent   = "openriti.dev/component"
+	labelReleaseLine = "openriti.dev/release-line"
 )
 
 // clusterDataPlane is the e2e cluster's data plane. E2E_CLUSTER_DATAPLANE overrides it to run the
@@ -89,7 +89,7 @@ func objectMeta(name string) metav1.ObjectMeta {
 	return metav1.ObjectMeta{
 		Name:      name,
 		Namespace: cpNs,
-		Labels:    map[string]string{"openchoreo.dev/name": name},
+		Labels:    map[string]string{"openriti.dev/name": name},
 	}
 }
 
@@ -103,7 +103,7 @@ func cpNamespaceYAML() string {
 		TypeMeta: metav1.TypeMeta{APIVersion: kubernetesAPIVerV1, Kind: "Namespace"},
 		ObjectMeta: metav1.ObjectMeta{
 			Name:   cpNs,
-			Labels: map[string]string{"openchoreo.dev/control-plane": "true"},
+			Labels: map[string]string{"openriti.dev/control-plane": "true"},
 		},
 	}
 	return mustYAMLDocs(ns)
@@ -153,8 +153,8 @@ func platformResourcesYAML() string {
 				Name:      projectName + "-" + env,
 				Namespace: cpNs,
 				Labels: map[string]string{
-					"openchoreo.dev/project":     projectName,
-					"openchoreo.dev/environment": env,
+					"openriti.dev/project":     projectName,
+					"openriti.dev/environment": env,
 				},
 			},
 			Spec: openchoreov1alpha1.ProjectReleaseBindingSpec{
@@ -301,9 +301,9 @@ func testerPodYAML(dpNamespace string) string {
 			Name:      testerName,
 			Namespace: dpNamespace,
 			Labels: map[string]string{
-				"app":                       testerName,
-				"openchoreo.dev/project":    projectName,
-				"openchoreo.dev/managed-by": "e2e-releaselines",
+				"app":                     testerName,
+				"openriti.dev/project":    projectName,
+				"openriti.dev/managed-by": "e2e-releaselines",
 			},
 		},
 		Spec: corev1.PodSpec{Containers: []corev1.Container{{

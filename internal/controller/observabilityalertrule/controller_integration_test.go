@@ -58,9 +58,9 @@ func newAlertRule(name string, labels map[string]string) *openchoreov1alpha1.Obs
 
 func defaultLabels() map[string]string {
 	return map[string]string{
-		"openchoreo.dev/component-uid":   "62b88e15-efc4-46da-86e3-cf19c6253118",
-		"openchoreo.dev/project-uid":     "ba3de13e-ca40-44c6-9a30-02fc3db7c5a2",
-		"openchoreo.dev/environment-uid": "b39a6cad-1b25-495a-a249-60d87275b60f",
+		"openriti.dev/component-uid":   "62b88e15-efc4-46da-86e3-cf19c6253118",
+		"openriti.dev/project-uid":     "ba3de13e-ca40-44c6-9a30-02fc3db7c5a2",
+		"openriti.dev/environment-uid": "b39a6cad-1b25-495a-a249-60d87275b60f",
 	}
 }
 
@@ -150,7 +150,7 @@ var _ = Describe("ObservabilityAlertRule Controller", func() {
 
 		It("should set Error status when component-uid label is missing", func() {
 			labels := defaultLabels()
-			delete(labels, "openchoreo.dev/component-uid")
+			delete(labels, "openriti.dev/component-uid")
 			rule := newAlertRule("test-missing-comp", labels)
 			controllerutil.AddFinalizer(rule, AlertRuleCleanupFinalizer)
 			Expect(k8sClient.Create(ctx, rule)).To(Succeed())
@@ -171,7 +171,7 @@ var _ = Describe("ObservabilityAlertRule Controller", func() {
 
 		It("should set Error status when project-uid label is missing", func() {
 			labels := defaultLabels()
-			delete(labels, "openchoreo.dev/project-uid")
+			delete(labels, "openriti.dev/project-uid")
 			rule := newAlertRule("test-missing-proj", labels)
 			controllerutil.AddFinalizer(rule, AlertRuleCleanupFinalizer)
 			Expect(k8sClient.Create(ctx, rule)).To(Succeed())
@@ -188,7 +188,7 @@ var _ = Describe("ObservabilityAlertRule Controller", func() {
 
 		It("should set Error status when environment-uid label is missing", func() {
 			labels := defaultLabels()
-			delete(labels, "openchoreo.dev/environment-uid")
+			delete(labels, "openriti.dev/environment-uid")
 			rule := newAlertRule("test-missing-env", labels)
 			controllerutil.AddFinalizer(rule, AlertRuleCleanupFinalizer)
 			Expect(k8sClient.Create(ctx, rule)).To(Succeed())

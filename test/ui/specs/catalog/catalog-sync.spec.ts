@@ -18,7 +18,7 @@ const PRE_BUILT_IMAGE = 'ghcr.io/openchoreo/sample-greeter:latest';
 // spec.owner.projectName — NOT in a separate per-project namespace, or the
 // provider's query never returns it.
 const seedYAML = `
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Project
 metadata:
   name: ${PROJECT_NAME}
@@ -30,7 +30,7 @@ spec:
     kind: ClusterProjectType
     name: default
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Component
 metadata:
   name: ${COMPONENT_NAME}

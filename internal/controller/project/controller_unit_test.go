@@ -154,8 +154,8 @@ func TestConditionConstants(t *testing.T) {
 // ── ProjectCleanupFinalizer constant ─────────────────────────────────────────
 
 func TestProjectCleanupFinalizerConstant(t *testing.T) {
-	if ProjectCleanupFinalizer != "openchoreo.dev/project-cleanup" {
-		t.Errorf("ProjectCleanupFinalizer = %q, want %q", ProjectCleanupFinalizer, "openchoreo.dev/project-cleanup")
+	if ProjectCleanupFinalizer != "openriti.dev/project-cleanup" {
+		t.Errorf("ProjectCleanupFinalizer = %q, want %q", ProjectCleanupFinalizer, "openriti.dev/project-cleanup")
 	}
 }
 

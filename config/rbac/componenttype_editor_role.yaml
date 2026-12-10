@@ -8,7 +8,7 @@ metadata:
   name: componenttype-editor-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - componenttypes
   verbs:
@@ -20,7 +20,7 @@ rules:
   - update
   - watch
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - componenttypes/status
   verbs:

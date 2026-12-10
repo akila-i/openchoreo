@@ -124,8 +124,13 @@ func (c *ReleaseConfig) Validate() error {
 	if c.APIVersion == "" {
 		return fmt.Errorf("apiVersion is required")
 	}
-	if c.APIVersion != "openchoreo.dev/v1alpha1" {
-		return fmt.Errorf("unsupported apiVersion: %s (expected openchoreo.dev/v1alpha1)", c.APIVersion)
+	if c.APIVersion == "openchoreo.dev/v1alpha1" {
+		fmt.Fprintf(os.Stderr, "Warning: ReleaseConfig apiVersion openchoreo.dev/v1alpha1 is deprecated, "+
+			"translated to openriti.dev/v1alpha1 (OpenChoreo input translated to OpenRiti)\n")
+		c.APIVersion = "openriti.dev/v1alpha1"
+	}
+	if c.APIVersion != "openriti.dev/v1alpha1" {
+		return fmt.Errorf("unsupported apiVersion: %s (expected openriti.dev/v1alpha1)", c.APIVersion)
 	}
 
 	if c.Kind == "" {

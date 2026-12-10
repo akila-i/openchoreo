@@ -21,7 +21,7 @@ const NS = 'default';
 // pre-applied via kubectl; the spec then asserts that the Dev identity can
 // drive Component creation through the scaffolder.
 const seedProjectYAML = `
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Project
 metadata:
   name: ${PROJECT_NAME}

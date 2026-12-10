@@ -14,7 +14,7 @@ metadata:
   name: clustertrait-editor-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - clustertraits
   verbs:
@@ -26,7 +26,7 @@ rules:
   - update
   - watch
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - clustertraits/status
   verbs:

@@ -14,13 +14,13 @@ metadata:
   name: clusterworkflowplane-admin-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - clusterworkflowplanes
   verbs:
   - '*'
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - clusterworkflowplanes/status
   verbs:

@@ -23,6 +23,7 @@ import (
 	"github.com/go-playground/validator/v10"
 
 	"github.com/openchoreo/openchoreo/api/v1alpha1"
+	"github.com/openchoreo/openchoreo/internal/labelphase"
 	"github.com/openchoreo/openchoreo/internal/labels"
 	pipelinecontext "github.com/openchoreo/openchoreo/internal/pipeline/component/context"
 	"github.com/openchoreo/openchoreo/internal/pipeline/component/renderer"
@@ -695,10 +696,11 @@ func hashResources(resources []map[string]any) string {
 		return compareResources(sorted[i], sorted[j])
 	})
 
-	// Extract content excluding metadata for hashing
+	// Extract content excluding metadata for hashing. The legacy form keeps the hash of a
+	// release the same in every label migration phase, and equal to the one OpenChoreo computed.
 	hashContent := make([]map[string]any, 0, len(sorted))
 	for _, resource := range sorted {
-		hashContent = append(hashContent, extractContentExcludingMetadata(resource))
+		hashContent = append(hashContent, extractContentExcludingMetadata(labelphase.LegacyForm(resource)))
 	}
 
 	return hash.ComputeHash(hashContent, nil)
@@ -763,8 +765,20 @@ const (
 // restartOnChange returns the value of the restart-on-change annotation on a resource, or "" if
 // it is not set.
 func restartOnChange(resource map[string]any) string {
-	value, _ := nestedMap(resource, "metadata", "annotations")[labels.AnnotationKeyRestartOnChange].(string)
-	return value
+	value, _ := restartOnChangeAnnotation(resource)
+	str, _ := value.(string)
+	return str
+}
+
+// restartOnChangeAnnotation returns the restart-on-change annotation of a resource, under its
+// openriti.dev key or, in templates written for OpenChoreo, its openchoreo.dev key.
+func restartOnChangeAnnotation(resource map[string]any) (any, bool) {
+	annotations := nestedMap(resource, "metadata", "annotations")
+	if value, found := annotations[labels.AnnotationKeyRestartOnChange]; found {
+		return value, true
+	}
+	value, found := annotations[labels.Legacy(labels.AnnotationKeyRestartOnChange)]
+	return value, found
 }
 
 // validateRestartOnChange returns an error for the first resource whose restart-on-change
@@ -777,7 +791,7 @@ func validateRestartOnChange(resources []map[string]any, workload map[string]any
 		if resourceKey(resource) == workloadKey {
 			continue
 		}
-		value, found := nestedMap(resource, "metadata", "annotations")[labels.AnnotationKeyRestartOnChange]
+		value, found := restartOnChangeAnnotation(resource)
 		if !found || value == restartOnChangeTrue || value == restartOnChangeFalse {
 			continue
 		}

@@ -90,7 +90,7 @@ kubectl patch resourcereleasebinding local-dev-postgres-development -n default \
 kubectl wait --for=condition=Ready resourcereleasebinding/local-dev-postgres-development -n default
 ```
 
-The type declares a `client` address through its `openchoreo.dev/local-dev-addresses` annotation (`client=outputs.host:outputs.port`), which is what makes this Resource tunnellable — `occ remote` opens one listener per declared address.
+The type declares a `client` address through its `openriti.dev/local-dev-addresses` annotation (`client=outputs.host:outputs.port`), which is what makes this Resource tunnellable — `occ remote` opens one listener per declared address.
 
 ## 3. Seed the file-binding provider
 
@@ -109,7 +109,7 @@ kubectl patch resourcereleasebinding local-dev-config-bundle-development -n defa
 kubectl wait --for=condition=Ready resourcereleasebinding/local-dev-config-bundle-development -n default
 ```
 
-This type declares **no** `openchoreo.dev/local-dev-addresses` annotation, because there is nothing to dial. That is not an error: a resource with no address yields no listener, and `occ remote` still opens a tunnel to the data plane to read its values.
+This type declares **no** `openriti.dev/local-dev-addresses` annotation, because there is nothing to dial. That is not an error: a resource with no address yields no listener, and `occ remote` still opens a tunnel to the data plane to read its values.
 
 ## 4. Run `occ remote`
 

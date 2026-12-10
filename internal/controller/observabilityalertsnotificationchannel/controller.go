@@ -32,7 +32,7 @@ import (
 
 const (
 	// NotificationChannelCleanupFinalizer is the finalizer that is used to clean up notification channel resources.
-	NotificationChannelCleanupFinalizer = "openchoreo.dev/notification-channel-cleanup"
+	NotificationChannelCleanupFinalizer = "openriti.dev/notification-channel-cleanup"
 
 	// externalSecretPendingPollInterval is how often a channel is reconciled while its ExternalSecret
 	// has not reported a sync result yet, which it usually does within seconds. The ExternalSecret
@@ -71,15 +71,15 @@ type Reconciler struct {
 	RemoteKeys RemoteKeyFormat
 }
 
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=observabilityalertsnotificationchannels,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=observabilityalertsnotificationchannels/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=observabilityalertsnotificationchannels/finalizers,verbs=update
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=environments,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=dataplanes,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=clusterdataplanes,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=observabilityplanes,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=clusterobservabilityplanes,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=secretreferences,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=observabilityalertsnotificationchannels,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=observabilityalertsnotificationchannels/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=openriti.dev,resources=observabilityalertsnotificationchannels/finalizers,verbs=update
+// +kubebuilder:rbac:groups=openriti.dev,resources=environments,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=dataplanes,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=clusterdataplanes,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=observabilityplanes,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=clusterobservabilityplanes,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=secretreferences,verbs=get;list;watch
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get;list;watch
 // +kubebuilder:rbac:groups="",resources=events,verbs=create;patch
 
@@ -339,11 +339,11 @@ func (r *Reconciler) resolveObservabilityPlane(
 // channelResourceLabels returns the labels of the resources applied to the observability plane for the channel.
 // The observer finds the channel's ConfigMap and Secret by the notification channel name label.
 func channelResourceLabels(channel *openchoreodevv1alpha1.ObservabilityAlertsNotificationChannel) map[string]string {
-	return map[string]string{
+	return labels.WithLegacy(map[string]string{
 		"app.kubernetes.io/managed-by":         managedByLabelValue,
 		"app.kubernetes.io/name":               channel.Name,
 		labels.LabelKeyNotificationChannelName: channel.Name,
-	}
+	})
 }
 
 // createConfigMap creates a ConfigMap with the same name as the channel

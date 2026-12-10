@@ -8,7 +8,7 @@ metadata:
   name: resourcetype-editor-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - resourcetypes
   verbs:
@@ -20,7 +20,7 @@ rules:
   - update
   - watch
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - resourcetypes/status
   verbs:

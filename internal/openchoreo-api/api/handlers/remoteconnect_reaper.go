@@ -18,6 +18,7 @@ import (
 	openchoreov1alpha1 "github.com/openchoreo/openchoreo/api/v1alpha1"
 	kubernetesClient "github.com/openchoreo/openchoreo/internal/clients/kubernetes"
 	"github.com/openchoreo/openchoreo/internal/controller"
+	"github.com/openchoreo/openchoreo/internal/labels"
 	"github.com/openchoreo/openchoreo/internal/openchoreo-api/config"
 )
 
@@ -85,7 +86,7 @@ func (r *RemoteAgentReaper) reapPlane(ctx context.Context, dpClient client.Clien
 	for i := range deps.Items {
 		dep := &deps.Items[i]
 		withDeployment[dep.Namespace] = true
-		ts := dep.Annotations[lastUsedAnnotation]
+		ts := labels.Get(dep.Annotations, lastUsedAnnotation)
 		lastUsed, perr := time.Parse(time.RFC3339, ts)
 		if perr != nil {
 			// No/invalid annotation: treat as stale to avoid leaking orphans.
@@ -218,7 +219,7 @@ func (r *RemoteAgentReaper) agentProvisioned(ctx context.Context, dpClient clien
 // orphanIdle reports whether an orphan is old enough to remove rather than a provision
 // still in flight.
 func orphanIdle(obj client.Object, cutoff time.Time) bool {
-	if ts, err := time.Parse(time.RFC3339, obj.GetAnnotations()[lastUsedAnnotation]); err == nil {
+	if ts, err := time.Parse(time.RFC3339, labels.Get(obj.GetAnnotations(), lastUsedAnnotation)); err == nil {
 		return ts.Before(cutoff)
 	}
 	return obj.GetCreationTimestamp().Time.Before(cutoff)
@@ -234,7 +235,7 @@ func (r *RemoteAgentReaper) deleteAgent(ctx context.Context, dpClient client.Cli
 		}
 		return
 	}
-	if lastUsed, perr := time.Parse(time.RFC3339, current.Annotations[lastUsedAnnotation]); perr == nil && lastUsed.After(cutoff) {
+	if lastUsed, perr := time.Parse(time.RFC3339, labels.Get(current.Annotations, lastUsedAnnotation)); perr == nil && lastUsed.After(cutoff) {
 		r.logger.Debug("reaper: remote-agent became active; skipping", "namespace", ns)
 		return
 	}

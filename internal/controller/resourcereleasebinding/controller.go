@@ -29,6 +29,7 @@ import (
 	"github.com/openchoreo/openchoreo/internal/controller/projectreleasebinding"
 	"github.com/openchoreo/openchoreo/internal/controller/renderedrelease"
 	dpkubernetes "github.com/openchoreo/openchoreo/internal/dataplane/kubernetes"
+	"github.com/openchoreo/openchoreo/internal/labelphase"
 	"github.com/openchoreo/openchoreo/internal/labels"
 	"github.com/openchoreo/openchoreo/internal/localdevaddresses"
 	resourcepipeline "github.com/openchoreo/openchoreo/internal/pipeline/resource"
@@ -58,15 +59,15 @@ type Reconciler struct {
 	RenderTimeout time.Duration
 }
 
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=resourcereleasebindings,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=resourcereleasebindings/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=resourcereleasebindings/finalizers,verbs=update
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=resourcereleases,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=projectreleasebindings,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=environments,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=dataplanes,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=clusterdataplanes,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=renderedreleases,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=resourcereleasebindings,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=resourcereleasebindings/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=openriti.dev,resources=resourcereleasebindings/finalizers,verbs=update
+// +kubebuilder:rbac:groups=openriti.dev,resources=resourcereleases,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=projectreleasebindings,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=environments,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=dataplanes,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=clusterdataplanes,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=renderedreleases,verbs=get;list;watch;create;update;patch;delete
 
 // Reconcile is part of the main kubernetes reconciliation loop.
 func (r *Reconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
@@ -311,6 +312,7 @@ func (r *Reconciler) renderAndEmit(
 			labels.LabelKeyResourceName:    binding.Spec.Owner.ResourceName,
 			labels.LabelKeyEnvironmentName: binding.Spec.Environment,
 		}
+		labelphase.Propagate(binding, rr.Labels)
 		rr.Spec = openchoreov1alpha1.RenderedReleaseSpec{
 			Owner: openchoreov1alpha1.RenderedReleaseOwner{
 				ProjectName:  binding.Spec.Owner.ProjectName,
@@ -448,11 +450,11 @@ func buildMetadataContext(
 	standardLabels := map[string]string{
 		labels.LabelKeyNamespaceName:   bindingNamespace,
 		labels.LabelKeyProjectName:     projectName,
-		labels.LabelKeyProjectUID:      string(project.UID),
+		labels.LabelKeyProjectUID:      string(labels.EffectiveUID(project)),
 		labels.LabelKeyResourceName:    resourceName,
-		labels.LabelKeyResourceUID:     string(resource.UID),
+		labels.LabelKeyResourceUID:     string(labels.EffectiveUID(resource)),
 		labels.LabelKeyEnvironmentName: envName,
-		labels.LabelKeyEnvironmentUID:  string(environment.UID),
+		labels.LabelKeyEnvironmentUID:  string(labels.EffectiveUID(environment)),
 	}
 
 	return resourcepipeline.MetadataContext{
@@ -460,13 +462,13 @@ func buildMetadataContext(
 		Namespace:         dataPlaneNamespace,
 		ResourceNamespace: bindingNamespace,
 		ResourceName:      resourceName,
-		ResourceUID:       string(resource.UID),
+		ResourceUID:       string(labels.EffectiveUID(resource)),
 		ProjectName:       projectName,
-		ProjectUID:        string(project.UID),
+		ProjectUID:        string(labels.EffectiveUID(project)),
 		EnvironmentName:   envName,
-		EnvironmentUID:    string(environment.UID),
+		EnvironmentUID:    string(labels.EffectiveUID(environment)),
 		DataPlaneName:     dataPlane.Name,
-		DataPlaneUID:      string(dataPlane.UID),
+		DataPlaneUID:      string(labels.EffectiveUID(dataPlane)),
 		Labels:            standardLabels,
 		Annotations:       binding.Annotations,
 	}

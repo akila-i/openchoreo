@@ -193,7 +193,7 @@ For any Component whose workflows you want to see in Backstage, set the
 `github.com/project-slug` annotation:
 
 ```yaml
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Component
 metadata:
   name: my-service

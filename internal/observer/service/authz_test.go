@@ -424,7 +424,7 @@ func TestTracesAuthz_GetSpanDetails_FetchError(t *testing.T) {
 	assert.Nil(t, resp)
 }
 
-// A span lacking openchoreo.dev/* attributes yields an empty (unknown) scope; the
+// A span lacking openriti.dev/* attributes yields an empty (unknown) scope; the
 // PDP is still consulted and its decision is honored.
 func TestTracesAuthz_GetSpanDetails_MissingScopeAttributes(t *testing.T) {
 	inner := mocks.NewMockTracesQuerier(t)

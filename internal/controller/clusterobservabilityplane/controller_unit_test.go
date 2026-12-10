@@ -78,7 +78,7 @@ func TestNewClusterObservabilityPlaneCreatedCondition_LastTransitionTimeSet(t *t
 }
 
 func TestClusterObservabilityPlaneCleanupFinalizerValue(t *testing.T) {
-	const want = "openchoreo.dev/clusterobservabilityplane-cleanup"
+	const want = "openriti.dev/clusterobservabilityplane-cleanup"
 	if clusterobservabilityplane.ClusterObservabilityPlaneCleanupFinalizer != want {
 		t.Errorf("ClusterObservabilityPlaneCleanupFinalizer: got %q, want %q",
 			clusterobservabilityplane.ClusterObservabilityPlaneCleanupFinalizer, want)

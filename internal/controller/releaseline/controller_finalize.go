@@ -20,7 +20,7 @@ import (
 
 // ReleaseLineFinalizer makes deleting a ReleaseLine remove the line's ReleaseBindings,
 // ComponentReleases and Workload first.
-const ReleaseLineFinalizer = "openchoreo.dev/releaseline-cleanup"
+const ReleaseLineFinalizer = "openriti.dev/releaseline-cleanup"
 
 func (r *Reconciler) finalize(ctx context.Context, line *openchoreov1alpha1.ReleaseLine) (ctrl.Result, error) {
 	logger := log.FromContext(ctx).WithValues("releaseLine", line.Name)

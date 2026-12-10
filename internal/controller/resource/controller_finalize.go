@@ -25,7 +25,7 @@ const (
 	// ResourceFinalizer ensures owned ResourceReleases are cleaned up and that
 	// deletion blocks while ResourceReleaseBindings still reference the Resource.
 	// Bindings are deleted externally; their own finalizers enforce retainPolicy.
-	ResourceFinalizer = "openchoreo.dev/resource-cleanup"
+	ResourceFinalizer = "openriti.dev/resource-cleanup"
 
 	// requeueWaitForChildren is how long we wait between reconciles while owned
 	// children (bindings or releases) are still being torn down. Matches

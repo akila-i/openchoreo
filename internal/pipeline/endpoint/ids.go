@@ -16,7 +16,7 @@ import (
 const NetworkPolicyIDPrefix = "openchoreo-networkpolicy-"
 
 // maxResourceIDLength is the longest RenderedRelease resource ID. The ID is
-// copied into the openchoreo.dev/rendered-release-resource-id label on the
+// copied into the openriti.dev/rendered-release-resource-id label on the
 // applied object, so it must fit a label value.
 const maxResourceIDLength = 63
 

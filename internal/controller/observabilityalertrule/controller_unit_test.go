@@ -55,9 +55,9 @@ func validAlertRule(name string) *openchoreov1alpha1.ObservabilityAlertRule {
 			Name:      name,
 			Namespace: "default",
 			Labels: map[string]string{
-				"openchoreo.dev/component-uid":   "comp-uid-1",
-				"openchoreo.dev/project-uid":     "proj-uid-1",
-				"openchoreo.dev/environment-uid": "env-uid-1",
+				"openriti.dev/component-uid":   "comp-uid-1",
+				"openriti.dev/project-uid":     "proj-uid-1",
+				"openriti.dev/environment-uid": "env-uid-1",
 			},
 		},
 		Spec: openchoreov1alpha1.ObservabilityAlertRuleSpec{
@@ -87,9 +87,9 @@ func TestBuildAlertRuleRequest_MissingLabels(t *testing.T) {
 		deleteKey string
 		wantMsg   string
 	}{
-		{"missing component-uid", "openchoreo.dev/component-uid", "component UID is required"},
-		{"missing project-uid", "openchoreo.dev/project-uid", "project UID is required"},
-		{"missing environment-uid", "openchoreo.dev/environment-uid", "environment UID is required"},
+		{"missing component-uid", "openriti.dev/component-uid", "component UID is required"},
+		{"missing project-uid", "openriti.dev/project-uid", "project UID is required"},
+		{"missing environment-uid", "openriti.dev/environment-uid", "environment UID is required"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -382,7 +382,7 @@ func TestBuildAlertRuleRequest_ReleaseLine(t *testing.T) {
 		t.Errorf("a rule without a release line sent releaseLineUid %q", req.Metadata.ReleaseLineUID)
 	}
 
-	rule.Labels["openchoreo.dev/release-line-uid"] = "line-uid-1"
+	rule.Labels["openriti.dev/release-line-uid"] = "line-uid-1"
 	req, err = buildAlertRuleRequest(rule)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)

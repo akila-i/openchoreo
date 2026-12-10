@@ -14,7 +14,7 @@ metadata:
   name: clusterworkflow-viewer-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - clusterworkflows
   verbs:
@@ -22,7 +22,7 @@ rules:
   - list
   - watch
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - clusterworkflows/status
   verbs:

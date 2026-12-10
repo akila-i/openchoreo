@@ -17,7 +17,7 @@ import (
 
 const (
 	clusterDataPlane   = "e2e-shared"
-	openChoreoAPIVer   = "openchoreo.dev/v1alpha1"
+	openChoreoAPIVer   = "openriti.dev/v1alpha1"
 	kubernetesAPIVerV1 = "v1"
 	projectName        = "proj1"
 	environmentName    = "development"
@@ -46,7 +46,7 @@ func cpNamespaceYAML() string {
 		ObjectMeta: metav1.ObjectMeta{
 			Name: cpNs,
 			Labels: map[string]string{
-				"openchoreo.dev/control-plane": "true",
+				"openriti.dev/control-plane": "true",
 			},
 		},
 	}
@@ -61,7 +61,7 @@ func platformResourcesYAML() string {
 				Name:      "default",
 				Namespace: cpNs,
 				Labels: map[string]string{
-					"openchoreo.dev/name": "default",
+					"openriti.dev/name": "default",
 				},
 			},
 			Spec: openchoreov1alpha1.DeploymentPipelineSpec{
@@ -79,7 +79,7 @@ func platformResourcesYAML() string {
 				Name:      environmentName,
 				Namespace: cpNs,
 				Labels: map[string]string{
-					"openchoreo.dev/name": environmentName,
+					"openriti.dev/name": environmentName,
 				},
 			},
 			Spec: openchoreov1alpha1.EnvironmentSpec{
@@ -96,7 +96,7 @@ func platformResourcesYAML() string {
 				Name:      "staging",
 				Namespace: cpNs,
 				Labels: map[string]string{
-					"openchoreo.dev/name": "staging",
+					"openriti.dev/name": "staging",
 				},
 			},
 			Spec: openchoreov1alpha1.EnvironmentSpec{
@@ -113,7 +113,7 @@ func platformResourcesYAML() string {
 				Name:      projectName,
 				Namespace: cpNs,
 				Labels: map[string]string{
-					"openchoreo.dev/name": projectName,
+					"openriti.dev/name": projectName,
 				},
 			},
 			Spec: openchoreov1alpha1.ProjectSpec{
@@ -130,8 +130,8 @@ func platformResourcesYAML() string {
 				Name:      projectName + "-" + environmentName,
 				Namespace: cpNs,
 				Labels: map[string]string{
-					"openchoreo.dev/project":     projectName,
-					"openchoreo.dev/environment": environmentName,
+					"openriti.dev/project":     projectName,
+					"openriti.dev/environment": environmentName,
 				},
 			},
 			Spec: openchoreov1alpha1.ProjectReleaseBindingSpec{
@@ -150,7 +150,7 @@ func secretReferenceYAML(name, namespace, secretKey, remoteKey string) string {
 			Name:      name,
 			Namespace: namespace,
 			Labels: map[string]string{
-				"openchoreo.dev/name": name,
+				"openriti.dev/name": name,
 			},
 		},
 		Spec: openchoreov1alpha1.SecretReferenceSpec{
@@ -177,7 +177,7 @@ func componentAndWorkloadYAML() string {
 			Name:      componentName,
 			Namespace: cpNs,
 			Labels: map[string]string{
-				"openchoreo.dev/name": componentName,
+				"openriti.dev/name": componentName,
 			},
 		},
 		Spec: openchoreov1alpha1.ComponentSpec{
@@ -196,7 +196,7 @@ func componentAndWorkloadYAML() string {
 			Name:      componentName,
 			Namespace: cpNs,
 			Labels: map[string]string{
-				"openchoreo.dev/name": componentName,
+				"openriti.dev/name": componentName,
 			},
 		},
 		Spec: openchoreov1alpha1.WorkloadSpec{

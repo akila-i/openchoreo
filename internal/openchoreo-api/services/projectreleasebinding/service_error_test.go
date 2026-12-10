@@ -35,7 +35,7 @@ func newErrSvc(t *testing.T, funcs interceptor.Funcs, objs ...client.Object) Ser
 }
 
 var invalidErr = apierrors.NewInvalid(
-	schema.GroupKind{Group: "openchoreo.dev", Kind: "ProjectReleaseBinding"},
+	schema.GroupKind{Group: "openriti.dev", Kind: "ProjectReleaseBinding"},
 	"bad", field.ErrorList{field.Invalid(field.NewPath("spec"), "x", "boom")},
 )
 
@@ -93,7 +93,7 @@ func TestProjectReleaseBindingService_ClientErrors(t *testing.T) {
 		svc := newErrSvc(t, interceptor.Funcs{
 			Create: func(context.Context, client.WithWatch, client.Object, ...client.CreateOption) error {
 				return apierrors.NewAlreadyExists(
-					schema.GroupResource{Group: "openchoreo.dev", Resource: "projectreleasebindings"}, "my-app-dev")
+					schema.GroupResource{Group: "openriti.dev", Resource: "projectreleasebindings"}, "my-app-dev")
 			},
 		}, project)
 		_, err := svc.CreateProjectReleaseBinding(ctx, testNamespace, newBinding())

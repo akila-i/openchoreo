@@ -247,7 +247,7 @@ func fixtureObject(collection collectionFixture, path string, page int) map[stri
 		metadata["namespace"] = strings.Split(path, "/")[4]
 	}
 	object := map[string]any{
-		"apiVersion": "openchoreo.dev/v1alpha1", "kind": collection.kind, "metadata": metadata,
+		"apiVersion": "openriti.dev/v1alpha1", "kind": collection.kind, "metadata": metadata,
 	}
 	// Add ownership fields to application fixtures.
 	switch collection.kind {

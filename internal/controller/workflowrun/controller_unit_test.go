@@ -1025,7 +1025,7 @@ func TestValidateComponentWorkflowRun(t *testing.T) {
 			ObjectMeta: metav1.ObjectMeta{
 				Name:      "test-wfr",
 				Namespace: "default",
-				Labels:    map[string]string{"openchoreo.dev/project": "my-proj"},
+				Labels:    map[string]string{"openriti.dev/project": "my-proj"},
 			},
 			Spec: openchoreodevv1alpha1.WorkflowRunSpec{
 				Workflow: openchoreodevv1alpha1.WorkflowRunConfig{Name: "my-wf"},
@@ -1047,7 +1047,7 @@ func TestValidateComponentWorkflowRun(t *testing.T) {
 			ObjectMeta: metav1.ObjectMeta{
 				Name:      "test-wfr",
 				Namespace: "default",
-				Labels:    map[string]string{"openchoreo.dev/component": "my-comp"},
+				Labels:    map[string]string{"openriti.dev/component": "my-comp"},
 			},
 			Spec: openchoreodevv1alpha1.WorkflowRunSpec{
 				Workflow: openchoreodevv1alpha1.WorkflowRunConfig{Name: "my-wf"},
@@ -1070,8 +1070,8 @@ func TestValidateComponentWorkflowRun(t *testing.T) {
 				Name:      "test-wfr",
 				Namespace: "default",
 				Labels: map[string]string{
-					"openchoreo.dev/project":   "my-proj",
-					"openchoreo.dev/component": "missing-comp",
+					"openriti.dev/project":   "my-proj",
+					"openriti.dev/component": "missing-comp",
 				},
 			},
 			Spec: openchoreodevv1alpha1.WorkflowRunSpec{
@@ -1110,8 +1110,8 @@ func TestValidateComponentWorkflowRun(t *testing.T) {
 				Name:      "test-wfr",
 				Namespace: "default",
 				Labels: map[string]string{
-					"openchoreo.dev/project":   "wrong-proj",
-					"openchoreo.dev/component": "my-comp",
+					"openriti.dev/project":   "wrong-proj",
+					"openriti.dev/component": "my-comp",
 				},
 			},
 			Spec: openchoreodevv1alpha1.WorkflowRunSpec{
@@ -1163,8 +1163,8 @@ func TestValidateComponentWorkflowRun(t *testing.T) {
 				Name:      "test-wfr",
 				Namespace: "default",
 				Labels: map[string]string{
-					"openchoreo.dev/project":   "my-proj",
-					"openchoreo.dev/component": "my-comp",
+					"openriti.dev/project":   "my-proj",
+					"openriti.dev/component": "my-comp",
 				},
 			},
 			Spec: openchoreodevv1alpha1.WorkflowRunSpec{
@@ -1217,8 +1217,8 @@ func TestValidateComponentWorkflowRun(t *testing.T) {
 				Name:      "test-wfr",
 				Namespace: "default",
 				Labels: map[string]string{
-					"openchoreo.dev/project":   "my-proj",
-					"openchoreo.dev/component": "my-comp",
+					"openriti.dev/project":   "my-proj",
+					"openriti.dev/component": "my-comp",
 				},
 			},
 			Spec: openchoreodevv1alpha1.WorkflowRunSpec{
@@ -1270,8 +1270,8 @@ func TestValidateComponentWorkflowRun(t *testing.T) {
 				Name:      "test-wfr",
 				Namespace: "default",
 				Labels: map[string]string{
-					"openchoreo.dev/project":   "my-proj",
-					"openchoreo.dev/component": "my-comp",
+					"openriti.dev/project":   "my-proj",
+					"openriti.dev/component": "my-comp",
 				},
 			},
 			Spec: openchoreodevv1alpha1.WorkflowRunSpec{
@@ -1316,8 +1316,8 @@ func TestValidateComponentWorkflowRun(t *testing.T) {
 				Name:      "test-wfr",
 				Namespace: "default",
 				Labels: map[string]string{
-					"openchoreo.dev/project":   "my-proj",
-					"openchoreo.dev/component": "my-comp",
+					"openriti.dev/project":   "my-proj",
+					"openriti.dev/component": "my-comp",
 				},
 			},
 			Spec: openchoreodevv1alpha1.WorkflowRunSpec{
@@ -1358,8 +1358,8 @@ func TestValidateComponentWorkflowRun(t *testing.T) {
 				Name:      "test-wfr",
 				Namespace: "default",
 				Labels: map[string]string{
-					"openchoreo.dev/project":   "my-proj",
-					"openchoreo.dev/component": "my-comp",
+					"openriti.dev/project":   "my-proj",
+					"openriti.dev/component": "my-comp",
 				},
 			},
 			Spec: openchoreodevv1alpha1.WorkflowRunSpec{
@@ -1399,8 +1399,8 @@ func TestValidateComponentWorkflowRun(t *testing.T) {
 				Name:      "test-wfr",
 				Namespace: "default",
 				Labels: map[string]string{
-					"openchoreo.dev/project":   "my-proj",
-					"openchoreo.dev/component": "my-comp",
+					"openriti.dev/project":   "my-proj",
+					"openriti.dev/component": "my-comp",
 				},
 			},
 			Spec: openchoreodevv1alpha1.WorkflowRunSpec{
@@ -1448,8 +1448,8 @@ func TestValidateComponentWorkflowRun(t *testing.T) {
 				Name:      "test-wfr",
 				Namespace: "default",
 				Labels: map[string]string{
-					"openchoreo.dev/project":   "my-proj",
-					"openchoreo.dev/component": "my-comp",
+					"openriti.dev/project":   "my-proj",
+					"openriti.dev/component": "my-comp",
 				},
 			},
 			Spec: openchoreodevv1alpha1.WorkflowRunSpec{
@@ -1511,8 +1511,8 @@ func TestValidationSkippedWhenRunReferenceSet(t *testing.T) {
 			Name:      "test-wfr",
 			Namespace: "default",
 			Labels: map[string]string{
-				"openchoreo.dev/project":   "my-proj",
-				"openchoreo.dev/component": "missing-comp",
+				"openriti.dev/project":   "my-proj",
+				"openriti.dev/component": "missing-comp",
 			},
 		},
 		Spec: openchoreodevv1alpha1.WorkflowRunSpec{
@@ -3215,10 +3215,10 @@ func TestApplyRenderedRunResource(t *testing.T) {
 			t.Fatalf("expected resource to exist: %v", err)
 		}
 		labels := created.GetLabels()
-		if labels["openchoreo.dev/workflowrun"] != "test-wfr" {
+		if labels["openriti.dev/workflowrun"] != "test-wfr" {
 			t.Errorf("expected workflowrun label, got %v", labels)
 		}
-		if labels["openchoreo.dev/managed-by"] != testManagedByLabelValue {
+		if labels["openriti.dev/managed-by"] != testManagedByLabelValue {
 			t.Errorf("expected managed-by label, got %v", labels)
 		}
 	})
@@ -3378,7 +3378,7 @@ func TestApplyRenderedResources(t *testing.T) {
 		if err := fc.Get(context.Background(), types.NamespacedName{Name: "git-creds", Namespace: "build-ns"}, updated); err != nil {
 			t.Fatalf("expected resource to exist: %v", err)
 		}
-		if updated.GetLabels()["openchoreo.dev/workflowrun"] != "test-wfr" {
+		if updated.GetLabels()["openriti.dev/workflowrun"] != "test-wfr" {
 			t.Error("expected workflowrun label on updated resource")
 		}
 	})

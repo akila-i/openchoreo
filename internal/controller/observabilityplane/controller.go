@@ -27,7 +27,7 @@ import (
 
 const (
 	// ObservabilityPlaneCleanupFinalizer is the finalizer that is used to clean up observabilityplane resources.
-	ObservabilityPlaneCleanupFinalizer = "openchoreo.dev/observabilityplane-cleanup"
+	ObservabilityPlaneCleanupFinalizer = "openriti.dev/observabilityplane-cleanup"
 )
 
 // Reconciler reconciles a ObservabilityPlane object
@@ -44,9 +44,9 @@ type Reconciler struct {
 	APIReader client.Reader
 }
 
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=observabilityplanes,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=observabilityplanes/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=observabilityplanes/finalizers,verbs=update
+// +kubebuilder:rbac:groups=openriti.dev,resources=observabilityplanes,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=observabilityplanes/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=openriti.dev,resources=observabilityplanes/finalizers,verbs=update
 
 // Reconcile is part of the main kubernetes reconciliation loop which aims to
 // move the current state of the cluster closer to the desired state.

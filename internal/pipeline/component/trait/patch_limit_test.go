@@ -41,7 +41,7 @@ func forEachPatchTrait(t *testing.T, itemCount int) *v1alpha1.Trait {
 		items[i] = fmt.Sprintf("%q", fmt.Sprintf("k%d", i))
 	}
 	traitYAML := fmt.Sprintf(`
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Trait
 metadata:
   name: fanout

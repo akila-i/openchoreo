@@ -51,13 +51,13 @@ var _ = Describe("RenderedRelease that renders what it claims", func() {
 	appliedBy := func(releaseName string, obj *unstructured.Unstructured) *unstructured.Unstructured {
 		GinkgoHelper()
 		applied := obj.DeepCopy()
-		applied.SetLabels(map[string]string{
+		applied.SetLabels(labels.WithLegacy(map[string]string{
 			labels.LabelKeyManagedBy:                 ControllerName,
 			labels.LabelKeyRenderedReleaseResourceID: "x",
 			labels.LabelKeyRenderedReleaseUID:        "another-uid",
 			labels.LabelKeyRenderedReleaseName:       releaseName,
 			labels.LabelKeyRenderedReleaseNamespace:  testNs,
-		})
+		}))
 		Expect(k8sClient.Patch(ctx, applied, client.Apply, client.ForceOwnership, client.FieldOwner(ControllerName))).To(Succeed())
 		return applied
 	}

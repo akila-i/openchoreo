@@ -327,7 +327,7 @@ func TestListGitSecrets(t *testing.T) {
 			Name:      "other-secret",
 			Namespace: testNamespace,
 			Labels: map[string]string{
-				"openchoreo.dev/secret-type": "other",
+				"openriti.dev/secret-type": "other",
 			},
 		},
 	}
@@ -552,7 +552,7 @@ func TestDeleteGitSecret_NotGitCredentials(t *testing.T) {
 			Name:      "other-secret",
 			Namespace: testNamespace,
 			Labels: map[string]string{
-				"openchoreo.dev/secret-type": "other",
+				"openriti.dev/secret-type": "other",
 			},
 		},
 	}

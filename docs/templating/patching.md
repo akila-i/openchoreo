@@ -472,7 +472,7 @@ removes:
       kind: HTTPRoute
       group: gateway.networking.k8s.io
       version: v1
-      where: ${resource.metadata.labels["openchoreo.dev/endpoint-name"] == route}
+      where: ${resource.metadata.labels["openriti.dev/endpoint-name"] == route}
     forEach: ${parameters.routesToDrop}
     var: route
 ```

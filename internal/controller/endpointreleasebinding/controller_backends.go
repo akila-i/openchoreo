@@ -15,6 +15,7 @@ import (
 
 	openchoreov1alpha1 "github.com/openchoreo/openchoreo/api/v1alpha1"
 	"github.com/openchoreo/openchoreo/internal/controller"
+	"github.com/openchoreo/openchoreo/internal/labels"
 	endpointpipeline "github.com/openchoreo/openchoreo/internal/pipeline/endpoint"
 )
 
@@ -309,13 +310,13 @@ func (r *Reconciler) resolveComponentBackend(
 		ProjectName:     binding.Spec.Owner.ProjectName,
 		ComponentName:   component,
 		EnvironmentName: env,
-		ComponentUID:    string(comp.UID),
+		ComponentUID:    string(labels.EffectiveUID(comp)),
 		EnvironmentUID:  md.EnvironmentUID,
 		ProjectUID:      md.ProjectUID,
 	}
 	if releaseLine != nil {
 		selectorInput.ReleaseLine = line
-		selectorInput.ReleaseLineUID = string(releaseLine.UID)
+		selectorInput.ReleaseLineUID = string(labels.EffectiveUID(releaseLine))
 	}
 
 	podSelectors := controller.ComponentPodSelectors(selectorInput)

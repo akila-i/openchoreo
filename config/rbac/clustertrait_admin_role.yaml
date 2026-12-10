@@ -14,13 +14,13 @@ metadata:
   name: clustertrait-admin-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - clustertraits
   verbs:
   - '*'
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - clustertraits/status
   verbs:

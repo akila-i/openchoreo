@@ -52,16 +52,16 @@ type Reconciler struct {
 	RenderTimeout time.Duration
 }
 
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=workflowruns,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=workflowruns/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=workflowruns/finalizers,verbs=update
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=workflows,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=clusterworkflows,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=components,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=componenttypes,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=clustercomponenttypes,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=workloads,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=secretreferences,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=workflowruns,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=workflowruns/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=openriti.dev,resources=workflowruns/finalizers,verbs=update
+// +kubebuilder:rbac:groups=openriti.dev,resources=workflows,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=clusterworkflows,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=components,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=componenttypes,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=clustercomponenttypes,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=workloads,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=secretreferences,verbs=get;list;watch
 // +kubebuilder:rbac:groups=argoproj.io,resources=workflows,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups="",resources=namespaces,verbs=get;list;watch;create
 
@@ -368,9 +368,11 @@ func (r *Reconciler) applyRenderedRunResource(
 		if labels == nil {
 			labels = make(map[string]string)
 		}
-		labels["openchoreo.dev/workflowrun"] = workflowRun.Name
-		labels["openchoreo.dev/workflowrun-namespace"] = workflowRun.Namespace
-		labels["openchoreo.dev/managed-by"] = "workflowrun-controller"
+		for _, prefix := range []string{"openriti.dev/", "openchoreo.dev/"} {
+			labels[prefix+"workflowrun"] = workflowRun.Name
+			labels[prefix+"workflowrun-namespace"] = workflowRun.Namespace
+			labels[prefix+"managed-by"] = "workflowrun-controller"
+		}
 		unstructuredResource.SetLabels(labels)
 	}
 
@@ -431,9 +433,11 @@ func (r *Reconciler) applyRenderedResources(
 		if labels == nil {
 			labels = make(map[string]string)
 		}
-		labels["openchoreo.dev/workflowrun"] = workflowRun.Name
-		labels["openchoreo.dev/workflowrun-namespace"] = workflowRun.Namespace
-		labels["openchoreo.dev/managed-by"] = "workflowrun-controller"
+		for _, prefix := range []string{"openriti.dev/", "openchoreo.dev/"} {
+			labels[prefix+"workflowrun"] = workflowRun.Name
+			labels[prefix+"workflowrun-namespace"] = workflowRun.Namespace
+			labels[prefix+"managed-by"] = "workflowrun-controller"
+		}
 		unstructuredResource.SetLabels(labels)
 
 		existingResource := &unstructured.Unstructured{}

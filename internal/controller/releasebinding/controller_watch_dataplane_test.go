@@ -26,7 +26,7 @@ func dataPlaneObj(generation int64, annotations map[string]string) *openchoreov1
 }
 
 // TestDataPlaneRenderInputsChangedPredicate locks the contract that a data plane re-renders
-// dependent bindings on a spec change or an openchoreo.dev/-prefixed annotation change, but
+// dependent bindings on a spec change or an openriti.dev/-prefixed annotation change, but
 // not on status-only churn or third-party annotations (GitOps stamps, kubectl metadata).
 func TestDataPlaneRenderInputsChangedPredicate(t *testing.T) {
 	p := dataPlaneRenderInputsChangedPredicate()
@@ -35,7 +35,7 @@ func TestDataPlaneRenderInputsChangedPredicate(t *testing.T) {
 	assert.False(t, p.Delete(event.DeleteEvent{Object: dataPlaneObj(1, nil)}), "delete should be ignored")
 	assert.False(t, p.Generic(event.GenericEvent{Object: dataPlaneObj(1, nil)}), "generic should be ignored")
 
-	const oc = "openchoreo.dev/scaling"
+	const oc = "openriti.dev/scaling"
 	cases := []struct {
 		name         string
 		oldDP, newDP *openchoreov1alpha1.DataPlane

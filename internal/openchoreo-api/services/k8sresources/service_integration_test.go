@@ -2052,7 +2052,7 @@ func TestExpandChildren(t *testing.T) {
 				ownedBy("deploy-uid"),
 				withAnnotations(map[string]string{
 					protocol.LastAppliedConfigAnnotation: lastApplied,
-					"openchoreo.dev/keep":                "displayed",
+					"openriti.dev/keep":                  "displayed",
 				}),
 				withField("data", map[string]any{"password": "c3VwZXItc2VjcmV0"})),
 		}}
@@ -2068,7 +2068,7 @@ func TestExpandChildren(t *testing.T) {
 
 		annotations := nodeAnnotations(t, secret)
 		assert.NotContains(t, annotations, protocol.LastAppliedConfigAnnotation)
-		assert.Equal(t, "displayed", annotations["openchoreo.dev/keep"],
+		assert.Equal(t, "displayed", annotations["openriti.dev/keep"],
 			"only the one annotation is dropped, not every annotation")
 	})
 

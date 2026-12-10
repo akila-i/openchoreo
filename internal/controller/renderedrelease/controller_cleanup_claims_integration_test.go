@@ -211,12 +211,12 @@ var _ = Describe("RenderedRelease cleanup of claimed objects", func() {
 
 			It(fmt.Sprintf("in %s mode: is only read when another release owns it, also while that one claims nothing", mode), func() {
 				a := start("another")
-				a.SetLabels(map[string]string{
+				a.SetLabels(labels.WithLegacy(map[string]string{
 					labels.LabelKeyManagedBy:                ControllerName,
 					labels.LabelKeyRenderedReleaseUID:       "another",
 					labels.LabelKeyRenderedReleaseName:      "another",
 					labels.LabelKeyRenderedReleaseNamespace: testNs,
-				})
+				}))
 				Expect(k8sClient.Patch(ctx, a, client.Apply, client.ForceOwnership, client.FieldOwner(ControllerName))).To(Succeed())
 				f.change(inMode(mode), claiming(f.object("a")))
 				f.mustPass()

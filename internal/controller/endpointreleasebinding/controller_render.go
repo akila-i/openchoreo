@@ -18,6 +18,7 @@ import (
 	"github.com/openchoreo/openchoreo/internal/controller"
 	"github.com/openchoreo/openchoreo/internal/controller/renderedrelease"
 	dpkubernetes "github.com/openchoreo/openchoreo/internal/dataplane/kubernetes"
+	"github.com/openchoreo/openchoreo/internal/labelphase"
 	"github.com/openchoreo/openchoreo/internal/labels"
 	"github.com/openchoreo/openchoreo/internal/networkpolicy"
 	endpointpipeline "github.com/openchoreo/openchoreo/internal/pipeline/endpoint"
@@ -83,6 +84,7 @@ func (r *Reconciler) renderAndEmit(
 			labels.LabelKeyEndpointCRName:  binding.Spec.Owner.EndpointName,
 			labels.LabelKeyEnvironmentName: binding.Spec.Environment,
 		}
+		labelphase.Propagate(binding, rr.Labels)
 		rr.Spec = openchoreov1alpha1.RenderedReleaseSpec{
 			Owner: openchoreov1alpha1.RenderedReleaseOwner{
 				ProjectName:  binding.Spec.Owner.ProjectName,
@@ -209,7 +211,7 @@ func networkPolicyManifests(
 // "-" in the visible name but drives the hash, and K8s names cannot contain
 // "_", so a Component named "e-{endpoint}" hashes a different input.
 //
-// The name is also the value of the openchoreo.dev/rendered-release-name label
+// The name is also the value of the openriti.dev/rendered-release-name label
 // on every resource applied from it, so it must fit a label value (63). Only
 // names longer than that are shortened: those could never be applied, while a
 // shorter name shortened as well would rename an existing RenderedRelease and
@@ -275,21 +277,21 @@ func buildMetadataContext(binding *openchoreov1alpha1.EndpointReleaseBinding, in
 		Namespace:         dataPlaneNamespace(binding),
 		EndpointNamespace: binding.Namespace,
 		EndpointName:      endpointName,
-		EndpointUID:       string(in.endpoint.UID),
+		EndpointUID:       string(labels.EffectiveUID(in.endpoint)),
 		ProjectName:       projectName,
-		ProjectUID:        string(in.project.UID),
+		ProjectUID:        string(labels.EffectiveUID(in.project)),
 		EnvironmentName:   envName,
-		EnvironmentUID:    string(in.environment.UID),
+		EnvironmentUID:    string(labels.EffectiveUID(in.environment)),
 		DataPlaneName:     in.dataPlane.Name,
-		DataPlaneUID:      string(in.dataPlane.UID),
+		DataPlaneUID:      string(labels.EffectiveUID(in.dataPlane)),
 		Labels: map[string]string{
 			labels.LabelKeyNamespaceName:   binding.Namespace,
 			labels.LabelKeyProjectName:     projectName,
-			labels.LabelKeyProjectUID:      string(in.project.UID),
+			labels.LabelKeyProjectUID:      string(labels.EffectiveUID(in.project)),
 			labels.LabelKeyEndpointCRName:  endpointName,
-			labels.LabelKeyEndpointCRUID:   string(in.endpoint.UID),
+			labels.LabelKeyEndpointCRUID:   string(labels.EffectiveUID(in.endpoint)),
 			labels.LabelKeyEnvironmentName: envName,
-			labels.LabelKeyEnvironmentUID:  string(in.environment.UID),
+			labels.LabelKeyEnvironmentUID:  string(labels.EffectiveUID(in.environment)),
 		},
 		Annotations: binding.Annotations,
 	}

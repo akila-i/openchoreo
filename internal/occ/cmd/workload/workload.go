@@ -98,6 +98,7 @@ func (w *Workload) createFileSystemMode(params CreateParams, synthParams synth.C
 	if err != nil {
 		return fmt.Errorf("failed to build filesystem index: %w", err)
 	}
+	fsmode.WarnLegacyInput(persistentIndex.Index)
 
 	idx := fsmode.WrapIndex(persistentIndex.Index)
 

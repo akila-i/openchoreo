@@ -52,7 +52,7 @@ func testNamespaceObj(name string) *corev1.Namespace {
 		ObjectMeta: metav1.ObjectMeta{
 			Name: name,
 			Labels: map[string]string{
-				"openchoreo.dev/control-plane": "true",
+				"openriti.dev/control-plane": "true",
 			},
 		},
 	}

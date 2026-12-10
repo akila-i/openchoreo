@@ -24,7 +24,7 @@ import (
 // Organizations (control-plane namespaces). The OC API server itself
 // uses the same label to distinguish OC-managed namespaces from system
 // namespaces (kube-system, etc.) and unrelated namespaces.
-const ocControlPlaneLabelSelector = "openchoreo.dev/control-plane=true"
+const ocControlPlaneLabelSelector = "openriti.dev/control-plane=true"
 
 // namespaceGVR identifies the cluster-scoped Kubernetes Namespace
 // resource. Watched separately from the OC custom resources because
@@ -80,7 +80,7 @@ func New(client dynamic.Interface, d *dispatcher.Dispatcher, logger *slog.Logger
 
 // gvrList returns the GroupVersionResources to watch.
 func gvrList() []schema.GroupVersionResource {
-	group := "openchoreo.dev"
+	group := "openriti.dev"
 	version := "v1alpha1"
 
 	resources := []string{

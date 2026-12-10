@@ -751,7 +751,7 @@ var _ = Describe("RenderedRelease observe mode API validation", func() {
 
 		By("no id field at all, as a hand-written manifest would leave it")
 		raw := &unstructured.Unstructured{Object: map[string]any{
-			"apiVersion": "openchoreo.dev/v1alpha1",
+			"apiVersion": "openriti.dev/v1alpha1",
 			"kind":       "RenderedRelease",
 			"metadata":   map[string]any{"name": "val-missing-id", "namespace": testNs},
 			"spec": map[string]any{

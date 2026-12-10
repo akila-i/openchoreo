@@ -23,7 +23,7 @@ const (
 	// while Projects that reference it are still finalizing. Projects depend on
 	// the DeploymentPipeline to resolve environment names and compute data plane
 	// namespace names during their own cleanup.
-	PipelineCleanupFinalizer = "openchoreo.dev/deployment-pipeline-cleanup"
+	PipelineCleanupFinalizer = "openriti.dev/deployment-pipeline-cleanup"
 
 	// ReasonDeletionBlocked is the reason used when a deployment pipeline cannot be
 	// deleted because it is still referenced by projects.

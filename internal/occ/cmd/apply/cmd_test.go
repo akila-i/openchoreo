@@ -117,7 +117,7 @@ func TestNewApplyCmd_RunE_CreateNamespace(t *testing.T) {
 	dir := t.TempDir()
 	yamlFile := filepath.Join(dir, "ns.yaml")
 	require.NoError(t, os.WriteFile(yamlFile, []byte(`kind: Namespace
-apiVersion: core.openchoreo.dev/v1alpha1
+apiVersion: core.openriti.dev/v1alpha1
 metadata:
   name: cmd-ns
 `), 0600))

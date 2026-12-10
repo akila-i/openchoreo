@@ -342,7 +342,7 @@ func (g *Generator) generateHeader(b *YAMLBuilder) {
 
 // generateMetadata generates the metadata section.
 func (g *Generator) generateMetadata(b *YAMLBuilder) {
-	b.AddField("apiVersion", "openchoreo.dev/v1alpha1")
+	b.AddField("apiVersion", "openriti.dev/v1alpha1")
 	b.AddField("kind", "Component")
 
 	b.InMapping("metadata", func(b *YAMLBuilder) {

@@ -14,13 +14,13 @@ metadata:
   name: workflow-admin-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - workflows
   verbs:
   - '*'
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - workflows/status
   verbs:

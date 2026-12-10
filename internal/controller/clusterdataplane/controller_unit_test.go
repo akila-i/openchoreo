@@ -211,7 +211,7 @@ func TestPopulateAgentConnectionStatus_NilGateway(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 func TestClusterDataPlaneCleanupFinalizerValue(t *testing.T) {
-	const want = "openchoreo.dev/clusterdataplane-cleanup"
+	const want = "openriti.dev/clusterdataplane-cleanup"
 	if ClusterDataPlaneCleanupFinalizer != want {
 		t.Errorf("ClusterDataPlaneCleanupFinalizer: got %q, want %q", ClusterDataPlaneCleanupFinalizer, want)
 	}

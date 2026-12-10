@@ -86,6 +86,10 @@ var _ = BeforeSuite(func() {
 			{Group: "test.openchoreo.dev", Version: "v1", Kind: "ClusterWidget"},
 			{Group: "test.openchoreo.dev", Version: "v1", Kind: "Widget"},
 		}) {
+		// The suite installs no openchoreo.dev CRDs, as on a plane installed with OpenRiti.
+		if gvk.Group == openchoreov1alpha1.LegacyGroupVersion.Group {
+			continue
+		}
 		list := &unstructured.UnstructuredList{}
 		list.SetGroupVersionKind(gvk)
 		Expect(k8sClient.List(ctx, list)).To(Succeed())

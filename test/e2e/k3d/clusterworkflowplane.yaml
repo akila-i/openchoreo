@@ -7,7 +7,7 @@
 # (dockerfile-builder, paketo-buildpacks-builder, …) carry
 # `workflowPlaneRef.kind: ClusterWorkflowPlane`.
 # The clusterAgent.clientCA.value is replaced at apply time by the Makefile.
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterWorkflowPlane
 metadata:
   name: default

@@ -19,7 +19,7 @@ import (
 
 const (
 	clusterDataPlane   = "e2e-shared"
-	openChoreoAPIVer   = "openchoreo.dev/v1alpha1"
+	openChoreoAPIVer   = "openriti.dev/v1alpha1"
 	kubernetesAPIVerV1 = "v1"
 
 	projectName = "default"
@@ -84,7 +84,7 @@ func cpNamespaceYAML() string {
 		TypeMeta: metav1.TypeMeta{APIVersion: kubernetesAPIVerV1, Kind: "Namespace"},
 		ObjectMeta: metav1.ObjectMeta{
 			Name:   cpNs,
-			Labels: map[string]string{"openchoreo.dev/control-plane": "true"},
+			Labels: map[string]string{"openriti.dev/control-plane": "true"},
 		},
 	})
 }
@@ -264,9 +264,9 @@ func testerPodYAML(dpNamespace string) string {
 			Name:      "ep-tester",
 			Namespace: dpNamespace,
 			Labels: map[string]string{
-				"app":                       "ep-tester",
-				"openchoreo.dev/project":    projectName,
-				"openchoreo.dev/managed-by": "e2e-endpoint",
+				"app":                     "ep-tester",
+				"openriti.dev/project":    projectName,
+				"openriti.dev/managed-by": "e2e-endpoint",
 			},
 		},
 		Spec: corev1.PodSpec{Containers: []corev1.Container{{

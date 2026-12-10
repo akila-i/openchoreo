@@ -224,7 +224,7 @@ func TestReleaseLineHandlers(t *testing.T) {
 		auto := false
 		existing.Spec.AutoDeploy = &auto
 		existing.Spec.Parameters = rawJSON(t, map[string]any{"logLevel": "warn"})
-		existing.Annotations = map[string]string{"openchoreo.dev/description": "keep me"}
+		existing.Annotations = map[string]string{"openriti.dev/description": "keep me"}
 		existing.Spec.Traits = []openchoreov1alpha1.ComponentTrait{{Name: "health-probes", InstanceName: "health"}}
 
 		rlSvc := releaselinemocks.NewMockService(t)
@@ -234,7 +234,7 @@ func TestReleaseLineHandlers(t *testing.T) {
 				return rl.Name == testLine &&
 					string(rl.Spec.Parameters.Raw) == `{"logLevel":"debug"}` &&
 					rl.Spec.AutoDeploy != nil && !*rl.Spec.AutoDeploy &&
-					rl.Annotations["openchoreo.dev/description"] == "keep me" &&
+					rl.Annotations["openriti.dev/description"] == "keep me" &&
 					rl.Spec.Workflow != nil &&
 					rl.Spec.Traits == nil
 			})).

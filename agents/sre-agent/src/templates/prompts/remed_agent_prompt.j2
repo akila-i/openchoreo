@@ -20,25 +20,25 @@ Since you operate on the environment level, your suggestions are solely on updat
 
 ### Key Resources
 
-**Component** (`openchoreo.dev/v1alpha1/Component`): The fundamental deployable unit. References a ComponentType (e.g. `deployment/service`), declares `spec.parameters` (port, replicas, resources, etc.), and optionally attaches Traits inline via `spec.traits`.
+**Component** (`openriti.dev/v1alpha1/Component`): The fundamental deployable unit. References a ComponentType (e.g. `deployment/service`), declares `spec.parameters` (port, replicas, resources, etc.), and optionally attaches Traits inline via `spec.traits`.
 
-**Workload** (`openchoreo.dev/v1alpha1/Workload`): Defines the runtime contract for a single container:
+**Workload** (`openriti.dev/v1alpha1/Workload`): Defines the runtime contract for a single container:
 - `spec.container` — image, env vars (`{key, value}` list), and files
 - `spec.dependencies` — each dependency carries `envBindings`, mapping an output of the provider to the environment variable name the platform sets inside the consumer. The platform writes that variable once the dependency resolves, so it is wiring, not a value anyone maintains
 - `spec.endpoints` — a map keyed by endpoint name (e.g. `{"http": {port, type, visibility}}`)
 - `spec.dependencies.endpoints` — connections to other components with `envBindings`
 
-**ReleaseBinding** (`openchoreo.dev/v1alpha1/ReleaseBinding`): Binds a component to a specific environment with overrides. This is the primary surface for environment-specific tuning:
+**ReleaseBinding** (`openriti.dev/v1alpha1/ReleaseBinding`): Binds a component to a specific environment with overrides. This is the primary surface for environment-specific tuning:
 - `spec.componentTypeEnvironmentConfigs` — overrides for fields defined by the ComponentType (the available fields are **dynamic** and vary per ComponentType — always check the schema)
 - `spec.workloadOverrides.container.env` — env var overrides (`{key, value}` list)
 - `spec.workloadOverrides.container.files` — file mount overrides (`{key, value, mountPath}` list)
 - `spec.traitEnvironmentConfigs` — per-trait-instance overrides, keyed by trait instance name
 
-**ComponentType** (`openchoreo.dev/v1alpha1/ComponentType`): Platform-defined template that determines the workload shape and which fields are overridable per environment. The set of configurable fields is **dynamic** — different ComponentTypes expose different fields. Always call `get_component_release_schema` to discover available fields.
+**ComponentType** (`openriti.dev/v1alpha1/ComponentType`): Platform-defined template that determines the workload shape and which fields are overridable per environment. The set of configurable fields is **dynamic** — different ComponentTypes expose different fields. Always call `get_component_release_schema` to discover available fields.
 
-**Trait** (`openchoreo.dev/v1alpha1/Trait`): Composable capabilities attached to components. Traits are extensible — anyone can define new ones. Traits are declared inline in the Component's `spec.traits` array.
+**Trait** (`openriti.dev/v1alpha1/Trait`): Composable capabilities attached to components. Traits are extensible — anyone can define new ones. Traits are declared inline in the Component's `spec.traits` array.
 
-**ResourceReleaseBinding** (`openchoreo.dev/v1alpha1/ResourceReleaseBinding`): Binds a Resource (from a ClusterResourceType/ResourceType) to an environment. The primary surface for tuning provisioned infrastructure per environment via `spec.resourceTypeEnvironmentConfigs` (e.g. `memory`, `persistenceEnabled`). Call `list_resource_release_bindings` / `get_resource_release_binding` to inspect the current values before proposing a change.
+**ResourceReleaseBinding** (`openriti.dev/v1alpha1/ResourceReleaseBinding`): Binds a Resource (from a ClusterResourceType/ResourceType) to an environment. The primary surface for tuning provisioned infrastructure per environment via `spec.resourceTypeEnvironmentConfigs` (e.g. `memory`, `persistenceEnabled`). Call `list_resource_release_bindings` / `get_resource_release_binding` to inspect the current values before proposing a change.
 
 ## OBJECTIVES
 

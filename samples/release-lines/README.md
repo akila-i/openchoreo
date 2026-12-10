@@ -87,7 +87,7 @@ The main line answers `v1.0` and `next` answers `v1.1`.
 
 All lines render into the project's namespace. The main line's objects keep the names a component without lines gets. A release line's objects are named from `metadata.name` or `metadata.componentLineName`, so they never take the names of the main line or of another component. If two lines would render the same object, the binding reports `ReleaseLineNameCollision` and is not deployed.
 
-A release line's pods carry the `openchoreo.dev/release-line` and `openchoreo.dev/release-line-uid` labels, and their component's UID as `openchoreo.dev/release-line-component-uid` instead of `openchoreo.dev/component-uid`, which the main line's selectors require. So the main line's Service and Deployment never select a release line's pods, and its selectors never change when lines are added. A component type must label pods with `metadata.podSelectors` for this to hold. A release line whose pods carry `openchoreo.dev/component-uid` reports `ReleaseLinePodLabelOverlap` and is not deployed.
+A release line's pods carry the `openriti.dev/release-line` and `openriti.dev/release-line-uid` labels, and their component's UID as `openriti.dev/release-line-component-uid` instead of `openriti.dev/component-uid`, which the main line's selectors require. So the main line's Service and Deployment never select a release line's pods, and its selectors never change when lines are added. A component type must label pods with `metadata.podSelectors` for this to hold. A release line whose pods carry `openriti.dev/component-uid` reports `ReleaseLinePodLabelOverlap` and is not deployed.
 
 ## Consume a specific line
 

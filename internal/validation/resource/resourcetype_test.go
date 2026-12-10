@@ -444,7 +444,7 @@ func TestValidateLocalDevAddressesAnnotation(t *testing.T) {
 	t.Run("absent_annotation_is_valid", func(t *testing.T) {
 		require.Empty(t, ValidateLocalDevAddressesAnnotation(nil, outputs, annotationsPath))
 		require.Empty(t, ValidateLocalDevAddressesAnnotation(
-			map[string]string{"openchoreo.dev/description": "unrelated"}, outputs, annotationsPath))
+			map[string]string{"openriti.dev/description": "unrelated"}, outputs, annotationsPath))
 	})
 
 	// A typo in an output name would otherwise surface as a dependency with no address,
@@ -452,7 +452,7 @@ func TestValidateLocalDevAddressesAnnotation(t *testing.T) {
 	t.Run("rejects_undeclared_host_output", func(t *testing.T) {
 		errs := validate("database=outputs.nope:outputs.port")
 		require.Len(t, errs, 1)
-		require.Equal(t, "metadata.annotations[openchoreo.dev/local-dev-addresses]", errs[0].Field)
+		require.Equal(t, "metadata.annotations[openriti.dev/local-dev-addresses]", errs[0].Field)
 		require.Contains(t, errs[0].Detail, `host output "nope" is not declared`)
 	})
 
@@ -466,7 +466,7 @@ func TestValidateLocalDevAddressesAnnotation(t *testing.T) {
 	t.Run("rejects_shared_port_output", func(t *testing.T) {
 		errs := validate("writer=outputs.host:outputs.port,reader=outputs.host:outputs.port")
 		require.Len(t, errs, 1)
-		require.Equal(t, "metadata.annotations[openchoreo.dev/local-dev-addresses]", errs[0].Field)
+		require.Equal(t, "metadata.annotations[openriti.dev/local-dev-addresses]", errs[0].Field)
 		require.Contains(t, errs[0].Detail, `already used by address "writer"`)
 	})
 
@@ -476,7 +476,7 @@ func TestValidateLocalDevAddressesAnnotation(t *testing.T) {
 		for _, value := range []string{"database", "database=outputs.host", "database=host:port", "database=outputs.host:outputs.port,"} {
 			errs := validate(value)
 			require.Len(t, errs, 1, "value %q", value)
-			require.Equal(t, "metadata.annotations[openchoreo.dev/local-dev-addresses]", errs[0].Field)
+			require.Equal(t, "metadata.annotations[openriti.dev/local-dev-addresses]", errs[0].Field)
 		}
 	})
 

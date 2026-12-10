@@ -14,8 +14,8 @@ import (
 // This file contains the all the annotations that are used to store Choreo specific the metadata in the Kubernetes objects.
 
 const (
-	AnnotationKeyDisplayName = "openchoreo.dev/display-name"
-	AnnotationKeyDescription = "openchoreo.dev/description"
+	AnnotationKeyDisplayName = "openriti.dev/display-name"
+	AnnotationKeyDescription = "openriti.dev/description"
 
 	// AnnotationKeyRestartedAt is set on a ReleaseBinding to trigger a rolling
 	// restart of every Deployment deployed by the binding. The ReleaseBinding
@@ -23,7 +23,7 @@ const (
 	// and the rendered release controller sets the same annotation on each
 	// Deployment's pod template at apply time. The value is opaque; any change
 	// triggers a restart.
-	AnnotationKeyRestartedAt = "openchoreo.dev/restartedAt"
+	AnnotationKeyRestartedAt = "openriti.dev/restartedAt"
 
 	// SchemaExtensionComponentParameterRepositoryPrefix is the common prefix for all openAPIV3Schema
 	// x- extension keys that mark component repository parameter fields (set to true on the property).

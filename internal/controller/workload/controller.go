@@ -20,9 +20,9 @@ type Reconciler struct {
 	Scheme *runtime.Scheme
 }
 
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=workloads,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=workloads/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=workloads/finalizers,verbs=update
+// +kubebuilder:rbac:groups=openriti.dev,resources=workloads,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=workloads/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=openriti.dev,resources=workloads/finalizers,verbs=update
 
 // Reconcile is part of the main kubernetes reconciliation loop which aims to
 // move the current state of the cluster closer to the desired state.

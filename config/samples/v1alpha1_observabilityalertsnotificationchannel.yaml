@@ -1,4 +1,4 @@
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ObservabilityAlertsNotificationChannel
 metadata:
   labels:
@@ -41,7 +41,7 @@ data:
   password: dGVzdEBleGFtcGxlLmNvbQ==
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ObservabilityAlertsNotificationChannel
 metadata:
   labels:

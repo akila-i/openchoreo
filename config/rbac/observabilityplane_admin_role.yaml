@@ -14,13 +14,13 @@ metadata:
   name: observabilityplane-admin-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - observabilityplanes
   verbs:
   - '*'
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - observabilityplanes/status
   verbs:

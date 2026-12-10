@@ -29,7 +29,7 @@ func SetupWorkloadWebhookWithManager(mgr ctrl.Manager) error {
 	// protocol and type an update changed, and it returns deprecation warnings,
 	// which a CustomDefaulter cannot. The path must match the marker below.
 	mgr.GetWebhookServer().Register(
-		"/mutate-openchoreo-dev-v1alpha1-workload",
+		"/mutate-openriti-dev-v1alpha1-workload",
 		&webhook.Admission{Handler: &Defaulter{decoder: admission.NewDecoder(mgr.GetScheme())}},
 	)
 
@@ -38,7 +38,7 @@ func SetupWorkloadWebhookWithManager(mgr ctrl.Manager) error {
 		Complete()
 }
 
-// +kubebuilder:webhook:path=/mutate-openchoreo-dev-v1alpha1-workload,mutating=true,failurePolicy=fail,sideEffects=None,groups=openchoreo.dev,resources=workloads,verbs=create;update,versions=v1alpha1,name=mworkload-v1alpha1.kb.io,admissionReviewVersions=v1
+// +kubebuilder:webhook:path=/mutate-openriti-dev-v1alpha1-workload,mutating=true,failurePolicy=fail,sideEffects=None,groups=openriti.dev,resources=workloads,verbs=create;update,versions=v1alpha1,name=mworkload-v1alpha1.kb.io,admissionReviewVersions=v1
 
 // Defaulter keeps each workload endpoint's protocol and deprecated type equal,
 // so readers of either field see the same value, and warns about deprecated
@@ -143,7 +143,7 @@ func syncedProtocol(
 	return protocol, typ
 }
 
-// +kubebuilder:webhook:path=/validate-openchoreo-dev-v1alpha1-workload,mutating=false,failurePolicy=fail,sideEffects=None,groups=openchoreo.dev,resources=workloads,verbs=create;update,versions=v1alpha1,name=vworkload-v1alpha1.kb.io,admissionReviewVersions=v1
+// +kubebuilder:webhook:path=/validate-openriti-dev-v1alpha1-workload,mutating=false,failurePolicy=fail,sideEffects=None,groups=openriti.dev,resources=workloads,verbs=create;update,versions=v1alpha1,name=vworkload-v1alpha1.kb.io,admissionReviewVersions=v1
 
 // Validator rejects workload endpoints whose protocol is missing or whose
 // protocol and deprecated type disagree. It runs after the Defaulter, so a

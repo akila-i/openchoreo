@@ -22,7 +22,7 @@ import (
 
 const (
 	// WorkflowRunCleanupFinalizer is the finalizer used to clean up workflow plane resources.
-	WorkflowRunCleanupFinalizer = "openchoreo.dev/workflowrun-cleanup"
+	WorkflowRunCleanupFinalizer = "openriti.dev/workflowrun-cleanup"
 )
 
 // ensureFinalizer ensures that the finalizer is added to the WorkflowRun.

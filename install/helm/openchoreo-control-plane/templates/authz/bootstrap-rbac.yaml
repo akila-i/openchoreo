@@ -24,7 +24,7 @@ metadata:
     "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
 rules:
   - apiGroups:
-      - openchoreo.dev
+      - openriti.dev
     resources:
       - clusterauthzroles
       - clusterauthzrolebindings

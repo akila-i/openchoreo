@@ -445,12 +445,12 @@ func componentReleaseCreatedPredicate() predicate.Predicate {
 }
 
 // dataPlaneRenderInputsChangedPredicate passes when a (Cluster)DataPlane's spec or its
-// openchoreo.dev/-prefixed annotations change. Render reads inputs from both: the spec
+// openriti.dev/-prefixed annotations change. Render reads inputs from both: the spec
 // (gateway, secretStore) and the annotations (surfaced to CEL as dataplane.annotations).
 // A change to either must re-render the bindings that use this data plane rather than
 // waiting for the periodic resync.
 //
-// Only platform-owned (openchoreo.dev/) annotations trigger a re-render. Render still
+// Only platform-owned (openriti.dev/) annotations trigger a re-render. Render still
 // exposes every annotation to CEL, but matching on the whole map would fan out a wasted
 // re-render to every dependent binding on any third-party churn (GitOps sync stamps,
 // kubectl.kubernetes.io/last-applied-configuration). A non-prefixed annotation that a
@@ -475,9 +475,9 @@ func dataPlaneRenderInputsChangedPredicate() predicate.Predicate {
 }
 
 // openchoreoAnnotationPrefix scopes the annotation-change trigger to platform-owned keys.
-const openchoreoAnnotationPrefix = "openchoreo.dev/"
+const openchoreoAnnotationPrefix = "openriti.dev/"
 
-// openchoreoAnnotationsChanged reports whether the openchoreo.dev/-prefixed subset of two
+// openchoreoAnnotationsChanged reports whether the openriti.dev/-prefixed subset of two
 // annotation maps differs, ignoring annotations set by other tooling.
 func openchoreoAnnotationsChanged(oldAnn, newAnn map[string]string) bool {
 	pick := func(m map[string]string) map[string]string {

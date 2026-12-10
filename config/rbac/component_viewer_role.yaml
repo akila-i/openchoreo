@@ -8,7 +8,7 @@ metadata:
   name: component-viewer-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - components
   verbs:
@@ -16,7 +16,7 @@ rules:
   - list
   - watch
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - components/status
   verbs:

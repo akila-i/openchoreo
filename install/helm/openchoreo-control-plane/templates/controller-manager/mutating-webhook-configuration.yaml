@@ -13,12 +13,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /mutate-openchoreo-dev-v1alpha1-component
+      path: /mutate-openriti-dev-v1alpha1-component
   failurePolicy: Fail
   name: mcomponent-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -33,12 +33,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /mutate-openchoreo-dev-v1alpha1-componentrelease
+      path: /mutate-openriti-dev-v1alpha1-componentrelease
   failurePolicy: Fail
   name: mcomponentrelease-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -53,12 +53,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /mutate-openchoreo-dev-v1alpha1-releasebinding
+      path: /mutate-openriti-dev-v1alpha1-releasebinding
   failurePolicy: Fail
   name: mreleasebinding-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -73,12 +73,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /mutate-openchoreo-dev-v1alpha1-workflow
+      path: /mutate-openriti-dev-v1alpha1-workflow
   failurePolicy: Fail
   name: mworkflow-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -93,12 +93,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /mutate-openchoreo-dev-v1alpha1-clusterworkflow
+      path: /mutate-openriti-dev-v1alpha1-clusterworkflow
   failurePolicy: Fail
   name: mclusterworkflow-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:
@@ -113,12 +113,12 @@ webhooks:
     service:
       name: {{ .Values.controllerManager.name }}-webhook-service
       namespace: '{{ .Release.Namespace }}'
-      path: /mutate-openchoreo-dev-v1alpha1-workload
+      path: /mutate-openriti-dev-v1alpha1-workload
   failurePolicy: Fail
   name: mworkload-v1alpha1.kb.io
   rules:
   - apiGroups:
-    - openchoreo.dev
+    - openriti.dev
     apiVersions:
     - v1alpha1
     operations:

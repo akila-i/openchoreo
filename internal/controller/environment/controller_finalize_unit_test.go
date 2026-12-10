@@ -41,7 +41,7 @@ func newPRBForEnv(name, env string, deleting bool) *openchoreov1alpha1.ProjectRe
 	if deleting {
 		now := metav1.Now()
 		prb.DeletionTimestamp = &now
-		prb.Finalizers = []string{"openchoreo.dev/projectreleasebinding-cleanup"}
+		prb.Finalizers = []string{"openriti.dev/projectreleasebinding-cleanup"}
 	}
 	return prb
 }

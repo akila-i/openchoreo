@@ -420,7 +420,7 @@ func TestCreateClusterWorkflowHandler(t *testing.T) {
 
 		body := gen.ClusterWorkflow{}
 		bodyBytes, _ := json.Marshal(map[string]any{
-			"apiVersion": "openchoreo.dev/v1alpha1",
+			"apiVersion": "openriti.dev/v1alpha1",
 			"kind":       "ClusterWorkflow",
 			"metadata":   map[string]any{"name": "build-go"},
 			"spec": map[string]any{
@@ -449,7 +449,7 @@ func TestCreateClusterWorkflowHandler(t *testing.T) {
 
 		body := gen.ClusterWorkflow{}
 		bodyBytes, _ := json.Marshal(map[string]any{
-			"apiVersion": "openchoreo.dev/v1alpha1",
+			"apiVersion": "openriti.dev/v1alpha1",
 			"kind":       "ClusterWorkflow",
 			"metadata":   map[string]any{"name": "build-go"},
 			"spec": map[string]any{

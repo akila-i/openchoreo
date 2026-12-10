@@ -59,7 +59,7 @@ spec:
 
 	render := func(line string) []map[string]any {
 		t.Helper()
-		selectors := map[string]string{"openchoreo.dev/component-uid": "comp-uid", "openchoreo.dev/release-line": line}
+		selectors := map[string]string{"openriti.dev/component-uid": "comp-uid", "openriti.dev/release-line": line}
 		output, err := NewPipeline().Render(t.Context(), &RenderInput{
 			ComponentType: &v1alpha1.ComponentType{Spec: ctSpec},
 			Component:     &v1alpha1.Component{},

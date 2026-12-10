@@ -107,10 +107,10 @@ func (s *namespaceService) UpdateNamespace(ctx context.Context, ns *corev1.Names
 		existing.Annotations = make(map[string]string)
 	}
 	if ns.Annotations != nil {
-		if v, ok := ns.Annotations[controller.AnnotationKeyDisplayName]; ok {
+		if v, ok := labels.Lookup(ns.Annotations, controller.AnnotationKeyDisplayName); ok {
 			existing.Annotations[controller.AnnotationKeyDisplayName] = v
 		}
-		if v, ok := ns.Annotations[controller.AnnotationKeyDescription]; ok {
+		if v, ok := labels.Lookup(ns.Annotations, controller.AnnotationKeyDescription); ok {
 			existing.Annotations[controller.AnnotationKeyDescription] = v
 		}
 	}
@@ -209,7 +209,7 @@ func (s *namespaceService) DeleteNamespace(ctx context.Context, namespaceName st
 }
 
 func isControlPlaneNamespace(ns *corev1.Namespace) bool {
-	return ns.Labels != nil && ns.Labels[labels.LabelKeyControlPlaneNamespace] == labels.LabelValueTrue
+	return ns.Labels != nil && labels.Get(ns.Labels, labels.LabelKeyControlPlaneNamespace) == labels.LabelValueTrue
 }
 
 func (s *namespaceService) namespaceExists(ctx context.Context, namespaceName string) (bool, error) {

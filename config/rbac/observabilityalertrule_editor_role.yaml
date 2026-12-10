@@ -14,7 +14,7 @@ metadata:
   name: observabilityalertrule-editor-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - observabilityalertrules
   verbs:
@@ -26,7 +26,7 @@ rules:
   - update
   - watch
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - observabilityalertrules/status
   verbs:

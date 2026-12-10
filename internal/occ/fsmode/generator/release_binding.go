@@ -290,7 +290,7 @@ func (g *BindingGenerator) buildMinimalBinding(
 
 	return &unstructured.Unstructured{
 		Object: map[string]interface{}{
-			"apiVersion": "openchoreo.dev/v1alpha1",
+			"apiVersion": "openriti.dev/v1alpha1",
 			"kind":       "ReleaseBinding",
 			"metadata": map[string]interface{}{
 				"name":      releaseline.ScopedName(componentName, releaseLine, envName),

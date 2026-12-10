@@ -14,13 +14,13 @@ metadata:
   name: clusterauthzrole-admin-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - clusterauthzroles
   verbs:
   - '*'
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - clusterauthzroles/status
   verbs:

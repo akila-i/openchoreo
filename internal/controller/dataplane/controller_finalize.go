@@ -20,7 +20,7 @@ import (
 )
 
 // DataPlaneCleanupFinalizer is the finalizer that is used to clean up dataplane resources.
-const DataPlaneCleanupFinalizer = "openchoreo.dev/dataplane-cleanup"
+const DataPlaneCleanupFinalizer = "openriti.dev/dataplane-cleanup"
 
 // ensureFinalizer ensures that the finalizer is added to the dataplane.
 // The first return value indicates whether the finalizer was added to the dataplane.

@@ -21,7 +21,7 @@ func addComponent(t *testing.T, idx *index.Index, name, project, componentTypeNa
 	entry := &index.ResourceEntry{
 		Resource: &unstructured.Unstructured{
 			Object: map[string]any{
-				"apiVersion": "openchoreo.dev/v1alpha1",
+				"apiVersion": "openriti.dev/v1alpha1",
 				"kind":       "Component",
 				"metadata": map[string]any{
 					"name":      name,
@@ -49,7 +49,7 @@ func addComponentType(t *testing.T, idx *index.Index, name, workloadType string,
 	entry := &index.ResourceEntry{
 		Resource: &unstructured.Unstructured{
 			Object: map[string]any{
-				"apiVersion": "openchoreo.dev/v1alpha1",
+				"apiVersion": "openriti.dev/v1alpha1",
 				"kind":       "ComponentType",
 				"metadata": map[string]any{
 					"name":      name,
@@ -82,7 +82,7 @@ func addWorkload(t *testing.T, idx *index.Index, namespace, name, project, compo
 	entry := &index.ResourceEntry{
 		Resource: &unstructured.Unstructured{
 			Object: map[string]any{
-				"apiVersion": "openchoreo.dev/v1alpha1",
+				"apiVersion": "openriti.dev/v1alpha1",
 				"kind":       "Workload",
 				"metadata": map[string]any{
 					"name":      name,
@@ -102,7 +102,7 @@ func addTrait(t *testing.T, idx *index.Index, name string, spec map[string]any, 
 	entry := &index.ResourceEntry{
 		Resource: &unstructured.Unstructured{
 			Object: map[string]any{
-				"apiVersion": "openchoreo.dev/v1alpha1",
+				"apiVersion": "openriti.dev/v1alpha1",
 				"kind":       "Trait",
 				"metadata": map[string]any{
 					"name":      name,
@@ -137,7 +137,7 @@ func addComponentWithTraits(t *testing.T, idx *index.Index, namespace string, tr
 	entry := &index.ResourceEntry{
 		Resource: &unstructured.Unstructured{
 			Object: map[string]any{
-				"apiVersion": "openchoreo.dev/v1alpha1",
+				"apiVersion": "openriti.dev/v1alpha1",
 				"kind":       "Component",
 				"metadata": map[string]any{
 					"name":      name,
@@ -530,7 +530,7 @@ func addClusterComponentType(t *testing.T, idx *index.Index, name, workloadType 
 	entry := &index.ResourceEntry{
 		Resource: &unstructured.Unstructured{
 			Object: map[string]any{
-				"apiVersion": "openchoreo.dev/v1alpha1",
+				"apiVersion": "openriti.dev/v1alpha1",
 				"kind":       "ClusterComponentType",
 				"metadata": map[string]any{
 					"name": name,
@@ -553,7 +553,7 @@ func addClusterTrait(t *testing.T, idx *index.Index, name string, spec map[strin
 	entry := &index.ResourceEntry{
 		Resource: &unstructured.Unstructured{
 			Object: map[string]any{
-				"apiVersion": "openchoreo.dev/v1alpha1",
+				"apiVersion": "openriti.dev/v1alpha1",
 				"kind":       "ClusterTrait",
 				"metadata": map[string]any{
 					"name": name,
@@ -581,7 +581,7 @@ func addComponentWithKind(t *testing.T, idx *index.Index, namespace, name, proje
 	entry := &index.ResourceEntry{
 		Resource: &unstructured.Unstructured{
 			Object: map[string]any{
-				"apiVersion": "openchoreo.dev/v1alpha1",
+				"apiVersion": "openriti.dev/v1alpha1",
 				"kind":       "Component",
 				"metadata": map[string]any{
 					"name":      name,
@@ -601,7 +601,7 @@ func addClusterComponentTypeWithSpec(t *testing.T, idx *index.Index, name string
 	entry := &index.ResourceEntry{
 		Resource: &unstructured.Unstructured{
 			Object: map[string]any{
-				"apiVersion": "openchoreo.dev/v1alpha1",
+				"apiVersion": "openriti.dev/v1alpha1",
 				"kind":       "ClusterComponentType",
 				"metadata":   map[string]any{"name": name},
 				"spec":       spec,
@@ -1120,7 +1120,7 @@ func TestGenerateRelease_WithComponentParameters(t *testing.T) {
 	entry := &index.ResourceEntry{
 		Resource: &unstructured.Unstructured{
 			Object: map[string]any{
-				"apiVersion": "openchoreo.dev/v1alpha1",
+				"apiVersion": "openriti.dev/v1alpha1",
 				"kind":       "Component",
 				"metadata":   map[string]any{"name": "my-svc", "namespace": "default"},
 				"spec": map[string]any{
@@ -1257,7 +1257,7 @@ func addComponentTypeWithSpec(t *testing.T, idx *index.Index, spec map[string]an
 	entry := &index.ResourceEntry{
 		Resource: &unstructured.Unstructured{
 			Object: map[string]any{
-				"apiVersion": "openchoreo.dev/v1alpha1",
+				"apiVersion": "openriti.dev/v1alpha1",
 				"kind":       "ComponentType",
 				"metadata":   map[string]any{"name": "service", "namespace": "default"},
 				"spec":       spec,
@@ -1576,7 +1576,7 @@ func TestGenerateRelease_ByteCompatCommonCase(t *testing.T) {
 	compEntry := &index.ResourceEntry{
 		Resource: &unstructured.Unstructured{
 			Object: map[string]any{
-				"apiVersion": "openchoreo.dev/v1alpha1",
+				"apiVersion": "openriti.dev/v1alpha1",
 				"kind":       "Component",
 				"metadata":   map[string]any{"name": componentName, "namespace": namespace},
 				"spec": map[string]any{
@@ -1635,7 +1635,7 @@ func TestGenerateRelease_ByteCompatCommonCase(t *testing.T) {
 	// Hand-authored release in the shape the old generator emitted for this fixture.
 	oldFormat := &unstructured.Unstructured{
 		Object: map[string]any{
-			"apiVersion": "openchoreo.dev/v1alpha1",
+			"apiVersion": "openriti.dev/v1alpha1",
 			"kind":       "ComponentRelease",
 			"metadata":   map[string]any{"name": releaseName, "namespace": namespace},
 			"spec": map[string]any{

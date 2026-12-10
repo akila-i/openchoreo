@@ -185,30 +185,30 @@ If the application is not accessible or resources are not created:
 
 3. **Verify HTTPRoute is configured:**
    ```bash
-   kubectl get httproute -A -l openchoreo.dev/component=demo-app-with-embedded-traits -o yaml
+   kubectl get httproute -A -l openriti.dev/component=demo-app-with-embedded-traits -o yaml
    ```
 
 4. **Check deployment status:**
    ```bash
-   kubectl get deployment -A -l openchoreo.dev/component=demo-app-with-embedded-traits
+   kubectl get deployment -A -l openriti.dev/component=demo-app-with-embedded-traits
    ```
 
 5. **Check HorizontalPodAutoscaler status (embedded trait):**
    ```bash
-   kubectl get hpa -A -l openchoreo.dev/component=demo-app-with-embedded-traits
+   kubectl get hpa -A -l openriti.dev/component=demo-app-with-embedded-traits
    ```
 
 6. **Check pod logs:**
    ```bash
-   kubectl logs -n $(kubectl get pods -A -l openchoreo.dev/component=demo-app-with-embedded-traits -o jsonpath='{.items[0].metadata.namespace}') -l openchoreo.dev/component=demo-app-with-embedded-traits --tail=50
+   kubectl logs -n $(kubectl get pods -A -l openriti.dev/component=demo-app-with-embedded-traits -o jsonpath='{.items[0].metadata.namespace}') -l openriti.dev/component=demo-app-with-embedded-traits --tail=50
    ```
 
 7. **Verify service endpoints:**
    ```bash
-   kubectl get service -A -l openchoreo.dev/component=demo-app-with-embedded-traits
+   kubectl get service -A -l openriti.dev/component=demo-app-with-embedded-traits
    ```
 
 8. **Verify PersistentVolumeClaim (developer-added trait):**
    ```bash
-   kubectl get pvc -A -l openchoreo.dev/component=demo-app-with-embedded-traits
+   kubectl get pvc -A -l openriti.dev/component=demo-app-with-embedded-traits
    ```

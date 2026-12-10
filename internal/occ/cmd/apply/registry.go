@@ -28,7 +28,7 @@ const (
 
 const (
 	contentTypeJSON = "application/json"
-	apiGroup        = "openchoreo.dev"
+	apiGroup        = "openriti.dev"
 )
 
 // readOnlyKinds are valid K8s CRD kinds that have no Create/Update endpoints.

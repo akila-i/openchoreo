@@ -42,7 +42,7 @@ func TestBuildComponentContext_DerivedNamesFollowReleaseLine(t *testing.T) {
 				EnvironmentUID:     "env-uid",
 				Labels:             map[string]string{},
 				Annotations:        map[string]string{},
-				PodSelectors:       map[string]string{"openchoreo.dev/component-uid": "uid-1234"},
+				PodSelectors:       map[string]string{"openriti.dev/component-uid": "uid-1234"},
 			},
 		})
 		require.NoError(t, err)

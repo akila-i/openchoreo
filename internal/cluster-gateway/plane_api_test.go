@@ -169,7 +169,7 @@ func TestHandlePlaneNotification_UpdatedDoesNotGrantDeletedCR(t *testing.T) {
 		if terminating {
 			now := metav1.Now()
 			dp.DeletionTimestamp = &now
-			dp.Finalizers = []string{"openchoreo.dev/dataplane-cleanup"}
+			dp.Finalizers = []string{"openriti.dev/dataplane-cleanup"}
 		}
 		return dp
 	}

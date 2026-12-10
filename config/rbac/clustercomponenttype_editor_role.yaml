@@ -14,7 +14,7 @@ metadata:
   name: clustercomponenttype-editor-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - clustercomponenttypes
   verbs:
@@ -26,7 +26,7 @@ rules:
   - update
   - watch
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - clustercomponenttypes/status
   verbs:

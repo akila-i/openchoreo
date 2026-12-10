@@ -27,7 +27,7 @@ const (
 	gitSecretTypeLabel     = labels.LabelKeySecretType
 	gitSecretTypeValue     = labels.LabelValueGitCredentials
 	gitSecretAuthTypeLabel = "kubernetes.io/secret-type"
-	ownerNamespaceLabel    = "openchoreo.dev/owner-namespace"
+	ownerNamespaceLabel    = "openriti.dev/owner-namespace"
 	workflowPlaneKindLabel = labels.LabelKeyWorkflowPlaneKind
 	workflowPlaneNameLabel = labels.LabelKeyWorkflowPlaneName
 
@@ -321,9 +321,9 @@ func (s *gitSecretService) buildGitSecret(secretName, ownerNamespace, workflowNa
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      secretName,
 			Namespace: workflowNamespace,
-			Labels: map[string]string{
+			Labels: labels.WithLegacy(map[string]string{
 				ownerNamespaceLabel: ownerNamespace,
-			},
+			}),
 		},
 		Type:       k8sSecretType,
 		StringData: secretData,
@@ -461,9 +461,9 @@ func (s *gitSecretService) createPushSecret(name, secretStoreName, ownerNamespac
 	pushSecret.SetKind("PushSecret")
 	pushSecret.SetName(name)
 	pushSecret.SetNamespace(workflowNamespace)
-	pushSecret.SetLabels(map[string]string{
+	pushSecret.SetLabels(labels.WithLegacy(map[string]string{
 		ownerNamespaceLabel: ownerNamespace,
-	})
+	}))
 
 	pushSecret.Object["spec"] = map[string]any{
 		"updatePolicy": "Replace",

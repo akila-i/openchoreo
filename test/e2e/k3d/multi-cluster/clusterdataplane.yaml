@@ -6,7 +6,7 @@
 # `clusterDataPlane: e2e-shared`. Applied to the CP cluster. The
 # clusterAgent.clientCA.value is injected at apply time by
 # e2e_register_plane_cross_cluster in make/e2e.mk.
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterDataPlane
 metadata:
   name: e2e-shared

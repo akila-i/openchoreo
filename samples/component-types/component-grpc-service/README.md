@@ -159,19 +159,19 @@ kubectl delete -f https://raw.githubusercontent.com/openchoreo/openchoreo/refs/h
 2. **Verify the GRPCRoute is rendered and accepted by the gateway:**
 
    ```bash
-   kubectl get grpcroute -A -l openchoreo.dev/component=demo-app-grpc-service -o yaml
+   kubectl get grpcroute -A -l openriti.dev/component=demo-app-grpc-service -o yaml
    ```
 
 3. **Check deployment and pods:**
 
    ```bash
-   kubectl get deployment,pods -A -l openchoreo.dev/component=demo-app-grpc-service
+   kubectl get deployment,pods -A -l openriti.dev/component=demo-app-grpc-service
    ```
 
 4. **Verify the rendered route carries the schema-derived method match:**
 
    ```bash
-   kubectl get grpcroute -A -l openchoreo.dev/component=demo-app-grpc-service \
+   kubectl get grpcroute -A -l openriti.dev/component=demo-app-grpc-service \
      -o jsonpath='{.items[0].spec.rules[0].matches}' | jq .
    ```
 

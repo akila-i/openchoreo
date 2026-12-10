@@ -65,7 +65,7 @@ kind: Namespace
 metadata:
   name: %s
   labels:
-    openchoreo.dev/control-plane: "true"
+    openriti.dev/control-plane: "true"
 `, kubectlNs)
 		output, err := framework.KubectlApplyLiteral(kubeContext, yaml)
 		Expect(err).NotTo(HaveOccurred(), "kubectl apply namespace: %s", output)
@@ -127,7 +127,7 @@ metadata:
 			framework.AssertClusterResourceExists(g, kubeContext, "namespace", nsName)
 			output, err := framework.Kubectl(kubeContext,
 				"get", "namespace", nsName,
-				"-o", `jsonpath={.metadata.labels.openchoreo\.dev/control-plane}`,
+				"-o", `jsonpath={.metadata.labels.openriti\.dev/control-plane}`,
 			)
 			g.Expect(err).NotTo(HaveOccurred())
 			g.Expect(output).To(Equal("true"))

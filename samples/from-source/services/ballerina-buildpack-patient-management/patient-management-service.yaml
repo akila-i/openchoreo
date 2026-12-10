@@ -1,4 +1,4 @@
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Component
 metadata:
   name: patient-management-service
@@ -24,13 +24,13 @@ spec:
         appPath: "/service-ballerina-patient-management"
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: WorkflowRun
 metadata:
   name: patient-management-service-build-01
   labels:
-    openchoreo.dev/project: "default"
-    openchoreo.dev/component: "patient-management-service"
+    openriti.dev/project: "default"
+    openriti.dev/component: "patient-management-service"
 spec:
   workflow:
     kind: ClusterWorkflow

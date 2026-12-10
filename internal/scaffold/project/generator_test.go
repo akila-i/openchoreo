@@ -68,7 +68,7 @@ func TestGenerate_ProjectOnly(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, 1, countDocs(t, out))
-	assert.Contains(t, out, "apiVersion: openchoreo.dev/v1alpha1")
+	assert.Contains(t, out, "apiVersion: openriti.dev/v1alpha1")
 	assert.Contains(t, out, "kind: Project")
 	assert.Contains(t, out, "name: online-store")
 	assert.Contains(t, out, "namespace: acme")

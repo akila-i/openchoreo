@@ -1,4 +1,4 @@
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Component
 metadata:
   name: greeting-service
@@ -27,13 +27,13 @@ spec:
         filePath: "/service-go-greeter/Dockerfile"
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: WorkflowRun
 metadata:
   name: greeting-service-build-01
   labels:
-    openchoreo.dev/project: "default"
-    openchoreo.dev/component: "greeting-service"
+    openriti.dev/project: "default"
+    openriti.dev/component: "greeting-service"
 spec:
   workflow:
     kind: ClusterWorkflow

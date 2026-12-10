@@ -1,9 +1,9 @@
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterResourceType
 metadata:
   name: external-llm
   annotations:
-    openchoreo.dev/description: >-
+    openriti.dev/description: >-
       Existing language model endpoint that speaks the OpenAI-compatible API,
       such as OpenAI or a self-hosted vLLM or LiteLLM server. Nothing is
       deployed for the model: the type copies the API key from the platform

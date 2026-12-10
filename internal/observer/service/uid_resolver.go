@@ -18,6 +18,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/openchoreo/openchoreo/internal/labels"
 	"github.com/openchoreo/openchoreo/internal/observer/config"
 	"github.com/openchoreo/openchoreo/internal/releaseline"
 )
@@ -446,7 +447,8 @@ func (r *ResourceUIDResolver) fetchResource(ctx context.Context, path string) (r
 
 	var response struct {
 		Metadata struct {
-			UID string `json:"uid"`
+			UID         string            `json:"uid"`
+			Annotations map[string]string `json:"annotations"`
 		} `json:"metadata"`
 		Spec struct {
 			Owner struct {
@@ -456,6 +458,11 @@ func (r *ResourceUIDResolver) fetchResource(ctx context.Context, path string) (r
 	}
 	if err := json.Unmarshal(body, &response); err != nil {
 		return resolvedResource{}, fmt.Errorf("failed to decode response: %w", err)
+	}
+	// A resource migrated from OpenChoreo is identified on the planes, and in the
+	// observability data, by the UID it had there.
+	if legacy := response.Metadata.Annotations[labels.AnnotationKeyLegacyUID]; legacy != "" {
+		response.Metadata.UID = legacy
 	}
 	if response.Metadata.UID == "" {
 		return resolvedResource{}, fmt.Errorf("uid not found in response")

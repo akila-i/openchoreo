@@ -79,7 +79,7 @@ metadata:
   name: %s
   namespace: %s
   labels:
-    openchoreo.dev/e2e-managed: "true"
+    openriti.dev/e2e-managed: "true"
 data:
   readyAt: "%s"
 `, name, Tier3GiteaNamespace, time.Now().UTC().Format(time.RFC3339)))

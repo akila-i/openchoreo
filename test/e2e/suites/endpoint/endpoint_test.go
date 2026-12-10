@@ -22,7 +22,7 @@ import (
 // weight 0.
 var _ = Describe("Endpoint Routing", Ordered, Label("tier2"), func() {
 	const (
-		routeSelector = "openchoreo.dev/endpoint=" + endpointName
+		routeSelector = "openriti.dev/endpoint=" + endpointName
 		pollInterval  = 2 * time.Second
 	)
 
@@ -44,7 +44,7 @@ var _ = Describe("Endpoint Routing", Ordered, Label("tier2"), func() {
 	latestEndpointRelease := func(previous string) string {
 		var name string
 		Eventually(func(g Gomega) {
-			name = jsonpath(g, "endpoints.openchoreo.dev", endpointName, "{.status.latestRelease.name}")
+			name = jsonpath(g, "endpoints.openriti.dev", endpointName, "{.status.latestRelease.name}")
 			g.Expect(name).NotTo(BeEmpty(), "Endpoint has not cut a release yet")
 			g.Expect(name).NotTo(Equal(previous), "Endpoint has not cut a new release yet")
 		}, 2*time.Minute, pollInterval).Should(Succeed())

@@ -81,7 +81,7 @@ func addComponent(t *testing.T, idx *index.Index, namespace, name, project, file
 	entry := &index.ResourceEntry{
 		Resource: &unstructured.Unstructured{
 			Object: map[string]any{
-				"apiVersion": "openchoreo.dev/v1alpha1",
+				"apiVersion": "openriti.dev/v1alpha1",
 				"kind":       "Component",
 				"metadata": map[string]any{
 					"name":      name,
@@ -105,7 +105,7 @@ func addRelease(t *testing.T, idx *index.Index, namespace, name, project, compon
 	entry := &index.ResourceEntry{
 		Resource: &unstructured.Unstructured{
 			Object: map[string]any{
-				"apiVersion": "openchoreo.dev/v1alpha1",
+				"apiVersion": "openriti.dev/v1alpha1",
 				"kind":       "ComponentRelease",
 				"metadata": map[string]any{
 					"name":      name,

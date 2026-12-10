@@ -75,7 +75,7 @@ func (s *releaseBindingService) validatePromotionPath(ctx context.Context, names
 			if !apierrors.IsNotFound(err) {
 				return fmt.Errorf("failed to get rendered release for promotion: %w", err)
 			}
-		} else if metav1.IsControlledBy(rendered, existing) && rendered.Labels[labels.LabelKeyComponentReleaseName] == rb.Spec.ReleaseName {
+		} else if metav1.IsControlledBy(rendered, existing) && labels.Get(rendered.Labels, labels.LabelKeyComponentReleaseName) == rb.Spec.ReleaseName {
 			return nil
 		}
 	}

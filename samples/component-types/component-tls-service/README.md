@@ -144,15 +144,15 @@ kubectl delete -f https://raw.githubusercontent.com/openchoreo/openchoreo/refs/h
 2. **Verify the TLSRoute is rendered and accepted:**
 
    ```bash
-   kubectl get tlsroute -A -l openchoreo.dev/component=demo-app-tls-service \
+   kubectl get tlsroute -A -l openriti.dev/component=demo-app-tls-service \
      -o jsonpath='{range .items[*]}{.metadata.name} sectionName={.spec.parentRefs[0].sectionName} reason={.status.parents[0].conditions[?(@.type=="Accepted")].reason}{"\n"}{end}'
    ```
 
 3. **Check the pod and verify nginx is listening on `:8443` with the mounted cert:**
 
    ```bash
-   POD=$(kubectl get pods -A -l openchoreo.dev/component=demo-app-tls-service -o jsonpath='{.items[0].metadata.name}')
-   NS=$(kubectl get pods -A -l openchoreo.dev/component=demo-app-tls-service -o jsonpath='{.items[0].metadata.namespace}')
+   POD=$(kubectl get pods -A -l openriti.dev/component=demo-app-tls-service -o jsonpath='{.items[0].metadata.name}')
+   NS=$(kubectl get pods -A -l openriti.dev/component=demo-app-tls-service -o jsonpath='{.items[0].metadata.namespace}')
    kubectl exec -n "$NS" "$POD" -c main -- nginx -T 2>&1 | grep -E "listen|ssl_certificate"
    ```
 

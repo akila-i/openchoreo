@@ -147,7 +147,7 @@ kubectl --context k3d-openchoreo-cp wait -n openchoreo-control-plane \
 
 ```bash
 kubectl --context k3d-openchoreo-cp apply -f samples/getting-started/all.yaml
-kubectl --context k3d-openchoreo-cp label namespace default openchoreo.dev/control-plane=true
+kubectl --context k3d-openchoreo-cp label namespace default openriti.dev/control-plane=true
 ```
 
 ## 3. Data Plane
@@ -254,7 +254,7 @@ AGENT_CA=$(kubectl --context k3d-openchoreo-dp get secret cluster-agent-tls \
   -n openchoreo-data-plane -o jsonpath='{.data.ca\.crt}' | base64 -d)
 
 kubectl --context k3d-openchoreo-cp apply -f - <<EOF
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterDataPlane
 metadata:
   name: default
@@ -383,7 +383,7 @@ AGENT_CA=$(kubectl --context k3d-openchoreo-wp get secret cluster-agent-tls \
   -n openchoreo-workflow-plane -o jsonpath='{.data.ca\.crt}' | base64 -d)
 
 kubectl --context k3d-openchoreo-cp apply -f - <<EOF
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterWorkflowPlane
 metadata:
   name: default
@@ -896,7 +896,7 @@ AGENT_CA=$(kubectl --context k3d-openchoreo-op get secret cluster-agent-tls \
   -n openchoreo-observability-plane -o jsonpath='{.data.ca\.crt}' | base64 -d)
 
 kubectl --context k3d-openchoreo-cp apply -f - <<EOF
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterObservabilityPlane
 metadata:
   name: default

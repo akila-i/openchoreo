@@ -32,14 +32,14 @@ type Reconciler struct {
 	Recorder record.EventRecorder
 }
 
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=projects,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=projects/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=projects/finalizers,verbs=update
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=projecttypes,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=clusterprojecttypes,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=projectreleases,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=projectreleasebindings,verbs=get;list;watch;update;patch;delete
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=deploymentpipelines,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=projects,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=projects/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=openriti.dev,resources=projects/finalizers,verbs=update
+// +kubebuilder:rbac:groups=openriti.dev,resources=projecttypes,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=clusterprojecttypes,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=projectreleases,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=projectreleasebindings,verbs=get;list;watch;update;patch;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=deploymentpipelines,verbs=get;list;watch
 // +kubebuilder:rbac:groups="",resources=namespaces,verbs=get;list;watch;delete
 // +kubebuilder:rbac:groups="",resources=events,verbs=create;patch
 

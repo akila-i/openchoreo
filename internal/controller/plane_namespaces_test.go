@@ -55,7 +55,7 @@ func planeTestSecretRef(namespace, name, planeKind, planeName string, managed bo
 		},
 	}
 	if managed {
-		sr.Labels = map[string]string{"openchoreo.dev/managed-by": "openchoreo-api"}
+		sr.Labels = map[string]string{"openriti.dev/managed-by": "openchoreo-api"}
 	}
 	return sr
 }
@@ -135,15 +135,15 @@ func TestFinalizeNamespacedPlane_WaitsForGitSecrets(t *testing.T) {
 		sr := planeTestSecretRef(testCPNamespace, "git-"+planeKind+"-"+planeName, "", "", false)
 		sr.Spec.TargetPlane = nil
 		sr.Labels = map[string]string{
-			"openchoreo.dev/secret-type":         "git-credentials",
-			"openchoreo.dev/workflow-plane-kind": planeKind,
-			"openchoreo.dev/workflow-plane-name": planeName,
+			"openriti.dev/secret-type":         "git-credentials",
+			"openriti.dev/workflow-plane-kind": planeKind,
+			"openriti.dev/workflow-plane-name": planeName,
 		}
 		return sr
 	}
 	// The Secret API also creates git credentials, labeled with their category and targeting the plane.
 	apiGitSecret := planeTestSecretRef(testCPNamespace, "api-git", "WorkflowPlane", "wp", true)
-	apiGitSecret.Labels["openchoreo.dev/secret-type"] = "git-credentials"
+	apiGitSecret.Labels["openriti.dev/secret-type"] = "git-credentials"
 	cp := fake.NewClientBuilder().WithScheme(scheme).WithObjects(
 		planeTestCPNamespace(testCPNamespace, false),
 		gitSecret("WorkflowPlane", "wp"),
@@ -254,7 +254,7 @@ func TestControlPlaneNamespaceRemovedPredicate(t *testing.T) {
 	p := ControlPlaneNamespaceRemovedPredicate()
 	cpNS := func(deleting bool) *corev1.Namespace {
 		ns := planeTestCPNamespace(testCPNamespace, deleting)
-		ns.Labels = map[string]string{"openchoreo.dev/control-plane": "true"}
+		ns.Labels = map[string]string{"openriti.dev/control-plane": "true"}
 		return ns
 	}
 	plainNS := planeTestCPNamespace("kube-system", false)

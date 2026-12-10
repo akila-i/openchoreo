@@ -410,7 +410,7 @@ func main() {
 	flag.BoolVar(&referencedConfigRollout, "referenced-config-rollout", referencedConfigRolloutDefault,
 		"Limit the configuration changes that restart a component's pods to the ConfigMaps, Secrets and "+
 			"ExternalSecrets their pod template references, instead of any change to the component's rendered "+
-			"resources. Also enables the openchoreo.dev/restart-on-change annotation. Defaults to the "+
+			"resources. Also enables the openriti.dev/restart-on-change annotation. Defaults to the "+
 			"REFERENCED_CONFIG_ROLLOUT environment variable when set.")
 	flag.DurationVar(&rrIntervals.stable, "renderedrelease-stable-interval", rrStableIntervalDefault,
 		"How long a RenderedRelease whose resources are all stable waits before its next check, unless the "+

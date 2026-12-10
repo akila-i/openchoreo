@@ -118,13 +118,13 @@ var _ = Describe("Workload Type Matrix", Ordered, Label("tier1"), func() {
 			By("workload pod is Running")
 			Eventually(func(g Gomega) {
 				framework.AssertPodsRunning(g, kubeContext, dpNs,
-					"openchoreo.dev/component="+componentService)
+					"openriti.dev/component="+componentService)
 			}, 3*time.Minute, 2*time.Second).Should(Succeed())
 
 			By("workload pod runs as its own ServiceAccount without an API token")
 			Eventually(func(g Gomega) {
 				saName := framework.AssertDedicatedServiceAccount(g, kubeContext, dpNs, "pod",
-					"openchoreo.dev/component="+componentService, ".spec")
+					"openriti.dev/component="+componentService, ".spec")
 				pullSecrets, err := framework.KubectlGetJsonpath(kubeContext, dpNs, "serviceaccount", saName,
 					"{.imagePullSecrets}")
 				g.Expect(err).NotTo(HaveOccurred())
@@ -151,17 +151,17 @@ var _ = Describe("Workload Type Matrix", Ordered, Label("tier1"), func() {
 			By("workload pod is Running")
 			Eventually(func(g Gomega) {
 				framework.AssertPodsRunning(g, kubeContext, dpNs,
-					"openchoreo.dev/component="+componentWebApp)
+					"openriti.dev/component="+componentWebApp)
 			}, 3*time.Minute, 2*time.Second).Should(Succeed())
 
 			By("workload pod runs as its own ServiceAccount without an API token")
 			Eventually(func(g Gomega) {
 				saName := framework.AssertDedicatedServiceAccount(g, kubeContext, dpNs, "pod",
-					"openchoreo.dev/component="+componentWebApp, ".spec")
+					"openriti.dev/component="+componentWebApp, ".spec")
 				serviceSAName, err := framework.Kubectl(kubeContext,
 					"get", "pod",
 					"-n", dpNs,
-					"-l", "openchoreo.dev/component="+componentService,
+					"-l", "openriti.dev/component="+componentService,
 					"-o", "jsonpath={.items[0].spec.serviceAccountName}",
 				)
 				g.Expect(err).NotTo(HaveOccurred())
@@ -191,7 +191,7 @@ var _ = Describe("Workload Type Matrix", Ordered, Label("tier1"), func() {
 				out, err := framework.Kubectl(kubeContext,
 					"get", "cronjob",
 					"-n", dpNs,
-					"-l", "openchoreo.dev/component="+componentScheduled,
+					"-l", "openriti.dev/component="+componentScheduled,
 					"-o", "jsonpath={.items[0].metadata.name}",
 				)
 				g.Expect(err).NotTo(HaveOccurred())
@@ -201,7 +201,7 @@ var _ = Describe("Workload Type Matrix", Ordered, Label("tier1"), func() {
 			By("CronJob pods run as their own ServiceAccount without an API token, with the ReleaseBinding's image pull secrets")
 			Eventually(func(g Gomega) {
 				saName := framework.AssertDedicatedServiceAccount(g, kubeContext, dpNs, "cronjob",
-					"openchoreo.dev/component="+componentScheduled, ".spec.jobTemplate.spec.template.spec")
+					"openriti.dev/component="+componentScheduled, ".spec.jobTemplate.spec.template.spec")
 				pullSecrets, err := framework.KubectlGetJsonpath(kubeContext, dpNs, "serviceaccount", saName,
 					"{.imagePullSecrets[*].name}")
 				g.Expect(err).NotTo(HaveOccurred())
@@ -217,7 +217,7 @@ var _ = Describe("Workload Type Matrix", Ordered, Label("tier1"), func() {
 				out, err := framework.Kubectl(kubeContext,
 					"get", "cronjob",
 					"-n", dpNs,
-					"-l", "openchoreo.dev/component="+componentScheduled,
+					"-l", "openriti.dev/component="+componentScheduled,
 					"-o", "jsonpath={.items[0].status.lastScheduleTime}",
 				)
 				g.Expect(err).NotTo(HaveOccurred())
@@ -280,7 +280,7 @@ var _ = Describe("Workload Type Matrix", Ordered, Label("tier1"), func() {
 				out, err := framework.Kubectl(kubeContext,
 					"get", "deployment",
 					"-n", dpNs,
-					"-l", "openchoreo.dev/component="+componentWebApp,
+					"-l", "openriti.dev/component="+componentWebApp,
 					"-o", "jsonpath={.items[*].metadata.name}",
 				)
 				g.Expect(err).NotTo(HaveOccurred())
@@ -293,7 +293,7 @@ var _ = Describe("Workload Type Matrix", Ordered, Label("tier1"), func() {
 				out, err := framework.Kubectl(kubeContext,
 					"get", "serviceaccount",
 					"-n", dpNs,
-					"-l", "openchoreo.dev/component="+componentWebApp,
+					"-l", "openriti.dev/component="+componentWebApp,
 					"-o", "jsonpath={.items[*].metadata.name}",
 				)
 				g.Expect(err).NotTo(HaveOccurred())

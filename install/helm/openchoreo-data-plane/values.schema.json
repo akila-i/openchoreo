@@ -762,7 +762,8 @@
                 "type": "string"
               },
               "default": {
-                "openchoreo.dev/system-component": "gateway"
+                "openchoreo.dev/system-component": "gateway",
+                "openriti.dev/system-component": "gateway"
               },
               "required": [],
               "title": "labels",

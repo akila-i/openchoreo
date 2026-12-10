@@ -89,12 +89,12 @@ func fixtureMetadata() MetadataContext {
 		DataPlaneName:     "kind-cluster",
 		DataPlaneUID:      "dp-uid",
 		Labels: map[string]string{
-			"openchoreo.dev/resource":    "analytics-shared-db",
-			"openchoreo.dev/project":     "analytics",
-			"openchoreo.dev/environment": "dev",
+			"openriti.dev/resource":    "analytics-shared-db",
+			"openriti.dev/project":     "analytics",
+			"openriti.dev/environment": "dev",
 		},
 		Annotations: map[string]string{
-			"openchoreo.dev/owner": "platform-team",
+			"openriti.dev/owner": "platform-team",
 		},
 	}
 }
@@ -656,13 +656,13 @@ func TestRenderManifests(t *testing.T) {
 			{"dataPlaneUID", "${metadata.dataPlaneUID}", md.DataPlaneUID},
 			{
 				field: "labels.byKey",
-				expr:  "${metadata.labels['openchoreo.dev/resource']}",
-				want:  md.Labels["openchoreo.dev/resource"],
+				expr:  "${metadata.labels['openriti.dev/resource']}",
+				want:  md.Labels["openriti.dev/resource"],
 			},
 			{
 				field: "annotations.byKey",
-				expr:  "${metadata.annotations['openchoreo.dev/owner']}",
-				want:  md.Annotations["openchoreo.dev/owner"],
+				expr:  "${metadata.annotations['openriti.dev/owner']}",
+				want:  md.Annotations["openriti.dev/owner"],
 			},
 		}
 

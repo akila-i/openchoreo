@@ -38,6 +38,7 @@ const (
 	reasonDeploymentRecovered = "DeploymentRecovered"
 
 	// deliveryReportingController identifies this controller as the event author.
+	// It keeps the OpenChoreo value: event collectors and the observer match on it.
 	deliveryReportingController = "openchoreo.dev/releasebinding-controller"
 
 	// failureReasonApplyFailed marks a rollout that never reached the data plane.
@@ -115,7 +116,7 @@ type deliveryContext struct {
 	// ComponentReleases are content-addressed and a rollback resolves to the same
 	// one. It is stable while a rollout converges, so every phase shares an identity.
 	//
-	// A restart does not advance it: openchoreo.dev/restartedAt is an annotation that
+	// A restart does not advance it: openriti.dev/restartedAt is an annotation that
 	// never enters the spec, so a restart records no deployment -- intended, since it
 	// ships no change.
 	rolloutID            string
@@ -311,7 +312,7 @@ func deliveryContextFor(
 
 	return &deliveryContext{
 		rolloutID: fmt.Sprintf("%s.%s.%d",
-			componentRelease.UID, renderedRelease.UID, renderedRelease.Generation),
+			labels.EffectiveUID(componentRelease), labels.EffectiveUID(renderedRelease), renderedRelease.Generation),
 		componentReleaseName: componentRelease.Name,
 		namespaceName:        releaseBinding.Namespace,
 		commit:               commit,
@@ -656,10 +657,10 @@ func (r *Reconciler) emitDeliveryEvent(
 		RolloutID:            dc.rolloutID,
 		ComponentReleaseName: dc.componentReleaseName,
 		NamespaceName:        dc.namespaceName,
-		ProjectUID:           dc.primary.GetLabels()[labels.LabelKeyProjectUID],
-		ComponentUID:         dc.primary.GetLabels()[labels.LabelKeyComponentUID],
-		EnvironmentUID:       dc.primary.GetLabels()[labels.LabelKeyEnvironmentUID],
-		ReleaseLineUID:       dc.primary.GetLabels()[labels.LabelKeyReleaseLineUID],
+		ProjectUID:           labels.Get(dc.primary.GetLabels(), labels.LabelKeyProjectUID),
+		ComponentUID:         labels.Get(dc.primary.GetLabels(), labels.LabelKeyComponentUID),
+		EnvironmentUID:       labels.Get(dc.primary.GetLabels(), labels.LabelKeyEnvironmentUID),
+		ReleaseLineUID:       labels.Get(dc.primary.GetLabels(), labels.LabelKeyReleaseLineUID),
 		Phase:                strings.TrimPrefix(reason, "Deployment"),
 		FailureReason:        failureReason,
 		FailureEpisode:       episode,

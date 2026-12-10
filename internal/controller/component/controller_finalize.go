@@ -21,7 +21,7 @@ import (
 
 const (
 	// ComponentFinalizer is the finalizer that ensures owned resources are deleted before Component
-	ComponentFinalizer = "openchoreo.dev/component-cleanup"
+	ComponentFinalizer = "openriti.dev/component-cleanup"
 )
 
 // ensureFinalizer ensures that the finalizer is added to the Component.

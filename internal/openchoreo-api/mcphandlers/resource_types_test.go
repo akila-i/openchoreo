@@ -161,9 +161,9 @@ func TestCreateResourceType(t *testing.T) {
 
 	t.Run("converts gen spec to CRD spec and cleans annotations", func(t *testing.T) {
 		annotations := map[string]string{
-			"openchoreo.dev/display-name": "",
-			"openchoreo.dev/description":  "Postgres template",
-			"custom":                      "keep",
+			"openriti.dev/display-name": "",
+			"openriti.dev/description":  "Postgres template",
+			"custom":                    "keep",
 		}
 		retain := gen.ResourceTypeSpecRetainPolicyRetain
 		req := &gen.CreateResourceTypeJSONRequestBody{
@@ -179,11 +179,11 @@ func TestCreateResourceType(t *testing.T) {
 		rtSvc := resourcetypemocks.NewMockService(t)
 		rtSvc.EXPECT().
 			CreateResourceType(mock.Anything, testNS, mock.MatchedBy(func(rt *openchoreov1alpha1.ResourceType) bool {
-				_, hasDisplay := rt.Annotations["openchoreo.dev/display-name"]
+				_, hasDisplay := rt.Annotations["openriti.dev/display-name"]
 				return rt.Name == testResourceTypeName &&
 					rt.Namespace == testNS &&
 					!hasDisplay &&
-					rt.Annotations["openchoreo.dev/description"] == "Postgres template" &&
+					rt.Annotations["openriti.dev/description"] == "Postgres template" &&
 					rt.Annotations["custom"] == "keep" &&
 					rt.Spec.RetainPolicy == openchoreov1alpha1.ResourceRetainPolicy("Retain") &&
 					len(rt.Spec.Resources) == 1 &&
@@ -227,7 +227,7 @@ func TestUpdateResourceType(t *testing.T) {
 	t.Run("fetches existing then applies spec and annotation merge", func(t *testing.T) {
 		existing := sampleResourceType()
 		existing.Annotations = map[string]string{"custom": "keep"}
-		newAnnotations := map[string]string{"openchoreo.dev/display-name": "Postgres"}
+		newAnnotations := map[string]string{"openriti.dev/display-name": "Postgres"}
 		req := &gen.UpdateResourceTypeJSONRequestBody{
 			Metadata: gen.ObjectMeta{Name: testResourceTypeName, Annotations: &newAnnotations},
 			Spec: &gen.ResourceTypeSpec{
@@ -254,7 +254,7 @@ func TestUpdateResourceType(t *testing.T) {
 
 		require.NotNil(t, sent)
 		assert.Equal(t, "keep", sent.Annotations["custom"])
-		assert.Equal(t, "Postgres", sent.Annotations["openchoreo.dev/display-name"])
+		assert.Equal(t, "Postgres", sent.Annotations["openriti.dev/display-name"])
 		require.Len(t, sent.Spec.Resources, 1)
 		assert.Equal(t, "claim-v2", sent.Spec.Resources[0].ID)
 
@@ -304,13 +304,13 @@ func TestUpdateResourceType(t *testing.T) {
 	t.Run("strips empty display-name and description on merge", func(t *testing.T) {
 		existing := sampleResourceType()
 		existing.Annotations = map[string]string{
-			"openchoreo.dev/display-name": "Existing Name",
-			"keep-me":                     "value",
+			"openriti.dev/display-name": "Existing Name",
+			"keep-me":                   "value",
 		}
 		incoming := map[string]string{
-			"openchoreo.dev/display-name": "",
-			"openchoreo.dev/description":  "",
-			"new-key":                     "new-value",
+			"openriti.dev/display-name": "",
+			"openriti.dev/description":  "",
+			"new-key":                   "new-value",
 		}
 
 		rtSvc := resourcetypemocks.NewMockService(t)
@@ -332,9 +332,9 @@ func TestUpdateResourceType(t *testing.T) {
 		})
 		require.NoError(t, err)
 		require.NotNil(t, sent)
-		assert.Equal(t, "Existing Name", sent.Annotations["openchoreo.dev/display-name"],
+		assert.Equal(t, "Existing Name", sent.Annotations["openriti.dev/display-name"],
 			"empty display-name in incoming must not overwrite existing value")
-		_, hasDesc := sent.Annotations["openchoreo.dev/description"]
+		_, hasDesc := sent.Annotations["openriti.dev/description"]
 		assert.False(t, hasDesc, "empty description annotation must be stripped, not added")
 		assert.Equal(t, "value", sent.Annotations["keep-me"])
 		assert.Equal(t, "new-value", sent.Annotations["new-key"])
@@ -476,8 +476,8 @@ func TestCreateClusterResourceType(t *testing.T) {
 
 	t.Run("converts gen spec to ClusterResourceTypeSpec and cleans annotations", func(t *testing.T) {
 		annotations := map[string]string{
-			"openchoreo.dev/description": "",
-			"custom":                     "keep",
+			"openriti.dev/description": "",
+			"custom":                   "keep",
 		}
 		req := &gen.CreateClusterResourceTypeJSONRequestBody{
 			Metadata: gen.ObjectMeta{Name: testClusterResourceTypeName, Annotations: &annotations},
@@ -489,7 +489,7 @@ func TestCreateClusterResourceType(t *testing.T) {
 		crtSvc := clusterresourcetypemocks.NewMockService(t)
 		crtSvc.EXPECT().
 			CreateClusterResourceType(mock.Anything, mock.MatchedBy(func(crt *openchoreov1alpha1.ClusterResourceType) bool {
-				_, hasDesc := crt.Annotations["openchoreo.dev/description"]
+				_, hasDesc := crt.Annotations["openriti.dev/description"]
 				return crt.Name == testClusterResourceTypeName &&
 					crt.Namespace == "" &&
 					!hasDesc &&
@@ -535,7 +535,7 @@ func TestUpdateClusterResourceType(t *testing.T) {
 	t.Run("fetches existing then applies spec and annotation merge", func(t *testing.T) {
 		existing := sampleClusterResourceType()
 		existing.Annotations = map[string]string{"custom": "keep"}
-		newAnnotations := map[string]string{"openchoreo.dev/display-name": "Managed Redis"}
+		newAnnotations := map[string]string{"openriti.dev/display-name": "Managed Redis"}
 		req := &gen.UpdateClusterResourceTypeJSONRequestBody{
 			Metadata: gen.ObjectMeta{Name: testClusterResourceTypeName, Annotations: &newAnnotations},
 			Spec: &gen.ResourceTypeSpec{
@@ -562,7 +562,7 @@ func TestUpdateClusterResourceType(t *testing.T) {
 
 		require.NotNil(t, sent)
 		assert.Equal(t, "keep", sent.Annotations["custom"])
-		assert.Equal(t, "Managed Redis", sent.Annotations["openchoreo.dev/display-name"])
+		assert.Equal(t, "Managed Redis", sent.Annotations["openriti.dev/display-name"])
 		require.Len(t, sent.Spec.Resources, 1)
 		assert.Equal(t, "claim-v2", sent.Spec.Resources[0].ID)
 

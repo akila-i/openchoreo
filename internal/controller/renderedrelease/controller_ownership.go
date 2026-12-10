@@ -48,8 +48,8 @@ const (
 // The release is matched by name and not by UID, so that a release created again under
 // its name, for example when the control plane is rebuilt, still owns its objects.
 func ownerOf(live *unstructured.Unstructured, release *openchoreov1alpha1.RenderedRelease) owner {
-	namespace := live.GetLabels()[labels.LabelKeyRenderedReleaseNamespace]
-	name := live.GetLabels()[labels.LabelKeyRenderedReleaseName]
+	namespace := labels.Get(live.GetLabels(), labels.LabelKeyRenderedReleaseNamespace)
+	name := labels.Get(live.GetLabels(), labels.LabelKeyRenderedReleaseName)
 	switch {
 	case namespace == "" || name == "" || !appliedByAnyRelease(live):
 		return ownedOutside
@@ -231,8 +231,13 @@ func readLive(ctx context.Context, planeClient client.Client, desired *unstructu
 // describeOwner names the release that owns a live object. Two organizations can use one
 // namespace of a plane, so a release in another control plane namespace is not named.
 func describeOwner(live *unstructured.Unstructured, release *openchoreov1alpha1.RenderedRelease) string {
-	if live.GetLabels()[labels.LabelKeyRenderedReleaseNamespace] != release.Namespace {
+	if labels.Get(live.GetLabels(), labels.LabelKeyRenderedReleaseNamespace) != release.Namespace {
 		return "another RenderedRelease"
 	}
-	return "RenderedRelease " + live.GetLabels()[labels.LabelKeyRenderedReleaseName]
+	return "RenderedRelease " + labels.Get(live.GetLabels(), labels.LabelKeyRenderedReleaseName)
+}
+
+// OwnedBy reports whether a release applied a live object, as the controller decides it.
+func OwnedBy(live *unstructured.Unstructured, release *openchoreov1alpha1.RenderedRelease) bool {
+	return ownerOf(live, release) == ownedByRelease
 }

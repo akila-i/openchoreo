@@ -28,7 +28,7 @@ var _ = Describe("Secrets and External Secrets", Ordered, Label("tier2"), func()
 	)
 
 	componentSelector := fmt.Sprintf(
-		"openchoreo.dev/component=%s,openchoreo.dev/environment=%s",
+		"openriti.dev/component=%s,openriti.dev/environment=%s",
 		componentName, environmentName,
 	)
 

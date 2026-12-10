@@ -190,13 +190,13 @@ func makeLabeledUnstructured(apiVersion, kind, namespace, name, resourceID strin
 	obj.SetKind(kind)
 	obj.SetNamespace(namespace)
 	obj.SetName(name)
-	obj.SetLabels(map[string]string{
+	obj.SetLabels(labels.WithLegacy(map[string]string{
 		labels.LabelKeyManagedBy:                 ControllerName,
 		labels.LabelKeyRenderedReleaseResourceID: resourceID,
 		labels.LabelKeyRenderedReleaseUID:        string(release.UID),
 		labels.LabelKeyRenderedReleaseName:       release.Name,
 		labels.LabelKeyRenderedReleaseNamespace:  release.Namespace,
-	})
+	}))
 	markAppliedByController(obj)
 	return obj
 }
@@ -1737,7 +1737,7 @@ var _ = Describe("RenderedRelease Controller", func() {
 			fetched.Status.Resources = []openchoreov1alpha1.RenderedManifestStatus{
 				{
 					ID:      "alert-rule-1",
-					Group:   "openchoreo.dev",
+					Group:   "openriti.dev",
 					Version: "v1alpha1",
 					Kind:    "ObservabilityAlertRule",
 					Name:    "my-alert-rule",
@@ -1750,7 +1750,7 @@ var _ = Describe("RenderedRelease Controller", func() {
 
 			By("Creating a fake OP client with a live ObservabilityAlertRule that has tracking labels")
 			liveAlertRule := makeLabeledUnstructured(
-				"openchoreo.dev/v1alpha1", "ObservabilityAlertRule",
+				"openriti.dev/v1alpha1", "ObservabilityAlertRule",
 				"", "my-alert-rule", "alert-rule-1", fetched)
 			opClient := fake.NewClientBuilder().
 				WithScheme(k8sClient.Scheme()).
@@ -1829,7 +1829,7 @@ var _ = Describe("RenderedRelease Controller", func() {
 			Expect(k8sClient.Create(ctx, release)).To(Succeed())
 			fetched := fetchRelease(releaseName)
 			fetched.Status.Resources = []openchoreov1alpha1.RenderedManifestStatus{{
-				ID: "alert-rule-1", Group: "openchoreo.dev", Version: "v1alpha1",
+				ID: "alert-rule-1", Group: "openriti.dev", Version: "v1alpha1",
 				Kind: "ObservabilityAlertRule", Name: "my-alert-rule",
 			}}
 			Expect(k8sClient.Status().Update(ctx, fetched)).To(Succeed())
@@ -1837,7 +1837,7 @@ var _ = Describe("RenderedRelease Controller", func() {
 
 			By("Seeding the obs plane with a rule that carries the labels but was written by another manager")
 			copied := makeLabelCopiedUnstructured(
-				"openchoreo.dev/v1alpha1", "ObservabilityAlertRule",
+				"openriti.dev/v1alpha1", "ObservabilityAlertRule",
 				"", "my-alert-rule", "alert-rule-1", fetched)
 			opClient := fake.NewClientBuilder().
 				WithScheme(k8sClient.Scheme()).
@@ -1868,7 +1868,7 @@ var _ = Describe("RenderedRelease Controller", func() {
 			}, testTimeout, testInterval).Should(BeTrue())
 
 			rule := &unstructured.Unstructured{}
-			rule.SetAPIVersion("openchoreo.dev/v1alpha1")
+			rule.SetAPIVersion("openriti.dev/v1alpha1")
 			rule.SetKind("ObservabilityAlertRule")
 			Expect(opClient.Get(ctx, ruleKey, rule)).To(Succeed(),
 				"an object this controller did not apply must not be deleted")
@@ -1892,13 +1892,13 @@ var _ = Describe("applyResources and deleteResources", func() {
 		obj.SetGroupVersionKind(configMapGVK)
 		obj.SetName(name)
 		obj.SetNamespace(testNS)
-		obj.SetLabels(map[string]string{
+		obj.SetLabels(labels.WithLegacy(map[string]string{
 			labels.LabelKeyManagedBy:                 ControllerName,
 			labels.LabelKeyRenderedReleaseResourceID: resourceID,
 			labels.LabelKeyRenderedReleaseUID:        releaseUID,
 			labels.LabelKeyRenderedReleaseName:       "test-release",
 			labels.LabelKeyRenderedReleaseNamespace:  testNS,
-		})
+		}))
 		return obj
 	}
 
@@ -1989,10 +1989,10 @@ var _ = Describe("listLiveResourcesByGVKs", func() {
 		obj.SetGroupVersionKind(configMapGVK)
 		obj.SetName(name)
 		obj.SetNamespace(testNS)
-		obj.SetLabels(map[string]string{
+		obj.SetLabels(labels.WithLegacy(map[string]string{
 			labels.LabelKeyManagedBy:          ControllerName,
 			labels.LabelKeyRenderedReleaseUID: releaseUID,
-		})
+		}))
 		return obj
 	}
 

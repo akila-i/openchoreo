@@ -19,7 +19,7 @@ import (
 func makeReleaseObj(name, project, component string) *unstructured.Unstructured {
 	return &unstructured.Unstructured{
 		Object: map[string]any{
-			"apiVersion": "openchoreo.dev/v1alpha1",
+			"apiVersion": "openriti.dev/v1alpha1",
 			"kind":       "ComponentRelease",
 			"metadata":   map[string]any{"name": name},
 			"spec": map[string]any{
@@ -35,7 +35,7 @@ func makeReleaseObj(name, project, component string) *unstructured.Unstructured 
 func makeBindingObj(name, project, component string) *unstructured.Unstructured {
 	return &unstructured.Unstructured{
 		Object: map[string]any{
-			"apiVersion": "openchoreo.dev/v1alpha1",
+			"apiVersion": "openriti.dev/v1alpha1",
 			"kind":       "ReleaseBinding",
 			"metadata":   map[string]any{"name": name},
 			"spec": map[string]any{
@@ -97,7 +97,7 @@ func TestResolveOutputPath(t *testing.T) {
 
 	t.Run("priority 1: config override", func(t *testing.T) {
 		cfg := &config.ReleaseConfig{
-			APIVersion: "openchoreo.dev/v1alpha1",
+			APIVersion: "openriti.dev/v1alpha1",
 			Kind:       "ReleaseConfig",
 			ComponentReleaseDefaults: &config.ComponentReleaseDefaults{
 				Projects: map[string]config.ProjectReleaseConfig{

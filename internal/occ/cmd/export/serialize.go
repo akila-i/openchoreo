@@ -633,11 +633,11 @@ func isManagedManifest(name string, data []byte) bool {
 	if err := json.Unmarshal(data, &identity); err != nil {
 		return false
 	}
-	version := "openchoreo.dev/v1alpha1"
+	version := "openriti.dev/v1alpha1"
 	if identity.Kind == namespaceKind {
 		version = "v1"
 	}
-	if identity.APIVersion != version {
+	if identity.APIVersion != version && (identity.Kind == namespaceKind || identity.APIVersion != "openchoreo.dev/v1alpha1") {
 		return false
 	}
 	resource := Resource{Kind: identity.Kind, Name: identity.Metadata.Name, Namespace: identity.Metadata.Namespace}

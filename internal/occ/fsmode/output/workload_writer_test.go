@@ -28,7 +28,7 @@ func buildIndex(t *testing.T, entries ...*index.ResourceEntry) *fsmode.Index {
 
 func makeEntry(kind, namespace, name, filePath string, extra map[string]any) *index.ResourceEntry {
 	obj := map[string]any{
-		"apiVersion": "openchoreo.dev/v1alpha1",
+		"apiVersion": "openriti.dev/v1alpha1",
 		"kind":       kind,
 		"metadata": map[string]any{
 			"name":      name,

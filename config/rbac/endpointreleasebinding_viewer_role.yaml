@@ -8,7 +8,7 @@ metadata:
   name: endpointreleasebinding-viewer-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - endpointreleasebindings
   verbs:
@@ -16,7 +16,7 @@ rules:
   - list
   - watch
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - endpointreleasebindings/status
   verbs:

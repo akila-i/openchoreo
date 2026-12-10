@@ -78,7 +78,7 @@ func TestNewClusterWorkflowPlaneCreatedCondition_LastTransitionTimeSet(t *testin
 }
 
 func TestClusterWorkflowPlaneCleanupFinalizerValue(t *testing.T) {
-	const want = "openchoreo.dev/clusterworkflowplane-cleanup"
+	const want = "openriti.dev/clusterworkflowplane-cleanup"
 	if clusterworkflowplane.ClusterWorkflowPlaneCleanupFinalizer != want {
 		t.Errorf("ClusterWorkflowPlaneCleanupFinalizer: got %q, want %q",
 			clusterworkflowplane.ClusterWorkflowPlaneCleanupFinalizer, want)

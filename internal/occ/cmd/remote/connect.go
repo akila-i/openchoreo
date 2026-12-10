@@ -994,6 +994,9 @@ func loadWorkloadsFromFile(path string) (loadedFile, error) {
 			lf.problems = append(lf.problems, fmt.Sprintf("Workload %q has unsupported apiVersion %s",
 				docName(doc), probe.APIVersion))
 			continue
+		case group == v1alpha1.LegacyGroupVersion.Group && version == v1alpha1.LegacyGroupVersion.Version:
+			fmt.Fprintf(os.Stderr, "Warning: Workload %q: apiVersion %s is deprecated, translated to %s "+
+				"(OpenChoreo input translated to OpenRiti)\n", docName(doc), probe.APIVersion, v1alpha1.GroupVersion.String())
 		case group != v1alpha1.GroupVersion.Group:
 			// Several other ecosystems define a Workload kind; theirs are not ours.
 			continue

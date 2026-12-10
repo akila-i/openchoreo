@@ -1,4 +1,4 @@
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Component
 metadata:
   name: react-starter-from-source
@@ -35,13 +35,13 @@ spec:
           value: "80"
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: WorkflowRun
 metadata:
   name: react-starter-build-01
   labels:
-    openchoreo.dev/project: "default"
-    openchoreo.dev/component: "react-starter-from-source"
+    openriti.dev/project: "default"
+    openriti.dev/component: "react-starter-from-source"
 spec:
   workflow:
     kind: ClusterWorkflow

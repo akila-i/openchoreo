@@ -287,6 +287,25 @@ func TestPlanCleanup(t *testing.T) {
 		}
 	})
 
+	t.Run("openchoreo.dev object is stale once its openriti.dev form is rendered", func(t *testing.T) {
+		alertRule := func(group string) *unstructured.Unstructured {
+			obj := makeObj("res-1")
+			obj.SetAPIVersion(group + "/v1alpha1")
+			obj.SetKind("ObservabilityAlertRule")
+			obj.SetName("rule")
+			return obj
+		}
+		legacy := alertRule(openchoreov1alpha1.LegacyGroupVersion.Group)
+		current := alertRule(openchoreov1alpha1.GroupVersion.Group)
+		stale := find([]*unstructured.Unstructured{legacy, current}, []*unstructured.Unstructured{current})
+		if len(stale) != 1 || stale[0].GetAPIVersion() != legacy.GetAPIVersion() {
+			t.Errorf("expected the openchoreo.dev object to be stale, got %d", len(stale))
+		}
+		if stale = find([]*unstructured.Unstructured{legacy}, []*unstructured.Unstructured{legacy}); len(stale) != 0 {
+			t.Errorf("expected the rendered openchoreo.dev object to be kept, got %d stale", len(stale))
+		}
+	})
+
 	t.Run("live resource with no ID label is not stale", func(t *testing.T) {
 		// Applied by this release, so it is the missing ID that keeps it from being stale.
 		noIDObj := makeObj("res-1")
@@ -389,13 +408,16 @@ func TestPlanCleanup(t *testing.T) {
 	})
 }
 
+// withLabel sets a label under both of its keys, as the controller writes it.
 func withLabel(all map[string]string, key, value string) map[string]string {
 	all[key] = value
+	all[labels.Legacy(key)] = value
 	return all
 }
 
 func withoutLabel(all map[string]string, key string) map[string]string {
 	delete(all, key)
+	delete(all, labels.Legacy(key))
 	return all
 }
 
@@ -405,7 +427,7 @@ func withoutLabel(all map[string]string, key string) map[string]string {
 
 func TestFindAllKnownGVKs(t *testing.T) {
 	const dpWellKnownCount = 20 // number of well-known GVKs for the data plane
-	const opWellKnownCount = 1  // number of well-known GVKs for the observability plane
+	const opWellKnownCount = 2  // number of well-known GVKs for the observability plane
 
 	containsGVK := func(gvks []schema.GroupVersionKind, group, kind string) bool {
 		for _, gvk := range gvks {
@@ -444,11 +466,13 @@ func TestFindAllKnownGVKs(t *testing.T) {
 		if len(gvks) != opWellKnownCount {
 			t.Errorf("expected %d well-known GVKs for obs plane, got %d", opWellKnownCount, len(gvks))
 		}
-		if !containsGVK(gvks, "openchoreo.dev", "ObservabilityAlertRule") {
-			t.Error("expected obs-plane well-known GVK openchoreo.dev/ObservabilityAlertRule to be present")
+		for _, group := range []string{"openriti.dev", "openchoreo.dev"} {
+			if !containsGVK(gvks, group, "ObservabilityAlertRule") {
+				t.Errorf("expected obs-plane well-known GVK %s/ObservabilityAlertRule to be present", group)
+			}
 		}
 		// Control-plane-only and data-plane types must NOT appear in the obs-plane list
-		if containsGVK(gvks, "openchoreo.dev", "ObservabilityAlertsNotificationChannel") {
+		if containsGVK(gvks, "openriti.dev", "ObservabilityAlertsNotificationChannel") {
 			t.Error("ObservabilityAlertsNotificationChannel is a control-plane CRD and must not appear in obs-plane list")
 		}
 		if containsGVK(gvks, "apps", "Deployment") || containsGVK(gvks, "", "Service") {
@@ -1988,11 +2012,11 @@ func TestListLiveResourcesByGVKsStampsListedGVK(t *testing.T) {
 	cm.SetGroupVersionKind(configMapGVK)
 	cm.SetNamespace("dp-ns")
 	cm.SetName("app-config")
-	cm.SetLabels(map[string]string{
+	cm.SetLabels(labels.ToLegacy(map[string]string{
 		labels.LabelKeyManagedBy:                 ControllerName,
 		labels.LabelKeyRenderedReleaseUID:        string(release.UID),
 		labels.LabelKeyRenderedReleaseResourceID: "cm",
-	})
+	}))
 
 	// A plane client whose list items come back without kind/apiVersion.
 	planeClient := fake.NewClientBuilder().WithObjects(cm).WithInterceptorFuncs(interceptor.Funcs{
@@ -2164,7 +2188,7 @@ func TestIntersectObsPlaneGVKs(t *testing.T) {
 		release := &openchoreov1alpha1.RenderedRelease{
 			Status: openchoreov1alpha1.RenderedReleaseStatus{
 				Resources: []openchoreov1alpha1.RenderedManifestStatus{
-					{Group: "openchoreo.dev", Version: "v1alpha1", Kind: "ObservabilityAlertRule"},
+					{Group: "openriti.dev", Version: "v1alpha1", Kind: "ObservabilityAlertRule"},
 				},
 			},
 		}
@@ -2195,8 +2219,8 @@ func TestIntersectObsPlaneGVKs(t *testing.T) {
 		release := &openchoreov1alpha1.RenderedRelease{
 			Status: openchoreov1alpha1.RenderedReleaseStatus{
 				Resources: []openchoreov1alpha1.RenderedManifestStatus{
-					{Group: "openchoreo.dev", Version: "v1alpha1", Kind: "ObservabilityAlertRule"},
-					{Group: "openchoreo.dev", Version: "v1alpha1", Kind: "ObservabilityAlertRule"},
+					{Group: "openriti.dev", Version: "v1alpha1", Kind: "ObservabilityAlertRule"},
+					{Group: "openriti.dev", Version: "v1alpha1", Kind: "ObservabilityAlertRule"},
 				},
 			},
 		}
@@ -2210,7 +2234,7 @@ func TestIntersectObsPlaneGVKs(t *testing.T) {
 		release := &openchoreov1alpha1.RenderedRelease{
 			Status: openchoreov1alpha1.RenderedReleaseStatus{
 				Resources: []openchoreov1alpha1.RenderedManifestStatus{
-					{Group: "openchoreo.dev", Version: "v1alpha1", Kind: "ObservabilityAlertRule"},
+					{Group: "openriti.dev", Version: "v1alpha1", Kind: "ObservabilityAlertRule"},
 					{Group: "other.io", Version: "v1", Kind: "NotAllowlisted"},
 				},
 			},

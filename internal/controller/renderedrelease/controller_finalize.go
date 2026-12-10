@@ -21,9 +21,9 @@ import (
 
 const (
 	// DataPlaneCleanupFinalizer is the finalizer that is used to clean up the data plane resources.
-	DataPlaneCleanupFinalizer = "openchoreo.dev/dataplane-cleanup"
+	DataPlaneCleanupFinalizer = "openriti.dev/dataplane-cleanup"
 	// ObsPlaneCleanupFinalizer is the finalizer that is used to clean up the observability plane resources.
-	ObsPlaneCleanupFinalizer = "openchoreo.dev/obsplane-cleanup"
+	ObsPlaneCleanupFinalizer = "openriti.dev/obsplane-cleanup"
 )
 
 // ensureFinalizer ensures that the finalizer is added to the Release.

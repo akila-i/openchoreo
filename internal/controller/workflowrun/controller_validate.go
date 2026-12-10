@@ -36,8 +36,8 @@ func (r *Reconciler) validateComponentWorkflowRun(
 	ctx context.Context,
 	workflowRun *openchoreodevv1alpha1.WorkflowRun,
 ) validateComponentWorkflowResult {
-	projectLabel := workflowRun.Labels[labels.LabelKeyProjectName]
-	componentLabel := workflowRun.Labels[labels.LabelKeyComponentName]
+	projectLabel := labels.Get(workflowRun.Labels, labels.LabelKeyProjectName)
+	componentLabel := labels.Get(workflowRun.Labels, labels.LabelKeyComponentName)
 
 	hasProject := projectLabel != ""
 	hasComponent := componentLabel != ""
@@ -49,7 +49,7 @@ func (r *Reconciler) validateComponentWorkflowRun(
 
 	// Only one label present → invalid
 	if hasProject != hasComponent {
-		msg := "component workflow run must have both openchoreo.dev/project and openchoreo.dev/component labels"
+		msg := "component workflow run must have both openriti.dev/project and openriti.dev/component labels"
 		setComponentValidationFailedCondition(workflowRun, msg)
 		return validateComponentWorkflowResult{shouldReturn: true, result: ctrl.Result{}}
 	}

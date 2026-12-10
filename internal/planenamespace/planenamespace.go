@@ -43,12 +43,21 @@ func (k Kind) Name(cpNamespace string) string {
 	return k.prefix + cpNamespace
 }
 
-// Labels returns the labels that identify the plane namespace of cpNamespace.
-// The plane controllers find namespaces to delete by these labels.
+// Labels returns the labels that identify the plane namespace of cpNamespace, under both the
+// openriti.dev and the openchoreo.dev keys.
 func (k Kind) Labels(cpNamespace string) map[string]string {
-	return map[string]string{
+	return labels.WithLegacy(map[string]string{
 		k.marker:                     labels.LabelValueTrue,
 		labels.LabelKeyNamespaceName: cpNamespace,
+	})
+}
+
+// selector selects the plane namespaces of cpNamespace. OpenChoreo labeled them with the
+// openchoreo.dev keys only, so those are the ones every plane namespace carries.
+func (k Kind) selector(cpNamespace string) client.MatchingLabels {
+	return client.MatchingLabels{
+		labels.Legacy(k.marker):                     labels.LabelValueTrue,
+		labels.Legacy(labels.LabelKeyNamespaceName): cpNamespace,
 	}
 }
 
@@ -63,6 +72,7 @@ func (k Kind) Ensure(ctx context.Context, planeClient client.Client, cpNamespace
 	err := planeClient.Get(ctx, client.ObjectKey{Name: name}, ns)
 	if apierrors.IsNotFound(err) {
 		want[labels.LabelKeyCreatedBy] = createdBy
+		want[labels.Legacy(labels.LabelKeyCreatedBy)] = createdBy
 		ns = &corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: name, Labels: want}}
 		if err := planeClient.Create(ctx, ns); err != nil && !apierrors.IsAlreadyExists(err) {
 			return fmt.Errorf("failed to create namespace %s: %w", name, err)
@@ -98,7 +108,7 @@ func (k Kind) Ensure(ctx context.Context, planeClient client.Client, cpNamespace
 func DeleteForNamespace(ctx context.Context, planeClient client.Client, cpNamespace string) error {
 	errs := make([]error, 0, len(kinds))
 	for _, k := range kinds {
-		errs = append(errs, forEach(ctx, planeClient, k.Labels(cpNamespace), func(ns *corev1.Namespace) error {
+		errs = append(errs, forEach(ctx, planeClient, k.selector(cpNamespace), func(ns *corev1.Namespace) error {
 			return deleteNamespace(ctx, planeClient, ns)
 		}))
 	}
@@ -113,8 +123,8 @@ func Sweep(ctx context.Context, planeClient client.Client, cached, live client.R
 	var deleted []string
 	var errs []error
 	for _, k := range kinds {
-		err := forEach(ctx, planeClient, map[string]string{k.marker: labels.LabelValueTrue}, func(ns *corev1.Namespace) error {
-			cpNamespace := ns.Labels[labels.LabelKeyNamespaceName]
+		err := forEach(ctx, planeClient, map[string]string{labels.Legacy(k.marker): labels.LabelValueTrue}, func(ns *corev1.Namespace) error {
+			cpNamespace := labels.Get(ns.Labels, labels.LabelKeyNamespaceName)
 			if cpNamespace == "" {
 				return nil
 			}

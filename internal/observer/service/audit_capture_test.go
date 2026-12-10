@@ -151,7 +151,7 @@ func TestQueryPlatformLogs_RecordsCoordinatesAndCount(t *testing.T) {
 	ctx, data := auditedCtx(authedCtx())
 	req := platformLogsRequest()
 	req.PodNames = []string{"api-7f9c"}
-	req.Labels = map[string]string{"openchoreo.dev/plane": "controlplane", "app": "api"}
+	req.Labels = map[string]string{"openriti.dev/plane": "controlplane", "app": "api"}
 	_, err := svc.QueryPlatformLogs(ctx, req)
 	require.NoError(t, err)
 
@@ -160,7 +160,7 @@ func TestQueryPlatformLogs_RecordsCoordinatesAndCount(t *testing.T) {
 		"endTime":   "2026-08-14T17:30:00Z",
 		"namespace": []string{"openchoreo-control-plane"},
 		"podName":   []string{"api-7f9c"},
-		"labels":    "app=api,openchoreo.dev/plane=controlplane",
+		"labels":    "app=api,openriti.dev/plane=controlplane",
 	}, data.Parameters)
 	assert.Equal(t, audit.Returned{Count: 1}, *data.Returned)
 

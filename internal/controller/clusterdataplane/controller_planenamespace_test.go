@@ -74,7 +74,7 @@ var _ = Describe("ClusterDataPlane plane namespace cleanup", func() {
 			Expect(k8sClient.Create(ctx, &openchoreov1alpha1.SecretReference{
 				ObjectMeta: metav1.ObjectMeta{
 					Name: srNN.Name, Namespace: srNN.Namespace,
-					Labels: map[string]string{"openchoreo.dev/managed-by": "openchoreo-api"},
+					Labels: map[string]string{"openriti.dev/managed-by": "openchoreo-api"},
 				},
 				Spec: openchoreov1alpha1.SecretReferenceSpec{
 					TargetPlane: &openchoreov1alpha1.TargetPlaneRef{Kind: "ClusterDataPlane", Name: cdpName},

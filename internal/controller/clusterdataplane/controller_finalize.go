@@ -19,7 +19,7 @@ import (
 )
 
 // ClusterDataPlaneCleanupFinalizer is the finalizer that is used to clean up clusterdataplane resources.
-const ClusterDataPlaneCleanupFinalizer = "openchoreo.dev/clusterdataplane-cleanup"
+const ClusterDataPlaneCleanupFinalizer = "openriti.dev/clusterdataplane-cleanup"
 
 // ensureFinalizer ensures that the finalizer is added to the clusterdataplane.
 // The first return value indicates whether the finalizer was added to the clusterdataplane.

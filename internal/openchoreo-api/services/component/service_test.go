@@ -605,7 +605,7 @@ func TestGenerateRelease(t *testing.T) {
 	t.Run("componentrelease webhook denial wraps as ValidationError with 422 status", func(t *testing.T) {
 		scheme := newScheme(t)
 		invalidErr := apierrors.NewInvalid(
-			schema.GroupKind{Group: "openchoreo.dev", Kind: "ComponentRelease"},
+			schema.GroupKind{Group: "openriti.dev", Kind: "ComponentRelease"},
 			"bad-release",
 			field.ErrorList{field.Invalid(field.NewPath("spec", "workload", "container", "image"), "", "workload container must have an image")},
 		)

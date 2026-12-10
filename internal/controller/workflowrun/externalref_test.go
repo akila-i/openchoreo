@@ -88,7 +88,7 @@ func TestResolveExternalRefs(t *testing.T) {
 		refs := []openchoreodevv1alpha1.ExternalRef{
 			{
 				ID:         "git-secret-reference",
-				APIVersion: "openchoreo.dev/v1alpha1",
+				APIVersion: "openriti.dev/v1alpha1",
 				Kind:       "SecretReference",
 				Name:       "${parameters.repository.secretRef}",
 			},
@@ -131,13 +131,13 @@ func TestResolveExternalRefs(t *testing.T) {
 		refs := []openchoreodevv1alpha1.ExternalRef{
 			{
 				ID:         "git-secret-reference",
-				APIVersion: "openchoreo.dev/v1alpha1",
+				APIVersion: "openriti.dev/v1alpha1",
 				Kind:       "SecretReference",
 				Name:       "${parameters.repository.secretRef}",
 			},
 			{
 				ID:         "push-secret-reference",
-				APIVersion: "openchoreo.dev/v1alpha1",
+				APIVersion: "openriti.dev/v1alpha1",
 				Kind:       "SecretReference",
 				Name:       "${parameters.registry.secretRef}",
 			},
@@ -177,7 +177,7 @@ func TestResolveExternalRefs(t *testing.T) {
 		refs := []openchoreodevv1alpha1.ExternalRef{
 			{
 				ID:         "git-secret-reference",
-				APIVersion: "openchoreo.dev/v1alpha1",
+				APIVersion: "openriti.dev/v1alpha1",
 				Kind:       "SecretReference",
 				Name:       "${parameters.repository.secretRef}",
 			},
@@ -201,7 +201,7 @@ func TestResolveExternalRefs(t *testing.T) {
 		refs := []openchoreodevv1alpha1.ExternalRef{
 			{
 				ID:         "git-secret-reference",
-				APIVersion: "openchoreo.dev/v1alpha1",
+				APIVersion: "openriti.dev/v1alpha1",
 				Kind:       "SecretReference",
 				Name:       "${parameters.repository.secretRef}",
 			},
@@ -267,7 +267,7 @@ func TestResolveExternalRefs(t *testing.T) {
 		refs := []openchoreodevv1alpha1.ExternalRef{
 			{
 				ID:         "git-secret-reference",
-				APIVersion: "openchoreo.dev/v1alpha1",
+				APIVersion: "openriti.dev/v1alpha1",
 				Kind:       "SecretReference",
 				Name:       "${parameters.repository.secretRef}",
 			},
@@ -393,7 +393,7 @@ func TestResolveExternalRefsNameEvaluationError(t *testing.T) {
 	refs := []openchoreodevv1alpha1.ExternalRef{
 		{
 			ID:         "bad-ref",
-			APIVersion: "openchoreo.dev/v1alpha1",
+			APIVersion: "openriti.dev/v1alpha1",
 			Kind:       "SecretReference",
 			Name:       "${nonexistent.variable}",
 		},

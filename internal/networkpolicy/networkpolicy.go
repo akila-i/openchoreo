@@ -25,7 +25,7 @@ const (
 
 	// ProviderAnnotation on a DataPlane or ClusterDataPlane selects the
 	// network policy provider for everything rendered onto it.
-	ProviderAnnotation = "openchoreo.dev/networkpolicyprovider"
+	ProviderAnnotation = "openriti.dev/networkpolicyprovider"
 
 	// KubernetesNamespaceKey is the key for Kubernetes namespace
 	// used in CiliumNetworkPolicy to allow rules based on namespace.
@@ -455,7 +455,7 @@ func MakeEndpointPolicy(params EndpointPolicyParams) map[string]any {
 }
 
 // ProviderFromAnnotations returns the provider a data plane's
-// "openchoreo.dev/networkpolicyprovider" annotation selects, defaulting to
+// "openriti.dev/networkpolicyprovider" annotation selects, defaulting to
 // ProviderKubernetes.
 func ProviderFromAnnotations(annotations map[string]string) Provider {
 	if annotations[ProviderAnnotation] == string(ProviderCilium) {

@@ -14,13 +14,13 @@ metadata:
   name: observabilityalertsnotificationchannel-admin-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - observabilityalertsnotificationchannels
   verbs:
   - '*'
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - observabilityalertsnotificationchannels/status
   verbs:

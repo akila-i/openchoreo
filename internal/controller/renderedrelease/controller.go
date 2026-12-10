@@ -28,6 +28,7 @@ import (
 	openchoreov1alpha1 "github.com/openchoreo/openchoreo/api/v1alpha1"
 	kubernetesClient "github.com/openchoreo/openchoreo/internal/clients/kubernetes"
 	"github.com/openchoreo/openchoreo/internal/controller"
+	"github.com/openchoreo/openchoreo/internal/labelphase"
 	"github.com/openchoreo/openchoreo/internal/labels"
 )
 
@@ -79,11 +80,11 @@ type Reconciler struct {
 // TODO: Optimize to apply resource only if spec has changed
 // TODO: Add events and conditions
 
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=renderedreleases,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=renderedreleases/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=renderedreleases/finalizers,verbs=update
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=clusterdataplanes,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=clusterobservabilityplanes,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=renderedreleases,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=renderedreleases/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=openriti.dev,resources=renderedreleases/finalizers,verbs=update
+// +kubebuilder:rbac:groups=openriti.dev,resources=clusterdataplanes,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=clusterobservabilityplanes,verbs=get;list;watch
 // +kubebuilder:rbac:groups="",resources=namespaces,verbs=get;list;watch;create
 // +kubebuilder:rbac:groups="",resources=events,verbs=create
 // +kubebuilder:rbac:groups="networking.k8s.io",resources=networkpolicies,verbs=get;list;watch;create;update;patch;delete
@@ -395,7 +396,7 @@ func (r *Reconciler) applyResources(ctx context.Context, planeClient client.Clie
 			if resource.takeOver != takeOver {
 				continue
 			}
-			resourceID := resource.desired.GetLabels()[labels.LabelKeyRenderedReleaseResourceID]
+			resourceID := labels.Get(resource.desired.GetLabels(), labels.LabelKeyRenderedReleaseResourceID)
 			if err := applyResource(ctx, planeClient, resource); err != nil {
 				return fmt.Errorf("failed to apply resource %s: %w", resourceID, err)
 			}
@@ -469,11 +470,18 @@ func hasOtherManager(obj *unstructured.Unstructured) bool {
 	return false
 }
 
+// DesiredResources returns the objects a release in Manage mode applies to its plane, as the
+// controller renders them for the release's label migration phase.
+func DesiredResources(release *openchoreov1alpha1.RenderedRelease) ([]*unstructured.Unstructured, error) {
+	return (&Reconciler{}).makeDesiredResources(release)
+}
+
 // makeDesiredResources creates the desired resources from the Release spec
 func (r *Reconciler) makeDesiredResources(release *openchoreov1alpha1.RenderedRelease) ([]*unstructured.Unstructured, error) {
 	desiredObjects := make([]*unstructured.Unstructured, 0, len(release.Spec.Resources))
 
 	restartedAt := release.Annotations[controller.AnnotationKeyRestartedAt]
+	phase := labelphase.Of(release)
 
 	for _, resource := range release.Spec.Resources {
 		// Convert RawExtension to Unstructured
@@ -489,7 +497,7 @@ func (r *Reconciler) makeDesiredResources(release *openchoreov1alpha1.RenderedRe
 		}
 		resourceLabels[labels.LabelKeyManagedBy] = ControllerName
 		resourceLabels[labels.LabelKeyRenderedReleaseResourceID] = resource.ID
-		resourceLabels[labels.LabelKeyRenderedReleaseUID] = string(release.UID)
+		resourceLabels[labels.LabelKeyRenderedReleaseUID] = string(labels.EffectiveUID(release))
 		resourceLabels[labels.LabelKeyRenderedReleaseName] = release.Name
 		resourceLabels[labels.LabelKeyRenderedReleaseNamespace] = release.Namespace
 
@@ -501,13 +509,15 @@ func (r *Reconciler) makeDesiredResources(release *openchoreov1alpha1.RenderedRe
 			}
 		}
 
+		labelphase.Transform(obj, phase)
+
 		desiredObjects = append(desiredObjects, obj)
 	}
 
 	return desiredObjects, nil
 }
 
-// injectRestartedAt sets openchoreo.dev/restartedAt on the pod template of an
+// injectRestartedAt sets openriti.dev/restartedAt on the pod template of an
 // apps/v1 Deployment so a change to the value causes the data plane to perform
 // a rolling restart. It is a no-op for any other kind. Returns an error if the
 // manifest is malformed (e.g. annotations is not a string map), so the caller
@@ -542,18 +552,18 @@ func (r *Reconciler) makeDesiredNamespaces(release *openchoreov1alpha1.RenderedR
 				namespaceMap[namespaceName] = &corev1.Namespace{
 					ObjectMeta: metav1.ObjectMeta{
 						Name: namespaceName,
-						Labels: map[string]string{
+						Labels: labels.WithLegacy(map[string]string{
 							// Audit labels - track which release created this namespace
 							labels.LabelKeyCreatedBy:                ControllerName,
 							labels.LabelKeyRenderedReleaseName:      release.Name,
 							labels.LabelKeyRenderedReleaseNamespace: release.Namespace,
-							labels.LabelKeyRenderedReleaseUID:       string(release.UID),
+							labels.LabelKeyRenderedReleaseUID:       string(labels.EffectiveUID(release)),
 
 							// Identification labels - track where this namespace belongs
 							labels.LabelKeyNamespaceName:   release.Namespace,
 							labels.LabelKeyEnvironmentName: release.Spec.EnvironmentName,
 							labels.LabelKeyProjectName:     release.Spec.Owner.ProjectName,
-						},
+						}),
 					},
 				}
 			}
@@ -657,6 +667,7 @@ var wellKnownDataPlaneGVKs = []schema.GroupVersionKind{
 // etc.) and control-plane-only CRDs (e.g. ObservabilityAlertsNotificationChannel) are
 // excluded because the observability-plane agent's RBAC does not cover them.
 var wellKnownObservabilityPlaneGVKs = []schema.GroupVersionKind{
+	{Group: "openriti.dev", Version: "v1alpha1", Kind: "ObservabilityAlertRule"},
 	{Group: "openchoreo.dev", Version: "v1alpha1", Kind: "ObservabilityAlertRule"},
 }
 
@@ -738,11 +749,12 @@ func (r *Reconciler) listLiveResourcesByGVKs(ctx context.Context, planeClient cl
 			Kind:    gvk.Kind + "List", // e.g., "Deployment" -> "DeploymentList"
 		})
 
-		// Build label selector
+		// Every phase labels applied objects with the openchoreo.dev keys, and OpenChoreo did
+		// too, so selecting on them finds the objects of every phase.
 		labelSelector := metav1.LabelSelector{
 			MatchLabels: map[string]string{
-				labels.LabelKeyManagedBy:          ControllerName,
-				labels.LabelKeyRenderedReleaseUID: string(release.UID),
+				labels.Legacy(labels.LabelKeyManagedBy):          ControllerName,
+				labels.Legacy(labels.LabelKeyRenderedReleaseUID): string(labels.EffectiveUID(release)),
 			},
 		}
 		selector, err := metav1.LabelSelectorAsSelector(&labelSelector)

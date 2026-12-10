@@ -444,13 +444,13 @@ var _ = Describe("NetworkPolicy Enforcement", Ordered, Label("tier1"), func() {
 			"per-component NetworkPolicies not found in beta/proj1/dev dp namespace")
 
 		By("waiting until policy enforcement is observed on a blocked path")
-		assertSourcePodReady(dpAcmeProj2Dev, "openchoreo.dev/component=client-b", "main")
-		assertDNSResolution(dpAcmeProj2Dev, "openchoreo.dev/component=client-b", "main", fqdn("comp-b", dpAcmeProj1Dev))
+		assertSourcePodReady(dpAcmeProj2Dev, "openriti.dev/component=client-b", "main")
+		assertDNSResolution(dpAcmeProj2Dev, "openriti.dev/component=client-b", "main", fqdn("comp-b", dpAcmeProj1Dev))
 		assertTargetServiceReady(fqdn("comp-b", dpAcmeProj1Dev))
 		Eventually(func() error {
 			return assertNoConnectivityOnce(
 				dpAcmeProj2Dev,
-				"openchoreo.dev/component=client-b",
+				"openriti.dev/component=client-b",
 				"main",
 				fqdn("comp-b", dpAcmeProj1Dev),
 				8080,
@@ -488,7 +488,7 @@ var _ = Describe("NetworkPolicy Enforcement", Ordered, Label("tier1"), func() {
 			name:        "allows intra-namespace traffic to project-visible endpoint",
 			intent:      "client-a and comp-b are in the same data plane namespace; project visibility should allow this path.",
 			sourceNS:    func() string { return dpAcmeProj1Dev },
-			sourceLabel: "openchoreo.dev/component=client-a",
+			sourceLabel: "openriti.dev/component=client-a",
 			sourceCtr:   "main",
 			targetHost:  func() string { return fqdn("comp-b", dpAcmeProj1Dev) },
 			targetPort:  8080,
@@ -498,7 +498,7 @@ var _ = Describe("NetworkPolicy Enforcement", Ordered, Label("tier1"), func() {
 			name:        "allows cross-project traffic to namespace-visible endpoint",
 			intent:      "comp-a is namespace-visible within the same OC namespace, so client-b in proj2 should reach it.",
 			sourceNS:    func() string { return dpAcmeProj2Dev },
-			sourceLabel: "openchoreo.dev/component=client-b",
+			sourceLabel: "openriti.dev/component=client-b",
 			sourceCtr:   "main",
 			targetHost:  func() string { return fqdn("comp-a", dpAcmeProj1Dev) },
 			targetPort:  8080,
@@ -508,7 +508,7 @@ var _ = Describe("NetworkPolicy Enforcement", Ordered, Label("tier1"), func() {
 			name:        "blocks cross-project traffic to project-only endpoint",
 			intent:      "comp-b is project-visible only, so client-b from another project should be blocked.",
 			sourceNS:    func() string { return dpAcmeProj2Dev },
-			sourceLabel: "openchoreo.dev/component=client-b",
+			sourceLabel: "openriti.dev/component=client-b",
 			sourceCtr:   "main",
 			targetHost:  func() string { return fqdn("comp-b", dpAcmeProj1Dev) },
 			targetPort:  8080,
@@ -518,7 +518,7 @@ var _ = Describe("NetworkPolicy Enforcement", Ordered, Label("tier1"), func() {
 			name:        "blocks cross-OC-namespace traffic from beta to acme",
 			intent:      "traffic from beta/proj1 to acme/proj1 should be denied across OC namespace boundaries.",
 			sourceNS:    func() string { return dpBetaProj1Dev },
-			sourceLabel: "openchoreo.dev/component=client-d",
+			sourceLabel: "openriti.dev/component=client-d",
 			sourceCtr:   "main",
 			targetHost:  func() string { return fqdn("comp-a", dpAcmeProj1Dev) },
 			targetPort:  8080,
@@ -528,7 +528,7 @@ var _ = Describe("NetworkPolicy Enforcement", Ordered, Label("tier1"), func() {
 			name:        "blocks cross-OC-namespace traffic from acme to beta",
 			intent:      "traffic from acme/proj1 to beta/proj1 should be denied across OC namespace boundaries.",
 			sourceNS:    func() string { return dpAcmeProj1Dev },
-			sourceLabel: "openchoreo.dev/component=client-a",
+			sourceLabel: "openriti.dev/component=client-a",
 			sourceCtr:   "main",
 			targetHost:  func() string { return fqdn("comp-d", dpBetaProj1Dev) },
 			targetPort:  8080,
@@ -538,7 +538,7 @@ var _ = Describe("NetworkPolicy Enforcement", Ordered, Label("tier1"), func() {
 			name:        "blocks cross-environment traffic within same OC namespace",
 			intent:      "even with namespace visibility, development should not reach staging within the same OC namespace.",
 			sourceNS:    func() string { return dpAcmeProj1Dev },
-			sourceLabel: "openchoreo.dev/component=client-a",
+			sourceLabel: "openriti.dev/component=client-a",
 			sourceCtr:   "main",
 			targetHost:  func() string { return fqdn("comp-a", dpAcmeProj1Stg) },
 			targetPort:  8080,
@@ -578,7 +578,7 @@ var _ = Describe("NetworkPolicy Enforcement", Ordered, Label("tier1"), func() {
 			name:        "allows intra-namespace traffic to internal-visible endpoint",
 			intent:      "client-a and comp-c are in the same data plane namespace; implicit project visibility should allow this path.",
 			sourceNS:    func() string { return dpAcmeProj1Dev },
-			sourceLabel: "openchoreo.dev/component=client-a",
+			sourceLabel: "openriti.dev/component=client-a",
 			sourceCtr:   "main",
 			targetHost:  func() string { return fqdn("comp-c", dpAcmeProj1Dev) },
 			targetPort:  8080,
@@ -586,7 +586,7 @@ var _ = Describe("NetworkPolicy Enforcement", Ordered, Label("tier1"), func() {
 		},
 		{
 			name:        "blocks non-system-component pod from reaching external-visible endpoint",
-			intent:      "ext-client does not carry the openchoreo.dev/system-component label, so it should be blocked from reaching comp-a despite external visibility.",
+			intent:      "ext-client does not carry the openriti.dev/system-component label, so it should be blocked from reaching comp-a despite external visibility.",
 			sourceNS:    func() string { return nsExtSvc },
 			sourceLabel: "app=ext-client",
 			sourceCtr:   "",
@@ -598,7 +598,7 @@ var _ = Describe("NetworkPolicy Enforcement", Ordered, Label("tier1"), func() {
 			name:        "allows egress to non-OC namespace",
 			intent:      "client-a should reach ext-service in a k8s namespace that is not an OC namespace.",
 			sourceNS:    func() string { return dpAcmeProj1Dev },
-			sourceLabel: "openchoreo.dev/component=client-a",
+			sourceLabel: "openriti.dev/component=client-a",
 			sourceCtr:   "main",
 			targetHost:  func() string { return fqdn("ext-service", nsExtSvc) },
 			targetPort:  8080,
@@ -636,7 +636,7 @@ var _ = Describe("NetworkPolicy Enforcement", Ordered, Label("tier1"), func() {
 			_, err := framework.KubectlExecByLabel(
 				kubeContext,
 				dpAcmeProj1Dev,
-				"openchoreo.dev/component=client-a",
+				"openriti.dev/component=client-a",
 				"main",
 				"nslookup",
 				"kubernetes.default.svc.cluster.local",

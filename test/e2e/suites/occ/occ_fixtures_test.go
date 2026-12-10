@@ -16,7 +16,7 @@ import (
 )
 
 const (
-	openChoreoAPIVer   = "openchoreo.dev/v1alpha1"
+	openChoreoAPIVer   = "openriti.dev/v1alpha1"
 	kubernetesAPIVerV1 = "v1"
 	clusterDataPlane   = "e2e-shared"
 	projectName        = "occ-proj"
@@ -60,7 +60,7 @@ func cpNamespaceYAML() string {
 		ObjectMeta: metav1.ObjectMeta{
 			Name: cpNs,
 			Labels: map[string]string{
-				"openchoreo.dev/control-plane": "true",
+				"openriti.dev/control-plane": "true",
 			},
 		},
 	}
@@ -73,7 +73,7 @@ func platformResourcesYAML() string {
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      "default",
 			Namespace: cpNs,
-			Labels:    map[string]string{"openchoreo.dev/name": "default"},
+			Labels:    map[string]string{"openriti.dev/name": "default"},
 		},
 		Spec: openchoreov1alpha1.DeploymentPipelineSpec{
 			PromotionPaths: []openchoreov1alpha1.PromotionPath{{
@@ -91,7 +91,7 @@ func platformResourcesYAML() string {
 			ObjectMeta: metav1.ObjectMeta{
 				Name:      name,
 				Namespace: cpNs,
-				Labels:    map[string]string{"openchoreo.dev/name": name},
+				Labels:    map[string]string{"openriti.dev/name": name},
 			},
 			Spec: openchoreov1alpha1.EnvironmentSpec{
 				DataPlaneRef: &openchoreov1alpha1.DataPlaneRef{
@@ -106,7 +106,7 @@ func platformResourcesYAML() string {
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      projectName,
 			Namespace: cpNs,
-			Labels:    map[string]string{"openchoreo.dev/name": projectName},
+			Labels:    map[string]string{"openriti.dev/name": projectName},
 		},
 		Spec: openchoreov1alpha1.ProjectSpec{
 			DeploymentPipelineRef: openchoreov1alpha1.DeploymentPipelineRef{Name: "default"},
@@ -125,7 +125,7 @@ func componentWithWorkloadYAML() string {
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      componentName,
 			Namespace: cpNs,
-			Labels:    map[string]string{"openchoreo.dev/name": componentName},
+			Labels:    map[string]string{"openriti.dev/name": componentName},
 		},
 		Spec: openchoreov1alpha1.ComponentSpec{
 			Owner: openchoreov1alpha1.ComponentOwner{ProjectName: projectName},
@@ -136,14 +136,14 @@ func componentWithWorkloadYAML() string {
 			AutoDeploy: true,
 		},
 	}
-	workload := occWorkload(map[string]string{"openchoreo.dev/name": componentName})
+	workload := occWorkload(map[string]string{"openriti.dev/name": componentName})
 	return mustYAMLDocs(comp, workload)
 }
 
 func workloadUpdatedYAML() string {
 	return mustYAMLDocs(occWorkload(map[string]string{
-		"openchoreo.dev/name": componentName,
-		"e2e-updated":         "true",
+		"openriti.dev/name": componentName,
+		"e2e-updated":       "true",
 	}))
 }
 
@@ -201,7 +201,7 @@ func clusterAuthzRoleYAML() string {
 		TypeMeta: metav1.TypeMeta{APIVersion: openChoreoAPIVer, Kind: "ClusterAuthzRole"},
 		ObjectMeta: metav1.ObjectMeta{
 			Name:   clusterAuthzRoleName,
-			Labels: map[string]string{"openchoreo.dev/name": clusterAuthzRoleName},
+			Labels: map[string]string{"openriti.dev/name": clusterAuthzRoleName},
 		},
 		Spec: openchoreov1alpha1.ClusterAuthzRoleSpec{
 			Actions: []string{"read"},
@@ -216,7 +216,7 @@ func authzRoleWithBindingYAML() string {
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      authzRoleName,
 			Namespace: cpNs,
-			Labels:    map[string]string{"openchoreo.dev/name": authzRoleName},
+			Labels:    map[string]string{"openriti.dev/name": authzRoleName},
 		},
 		Spec: openchoreov1alpha1.AuthzRoleSpec{
 			Actions: []string{"read", "write"},
@@ -227,7 +227,7 @@ func authzRoleWithBindingYAML() string {
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      authzRoleBindingName,
 			Namespace: cpNs,
-			Labels:    map[string]string{"openchoreo.dev/name": authzRoleBindingName},
+			Labels:    map[string]string{"openriti.dev/name": authzRoleBindingName},
 		},
 		Spec: openchoreov1alpha1.AuthzRoleBindingSpec{
 			Entitlement: openchoreov1alpha1.EntitlementClaim{
@@ -252,7 +252,7 @@ func secretReferenceYAML() string {
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      secretRefName,
 			Namespace: cpNs,
-			Labels:    map[string]string{"openchoreo.dev/name": secretRefName},
+			Labels:    map[string]string{"openriti.dev/name": secretRefName},
 		},
 		Spec: openchoreov1alpha1.SecretReferenceSpec{
 			TargetPlane: &openchoreov1alpha1.TargetPlaneRef{
@@ -280,7 +280,7 @@ func oancWebhookYAML() string {
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      oancName,
 			Namespace: cpNs,
-			Labels:    map[string]string{"openchoreo.dev/name": oancName},
+			Labels:    map[string]string{"openriti.dev/name": oancName},
 		},
 		Spec: openchoreov1alpha1.ObservabilityAlertsNotificationChannelSpec{
 			Type:        openchoreov1alpha1.NotificationChannelTypeWebhook,

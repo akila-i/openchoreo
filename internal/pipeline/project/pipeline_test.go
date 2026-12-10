@@ -34,7 +34,7 @@ func fixtureMetadata() MetadataContext {
 		EnvironmentUID:   "00000000-0000-0000-0000-000000000002",
 		DataPlaneName:    "primary",
 		DataPlaneUID:     "00000000-0000-0000-0000-000000000003",
-		Labels:           map[string]string{"openchoreo.dev/project": "myapp"},
+		Labels:           map[string]string{"openriti.dev/project": "myapp"},
 	}
 }
 

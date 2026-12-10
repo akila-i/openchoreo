@@ -39,7 +39,7 @@ helm-generate.%: yq helm-schema ## Generate helm chart for the specified chart n
 		$(call log_info, Removing ObservabilityPlane related CRDs and RBAC from control-plane chart); \
 		for crd in $(OBSERVABILITY_PLANE_CRDS); do \
 			$(call log_info, Removing $$crd CRD from control-plane chart); \
-			rm -f $(CHART_PATH)/crds/openchoreo.dev_$$crd.yaml; \
+			rm -f $(CHART_PATH)/crds/openriti.dev_$$crd.yaml; \
 			$(call log_info, Removing $$crd RBAC from control-plane chart); \
 			sed -i.bak "/$$crd/d" $(CHART_PATH)/templates/controller-manager/controller-manager-role.yaml && \
 			rm -f $(CHART_PATH)/templates/controller-manager/controller-manager-role.yaml.bak; \
@@ -53,7 +53,7 @@ helm-generate.%: yq helm-schema ## Generate helm chart for the specified chart n
 		: " Manually copy the CRDs from config/crd/bases to the observability plane chart for now"; \
 		for crd in $(OBSERVABILITY_PLANE_CRDS); do \
 		  $(call log_info, Copying $$crd CRD from config/crd/bases to observability plane chart); \
-		  cp $(PROJECT_DIR)/config/crd/bases/openchoreo.dev_$$crd.yaml $(CHART_PATH)/crds/openchoreo.dev_$$crd.yaml; \
+		  cp $(PROJECT_DIR)/config/crd/bases/openriti.dev_$$crd.yaml $(CHART_PATH)/crds/openriti.dev_$$crd.yaml; \
 		  $(call log_warning, Please add $$crd RBAC to the observability plane chart manually); \
 		done; \
 		;; \

@@ -168,9 +168,9 @@ func TestCreateProjectType(t *testing.T) {
 
 	t.Run("converts gen spec to CRD spec and cleans annotations", func(t *testing.T) {
 		annotations := map[string]string{
-			"openchoreo.dev/display-name": "",
-			"openchoreo.dev/description":  "Standard project",
-			"custom":                      testKeepAnnValue,
+			"openriti.dev/display-name": "",
+			"openriti.dev/description":  "Standard project",
+			"custom":                    testKeepAnnValue,
 		}
 		req := &gen.CreateProjectTypeJSONRequestBody{
 			Metadata: gen.ObjectMeta{Name: testProjectTypeName, Annotations: &annotations},
@@ -180,11 +180,11 @@ func TestCreateProjectType(t *testing.T) {
 		ptSvc := projecttypemocks.NewMockService(t)
 		ptSvc.EXPECT().
 			CreateProjectType(mock.Anything, testNS, mock.MatchedBy(func(pt *openchoreov1alpha1.ProjectType) bool {
-				_, hasDisplay := pt.Annotations["openchoreo.dev/display-name"]
+				_, hasDisplay := pt.Annotations["openriti.dev/display-name"]
 				return pt.Name == testProjectTypeName &&
 					pt.Namespace == testNS &&
 					!hasDisplay &&
-					pt.Annotations["openchoreo.dev/description"] == "Standard project" &&
+					pt.Annotations["openriti.dev/description"] == "Standard project" &&
 					pt.Annotations["custom"] == testKeepAnnValue &&
 					len(pt.Spec.Resources) == 1 &&
 					pt.Spec.Resources[0].ID == "cell-namespace"
@@ -227,7 +227,7 @@ func TestUpdateProjectType(t *testing.T) {
 	t.Run("fetches existing then applies spec and annotation merge", func(t *testing.T) {
 		existing := sampleProjectType()
 		existing.Annotations = map[string]string{"custom": testKeepAnnValue}
-		newAnnotations := map[string]string{"openchoreo.dev/display-name": "Standard"}
+		newAnnotations := map[string]string{"openriti.dev/display-name": "Standard"}
 		req := &gen.UpdateProjectTypeJSONRequestBody{
 			Metadata: gen.ObjectMeta{Name: testProjectTypeName, Annotations: &newAnnotations},
 			Spec:     genProjectTypeSpec(t, "cell-namespace-v2"),
@@ -252,7 +252,7 @@ func TestUpdateProjectType(t *testing.T) {
 
 		require.NotNil(t, sent)
 		assert.Equal(t, testKeepAnnValue, sent.Annotations["custom"])
-		assert.Equal(t, "Standard", sent.Annotations["openchoreo.dev/display-name"])
+		assert.Equal(t, "Standard", sent.Annotations["openriti.dev/display-name"])
 		require.Len(t, sent.Spec.Resources, 1)
 		assert.Equal(t, "cell-namespace-v2", sent.Spec.Resources[0].ID)
 
@@ -418,8 +418,8 @@ func TestCreateClusterProjectType(t *testing.T) {
 
 	t.Run("converts gen spec to ClusterProjectTypeSpec and cleans annotations", func(t *testing.T) {
 		annotations := map[string]string{
-			"openchoreo.dev/description": "",
-			"custom":                     testKeepAnnValue,
+			"openriti.dev/description": "",
+			"custom":                   testKeepAnnValue,
 		}
 		req := &gen.CreateClusterProjectTypeJSONRequestBody{
 			Metadata: gen.ObjectMeta{Name: testClusterProjectTypeName, Annotations: &annotations},
@@ -429,7 +429,7 @@ func TestCreateClusterProjectType(t *testing.T) {
 		cptSvc := clusterprojecttypemocks.NewMockService(t)
 		cptSvc.EXPECT().
 			CreateClusterProjectType(mock.Anything, mock.MatchedBy(func(cpt *openchoreov1alpha1.ClusterProjectType) bool {
-				_, hasDesc := cpt.Annotations["openchoreo.dev/description"]
+				_, hasDesc := cpt.Annotations["openriti.dev/description"]
 				return cpt.Name == testClusterProjectTypeName &&
 					cpt.Namespace == "" &&
 					!hasDesc &&
@@ -461,7 +461,7 @@ func TestUpdateClusterProjectType(t *testing.T) {
 	t.Run("fetches existing then applies spec and annotation merge", func(t *testing.T) {
 		existing := sampleClusterProjectType()
 		existing.Annotations = map[string]string{"custom": testKeepAnnValue}
-		newAnnotations := map[string]string{"openchoreo.dev/display-name": "Platform Project"}
+		newAnnotations := map[string]string{"openriti.dev/display-name": "Platform Project"}
 		req := &gen.UpdateClusterProjectTypeJSONRequestBody{
 			Metadata: gen.ObjectMeta{Name: testClusterProjectTypeName, Annotations: &newAnnotations},
 			Spec:     genProjectTypeSpec(t, "cell-namespace-v2"),
@@ -486,7 +486,7 @@ func TestUpdateClusterProjectType(t *testing.T) {
 
 		require.NotNil(t, sent)
 		assert.Equal(t, testKeepAnnValue, sent.Annotations["custom"])
-		assert.Equal(t, "Platform Project", sent.Annotations["openchoreo.dev/display-name"])
+		assert.Equal(t, "Platform Project", sent.Annotations["openriti.dev/display-name"])
 		require.Len(t, sent.Spec.Resources, 1)
 		assert.Equal(t, "cell-namespace-v2", sent.Spec.Resources[0].ID)
 

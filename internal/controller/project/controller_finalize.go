@@ -23,7 +23,7 @@ import (
 
 const (
 	// ProjectCleanupFinalizer is the finalizer that is used to clean up project resources.
-	ProjectCleanupFinalizer = "openchoreo.dev/project-cleanup"
+	ProjectCleanupFinalizer = "openriti.dev/project-cleanup"
 )
 
 // ensureFinalizer ensures that the finalizer is added to the project.

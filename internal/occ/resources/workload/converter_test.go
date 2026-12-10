@@ -129,7 +129,7 @@ func TestCreateBaseWorkload(t *testing.T) {
 			w, err := createBaseWorkload(tt.workloadName, tt.params)
 			require.NoError(t, err)
 			require.NotNil(t, w)
-			assert.Equal(t, "openchoreo.dev/v1alpha1", w.APIVersion)
+			assert.Equal(t, "openriti.dev/v1alpha1", w.APIVersion)
 			assert.Equal(t, "Workload", w.Kind)
 			assert.Equal(t, tt.wantName, w.Name)
 			assert.Equal(t, tt.wantNS, w.Namespace)
@@ -568,7 +568,7 @@ func TestReadWorkloadDescriptorDependencies(t *testing.T) {
 	}{
 		{
 			name: "parses dependencies with endpoints",
-			yaml: `apiVersion: openchoreo.dev/v1alpha1
+			yaml: `apiVersion: openriti.dev/v1alpha1
 metadata:
   name: my-service
 dependencies:
@@ -590,7 +590,7 @@ dependencies:
 		},
 		{
 			name: "parses dependencies with resources",
-			yaml: `apiVersion: openchoreo.dev/v1alpha1
+			yaml: `apiVersion: openriti.dev/v1alpha1
 metadata:
   name: my-service
 dependencies:
@@ -614,7 +614,7 @@ dependencies:
 		},
 		{
 			name: "no dependencies section",
-			yaml: `apiVersion: openchoreo.dev/v1alpha1
+			yaml: `apiVersion: openriti.dev/v1alpha1
 metadata:
   name: my-service
 `,
@@ -622,7 +622,7 @@ metadata:
 		},
 		{
 			name: "old connections field is ignored",
-			yaml: `apiVersion: openchoreo.dev/v1alpha1
+			yaml: `apiVersion: openriti.dev/v1alpha1
 metadata:
   name: my-service
 connections:
@@ -796,7 +796,7 @@ func TestCreateBasicWorkload(t *testing.T) {
 func TestReadWorkloadDescriptor(t *testing.T) {
 	t.Run("reads valid descriptor from file", func(t *testing.T) {
 		dir := t.TempDir()
-		content := `apiVersion: openchoreo.dev/v1alpha1
+		content := `apiVersion: openriti.dev/v1alpha1
 metadata:
   name: my-service
 endpoints:
@@ -1118,7 +1118,7 @@ func TestConvertWorkloadDescriptorToWorkloadCR(t *testing.T) {
 	descriptorPath := filepath.Join(dir, "workload.yaml")
 	// Write a schema file
 	testutil.WriteYAML(t, dir, "openapi.yaml", `openapi: "3.0.0"`)
-	descriptorContent := `apiVersion: openchoreo.dev/v1alpha1
+	descriptorContent := `apiVersion: openriti.dev/v1alpha1
 metadata:
   name: my-service
 endpoints:
@@ -1158,7 +1158,7 @@ configurations:
 		require.NotNil(t, w)
 		yamlBytes, err := ConvertWorkloadCRToYAML(w)
 		require.NoError(t, err)
-		wantYAML := `apiVersion: openchoreo.dev/v1alpha1
+		wantYAML := `apiVersion: openriti.dev/v1alpha1
 kind: Workload
 metadata:
   name: test-comp-workload
@@ -1208,7 +1208,7 @@ spec:
 	})
 	t.Run("descriptor with invalid endpoint visibility propagates error", func(t *testing.T) {
 		badDir := t.TempDir()
-		badContent := `apiVersion: openchoreo.dev/v1alpha1
+		badContent := `apiVersion: openriti.dev/v1alpha1
 metadata:
   name: bad-service
 endpoints:
@@ -1225,7 +1225,7 @@ endpoints:
 	})
 	t.Run("descriptor with invalid dependency propagates error", func(t *testing.T) {
 		badDir := t.TempDir()
-		badContent := `apiVersion: openchoreo.dev/v1alpha1
+		badContent := `apiVersion: openriti.dev/v1alpha1
 metadata:
   name: bad-deps
 dependencies:
@@ -1242,7 +1242,7 @@ dependencies:
 	})
 	t.Run("descriptor with missing config file propagates error", func(t *testing.T) {
 		badDir := t.TempDir()
-		badContent := `apiVersion: openchoreo.dev/v1alpha1
+		badContent := `apiVersion: openriti.dev/v1alpha1
 metadata:
   name: bad-cfg
 configurations:
@@ -1268,7 +1268,7 @@ func TestConvertWorkloadCRToYAML(t *testing.T) {
 			name: "valid workload with endpoints",
 			workload: &openchoreov1alpha1.Workload{
 				TypeMeta: metav1.TypeMeta{
-					APIVersion: "openchoreo.dev/v1alpha1",
+					APIVersion: "openriti.dev/v1alpha1",
 					Kind:       "Workload",
 				},
 				ObjectMeta: metav1.ObjectMeta{
@@ -1293,7 +1293,7 @@ func TestConvertWorkloadCRToYAML(t *testing.T) {
 					},
 				},
 			},
-			wantYAML: `apiVersion: openchoreo.dev/v1alpha1
+			wantYAML: `apiVersion: openriti.dev/v1alpha1
 kind: Workload
 metadata:
   name: test-workload
@@ -1314,7 +1314,7 @@ spec:
 			name: "valid workload without endpoints",
 			workload: &openchoreov1alpha1.Workload{
 				TypeMeta: metav1.TypeMeta{
-					APIVersion: "openchoreo.dev/v1alpha1",
+					APIVersion: "openriti.dev/v1alpha1",
 					Kind:       "Workload",
 				},
 				ObjectMeta: metav1.ObjectMeta{
@@ -1332,7 +1332,7 @@ spec:
 					},
 				},
 			},
-			wantYAML: `apiVersion: openchoreo.dev/v1alpha1
+			wantYAML: `apiVersion: openriti.dev/v1alpha1
 kind: Workload
 metadata:
   name: simple-workload

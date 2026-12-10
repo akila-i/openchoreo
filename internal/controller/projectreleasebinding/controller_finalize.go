@@ -24,7 +24,7 @@ const (
 	// of its owned RenderedRelease. The binding must outlive its RenderedRelease
 	// so the RenderedRelease finalizer can resolve the data-plane client through
 	// the (still-present) Environment during its own teardown.
-	ProjectReleaseBindingFinalizer = "openchoreo.dev/projectreleasebinding-cleanup"
+	ProjectReleaseBindingFinalizer = "openriti.dev/projectreleasebinding-cleanup"
 
 	// requeueWaitForChild is how long we wait between reconciles while the
 	// owned RenderedRelease is being torn down.

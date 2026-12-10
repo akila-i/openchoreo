@@ -1959,7 +1959,7 @@ type CreateSecretRequest struct {
 	Data map[string]string `json:"data"`
 
 	// Labels Labels applied as Kubernetes labels on the underlying
-	// SecretReference. Keys in the openchoreo.dev/ namespace are
+	// SecretReference. Keys in the openriti.dev/ namespace are
 	// reserved and rejected.
 	Labels *map[string]string `json:"labels,omitempty"`
 
@@ -2992,7 +2992,7 @@ type MetadataResponse struct {
 
 // Namespace Namespace resource.
 // Control plane namespaces hold resources like Projects, Components, and Environments.
-// These namespaces are identified by the label `openchoreo.dev/control-plane=true`.
+// These namespaces are identified by the label `openriti.dev/control-plane=true`.
 type Namespace struct {
 	// Metadata Standard Kubernetes object metadata (without kind/apiVersion).
 	// Matches the structure of metav1.ObjectMeta for the fields exposed via the API.
@@ -4971,7 +4971,7 @@ type UpdateSecretRequest struct {
 
 	// Labels Labels applied as Kubernetes labels on the underlying
 	// SecretReference. The supplied map replaces all user-set labels;
-	// keys in the openchoreo.dev/ namespace are reserved and rejected.
+	// keys in the openriti.dev/ namespace are reserved and rejected.
 	Labels *map[string]string `json:"labels,omitempty"`
 }
 

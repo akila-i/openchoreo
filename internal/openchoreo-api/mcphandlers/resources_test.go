@@ -156,7 +156,7 @@ func TestCreateResource(t *testing.T) {
 	t.Run("builds CRD from req with project owner, type, and parameters", func(t *testing.T) {
 		kind := gen.ResourceTypeRefKindResourceType
 		params := map[string]interface{}{"version": "8.0"}
-		annotations := map[string]string{"openchoreo.dev/display-name": "Analytics DB"}
+		annotations := map[string]string{"openriti.dev/display-name": "Analytics DB"}
 		req := &gen.CreateResourceJSONRequestBody{
 			Metadata: gen.ObjectMeta{Name: testResourceName, Annotations: &annotations},
 			Spec: &gen.ResourceInstanceSpec{
@@ -181,7 +181,7 @@ func TestCreateResource(t *testing.T) {
 					r.Spec.Type.Kind != openchoreov1alpha1.ResourceTypeRefKindResourceType {
 					return false
 				}
-				if r.Annotations["openchoreo.dev/display-name"] != "Analytics DB" {
+				if r.Annotations["openriti.dev/display-name"] != "Analytics DB" {
 					return false
 				}
 				if r.Spec.Parameters == nil {
@@ -281,7 +281,7 @@ func TestUpdateResource(t *testing.T) {
 		existing := sampleResource()
 		existing.Annotations = map[string]string{"keep-me": "value"}
 		params := map[string]interface{}{"version": "8.4"}
-		newAnnotations := map[string]string{"openchoreo.dev/description": "Updated"}
+		newAnnotations := map[string]string{"openriti.dev/description": "Updated"}
 		req := &gen.UpdateResourceJSONRequestBody{
 			Metadata: gen.ObjectMeta{Name: testResourceName, Annotations: &newAnnotations},
 			Spec:     &gen.ResourceInstanceSpec{Parameters: &params},
@@ -306,7 +306,7 @@ func TestUpdateResource(t *testing.T) {
 
 		require.NotNil(t, sent)
 		assert.Equal(t, "value", sent.Annotations["keep-me"])
-		assert.Equal(t, "Updated", sent.Annotations["openchoreo.dev/description"])
+		assert.Equal(t, "Updated", sent.Annotations["openriti.dev/description"])
 		require.NotNil(t, sent.Spec.Parameters)
 		var got map[string]any
 		require.NoError(t, json.Unmarshal(sent.Spec.Parameters.Raw, &got))

@@ -14,13 +14,13 @@ metadata:
   name: clustercomponenttype-admin-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - clustercomponenttypes
   verbs:
   - '*'
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - clustercomponenttypes/status
   verbs:

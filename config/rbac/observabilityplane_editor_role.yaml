@@ -14,7 +14,7 @@ metadata:
   name: observabilityplane-editor-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - observabilityplanes
   verbs:
@@ -26,7 +26,7 @@ rules:
   - update
   - watch
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - observabilityplanes/status
   verbs:

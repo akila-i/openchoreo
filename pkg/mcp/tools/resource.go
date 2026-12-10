@@ -181,10 +181,10 @@ func (t *Toolsets) RegisterDeleteResource(s *mcp.Server, perms map[string]ToolPe
 func annotationsFromDisplayDesc(displayName, description string) map[string]string {
 	a := map[string]string{}
 	if displayName != "" {
-		a["openchoreo.dev/display-name"] = displayName
+		a["openriti.dev/display-name"] = displayName
 	}
 	if description != "" {
-		a["openchoreo.dev/description"] = description
+		a["openriti.dev/description"] = description
 	}
 	return a
 }

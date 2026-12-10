@@ -1,6 +1,6 @@
 # ResourceRelease is normally cut by the Resource controller; this sample
 # illustrates the frozen-snapshot shape. spec is immutable after creation.
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ResourceRelease
 metadata:
   labels:

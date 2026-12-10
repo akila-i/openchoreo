@@ -36,15 +36,15 @@ must all match.
 
 Narrow to OpenChoreo's own components with --selector, which reads the labels OpenChoreo
 stamps on its own pods:
-  openchoreo.dev/plane=controlplane|dataplane|workflowplane|observabilityplane
-  openchoreo.dev/plane-id=<planeID>   narrows to one instance of a plane
+  openriti.dev/plane=controlplane|dataplane|workflowplane|observabilityplane
+  openriti.dev/plane-id=<planeID>   narrows to one instance of a plane
 
 The control plane is a singleton and carries no plane-id. Everything OpenChoreo does not
 ship - third-party infrastructure and user workloads alike - carries no plane label at all,
 and is reached by --pod-namespace, --pod or its own labels.`
 
 const clusterPlaneExample = `  # Control plane components over the last 10 minutes
-  occ clusterobservabilityplane logs default --selector openchoreo.dev/plane=controlplane --since 10m
+  occ clusterobservabilityplane logs default --selector openriti.dev/plane=controlplane --since 10m
 
   # A single container, followed
   occ cop logs default --pod-namespace openchoreo-control-plane --container manager -f
@@ -53,11 +53,11 @@ const clusterPlaneExample = `  # Control plane components over the last 10 minut
   occ cop logs default --cluster clusterX,clusterY --level ERROR -o json
 
   # One data plane instance
-  occ cop logs default -l openchoreo.dev/plane=dataplane,openchoreo.dev/plane-id=eu-1`
+  occ cop logs default -l openriti.dev/plane=dataplane,openriti.dev/plane-id=eu-1`
 
 const namespacedPlaneExample = `  # Control plane components over the last 10 minutes
   occ observabilityplane logs primary-observabilityplane --namespace acme-corp \
-    --selector openchoreo.dev/plane=controlplane --since 10m
+    --selector openriti.dev/plane=controlplane --since 10m
 
   # Errors from one pod, followed
   occ op logs primary-observabilityplane -n acme-corp --pod controller-manager-7f58b689b5-pwsb5 --level ERROR -f
@@ -138,7 +138,7 @@ func addLogsFlags(cmd *cobra.Command) {
 	// No short alias: `-c` denotes --component elsewhere in the CLI.
 	cmd.Flags().StringSlice("container", nil, "Container names within the pods (comma-separated)")
 	cmd.Flags().StringP("selector", "l", "",
-		"Label selector over the pod labels, e.g. openchoreo.dev/plane=controlplane. Commas mean AND; equality-based selectors only")
+		"Label selector over the pod labels, e.g. openriti.dev/plane=controlplane. Commas mean AND; equality-based selectors only")
 	cmd.Flags().StringSlice("level", nil,
 		"Log levels to include: DEBUG, INFO, WARN, ERROR (comma-separated)")
 	cmd.Flags().String("search", "", "Only return entries whose message contains this text")

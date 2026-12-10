@@ -19,9 +19,9 @@ type Reconciler struct {
 	Scheme *runtime.Scheme
 }
 
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=componentreleases,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=componentreleases/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=componentreleases/finalizers,verbs=update
+// +kubebuilder:rbac:groups=openriti.dev,resources=componentreleases,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=componentreleases/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=openriti.dev,resources=componentreleases/finalizers,verbs=update
 
 // Reconcile is part of the main kubernetes reconciliation loop
 func (r *Reconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {

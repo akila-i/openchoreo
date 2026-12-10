@@ -37,11 +37,11 @@
 
 set -euo pipefail
 
-LABEL_NAMESPACE="openchoreo.dev/namespace"
+LABEL_NAMESPACE="openriti.dev/namespace"
 # Each entry is "<name prefix> <marker label>".
 KINDS=(
-    "openchoreo-kv- openchoreo.dev/kv-namespace"
-    "workflows- openchoreo.dev/workflow-namespace"
+    "openchoreo-kv- openriti.dev/kv-namespace"
+    "workflows- openriti.dev/workflow-namespace"
 )
 
 CP_CONTEXT=""

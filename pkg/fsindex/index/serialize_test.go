@@ -17,8 +17,8 @@ func TestGvkToString(t *testing.T) {
 	}{
 		{
 			name: "standard GVK",
-			gvk:  schema.GroupVersionKind{Group: "openchoreo.dev", Version: "v1alpha1", Kind: "Component"},
-			want: "openchoreo.dev/v1alpha1/Component",
+			gvk:  schema.GroupVersionKind{Group: "openriti.dev", Version: "v1alpha1", Kind: "Component"},
+			want: "openriti.dev/v1alpha1/Component",
 		},
 		{
 			name: "core group (empty group)",
@@ -51,8 +51,8 @@ func TestStringToGVK(t *testing.T) {
 	}{
 		{
 			name:  "standard GVK",
-			input: "openchoreo.dev/v1alpha1/Component",
-			want:  schema.GroupVersionKind{Group: "openchoreo.dev", Version: "v1alpha1", Kind: "Component"},
+			input: "openriti.dev/v1alpha1/Component",
+			want:  schema.GroupVersionKind{Group: "openriti.dev", Version: "v1alpha1", Kind: "Component"},
 		},
 		{
 			name:  "core group",
@@ -99,7 +99,7 @@ func TestStringToGVK(t *testing.T) {
 
 func TestStringToGVKRoundTrip(t *testing.T) {
 	gvks := []schema.GroupVersionKind{
-		{Group: "openchoreo.dev", Version: "v1alpha1", Kind: "Component"},
+		{Group: "openriti.dev", Version: "v1alpha1", Kind: "Component"},
 		{Group: "", Version: "v1", Kind: "ConfigMap"},
 		{Group: "apps", Version: "v1", Kind: "Deployment"},
 		{Group: "rbac.authorization.k8s.io", Version: "v1", Kind: "ClusterRole"},
@@ -148,8 +148,8 @@ func TestToSerializable(t *testing.T) {
 		}
 
 		r := s.Resources[0]
-		if r.GVK != "openchoreo.dev/v1alpha1/Component" {
-			t.Errorf("expected GVK 'openchoreo.dev/v1alpha1/Component', got %q", r.GVK)
+		if r.GVK != "openriti.dev/v1alpha1/Component" {
+			t.Errorf("expected GVK 'openriti.dev/v1alpha1/Component', got %q", r.GVK)
 		}
 		if r.Namespace != "default" {
 			t.Errorf("expected namespace 'default', got %q", r.Namespace)
@@ -214,12 +214,12 @@ func TestToIndex(t *testing.T) {
 		si := &SerializableIndex{
 			Resources: []SerializableResource{
 				{
-					GVK:       "openchoreo.dev/v1alpha1/Component",
+					GVK:       "openriti.dev/v1alpha1/Component",
 					Namespace: "default",
 					Name:      "comp1",
 					FilePath:  "/test/comp.yaml",
 					Object: map[string]any{
-						"apiVersion": "openchoreo.dev/v1alpha1",
+						"apiVersion": "openriti.dev/v1alpha1",
 						"kind":       "Component",
 						"metadata": map[string]any{
 							"name":      "comp1",
@@ -231,7 +231,7 @@ func TestToIndex(t *testing.T) {
 		}
 
 		idx := si.ToIndex("/repo")
-		gvk := schema.GroupVersionKind{Group: "openchoreo.dev", Version: "v1alpha1", Kind: "Component"}
+		gvk := schema.GroupVersionKind{Group: "openriti.dev", Version: "v1alpha1", Kind: "Component"}
 		entry, found := idx.Get(gvk, "default", "comp1")
 		if !found {
 			t.Fatal("expected to find resource after deserialization")
@@ -254,12 +254,12 @@ func TestToIndex(t *testing.T) {
 					Object:    map[string]any{},
 				},
 				{
-					GVK:       "openchoreo.dev/v1alpha1/Component",
+					GVK:       "openriti.dev/v1alpha1/Component",
 					Namespace: "default",
 					Name:      "comp2",
 					FilePath:  "/test/comp2.yaml",
 					Object: map[string]any{
-						"apiVersion": "openchoreo.dev/v1alpha1",
+						"apiVersion": "openriti.dev/v1alpha1",
 						"kind":       "Component",
 						"metadata": map[string]any{
 							"name":      "comp2",
@@ -281,22 +281,22 @@ func TestToIndex(t *testing.T) {
 		si := &SerializableIndex{
 			Resources: []SerializableResource{
 				{
-					GVK:       "openchoreo.dev/v1alpha1/Component",
+					GVK:       "openriti.dev/v1alpha1/Component",
 					Namespace: "default",
 					Name:      "comp1",
 					FilePath:  "/f1.yaml",
 					Object: map[string]any{
-						"apiVersion": "openchoreo.dev/v1alpha1",
+						"apiVersion": "openriti.dev/v1alpha1",
 						"kind":       "Component",
 						"metadata":   map[string]any{"name": "comp1", "namespace": "default"},
 					},
 				},
 				{
-					GVK:      "openchoreo.dev/v1alpha1/Trait",
+					GVK:      "openriti.dev/v1alpha1/Trait",
 					Name:     "trait1",
 					FilePath: "/f2.yaml",
 					Object: map[string]any{
-						"apiVersion": "openchoreo.dev/v1alpha1",
+						"apiVersion": "openriti.dev/v1alpha1",
 						"kind":       "Trait",
 						"metadata":   map[string]any{"name": "trait1"},
 					},
@@ -343,7 +343,7 @@ func TestSerializableRoundTrip(t *testing.T) {
 	}
 
 	// Verify specific lookups
-	compGVK := schema.GroupVersionKind{Group: "openchoreo.dev", Version: "v1alpha1", Kind: "Component"}
+	compGVK := schema.GroupVersionKind{Group: "openriti.dev", Version: "v1alpha1", Kind: "Component"}
 	if _, found := restored.Get(compGVK, "default", "comp1"); !found {
 		t.Error("comp1 not found after round-trip")
 	}
@@ -351,7 +351,7 @@ func TestSerializableRoundTrip(t *testing.T) {
 		t.Error("comp2 not found after round-trip")
 	}
 
-	ctGVK := schema.GroupVersionKind{Group: "openchoreo.dev", Version: "v1alpha1", Kind: "ComponentType"}
+	ctGVK := schema.GroupVersionKind{Group: "openriti.dev", Version: "v1alpha1", Kind: "ComponentType"}
 	if _, found := restored.Get(ctGVK, "", "http-service"); !found {
 		t.Error("http-service not found after round-trip")
 	}

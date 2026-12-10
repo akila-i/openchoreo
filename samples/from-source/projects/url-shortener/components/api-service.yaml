@@ -1,4 +1,4 @@
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Component
 metadata:
   name: snip-api-service
@@ -27,13 +27,13 @@ spec:
         filePath: "/project-url-shortener/api-service/Dockerfile"
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: WorkflowRun
 metadata:
   name: snip-api-service-build-01
   labels:
-    openchoreo.dev/project: "url-shortener"
-    openchoreo.dev/component: "snip-api-service"
+    openriti.dev/project: "url-shortener"
+    openriti.dev/component: "snip-api-service"
 spec:
   workflow:
     kind: ClusterWorkflow

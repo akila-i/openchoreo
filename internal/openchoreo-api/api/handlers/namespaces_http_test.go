@@ -57,7 +57,7 @@ func seedNS(name string) *corev1.Namespace {
 		ObjectMeta: metav1.ObjectMeta{
 			Name: name,
 			Labels: map[string]string{
-				"openchoreo.dev/control-plane": "true",
+				"openriti.dev/control-plane": "true",
 			},
 		},
 	}
@@ -90,7 +90,7 @@ func TestNamespaceHTTPList(t *testing.T) {
 }
 
 func TestNamespaceHTTPListFiltersUnlabeled(t *testing.T) {
-	// Only namespaces with openchoreo.dev/control-plane=true should appear.
+	// Only namespaces with openriti.dev/control-plane=true should appear.
 	unlabeled := &corev1.Namespace{
 		ObjectMeta: metav1.ObjectMeta{Name: "unlabeled-ns"},
 	}
@@ -181,7 +181,7 @@ func TestNamespaceHTTPCreate(t *testing.T) {
 		types.NamespacedName{Name: "new-ns"}, &k8sNS)
 	require.NoError(t, err, "namespace must be persisted to K8s after creation")
 	assert.Equal(t, "new-ns", k8sNS.Name)
-	assert.Equal(t, "true", k8sNS.Labels["openchoreo.dev/control-plane"],
+	assert.Equal(t, "true", k8sNS.Labels["openriti.dev/control-plane"],
 		"control-plane label must be stamped on namespace creation")
 
 	assertConformsToSpec(t, req, rec.Code, rec.Result().Header, bodyBytes)
@@ -215,12 +215,12 @@ func TestNamespaceHTTPUpdate(t *testing.T) {
 	bundle := newNSBundle(t, []client.Object{seedNS("ns-1")}, &allowAllPDP{})
 
 	// Include a display-name annotation so we can assert the updated value is persisted.
-	// The namespace service only propagates openchoreo.dev/display-name and
-	// openchoreo.dev/description annotations — arbitrary label changes are not applied.
+	// The namespace service only propagates openriti.dev/display-name and
+	// openriti.dev/description annotations — arbitrary label changes are not applied.
 	body, _ := json.Marshal(gen.Namespace{
 		Metadata: gen.ObjectMeta{
 			Name:        "ns-1",
-			Annotations: &map[string]string{"openchoreo.dev/display-name": "Updated NS"},
+			Annotations: &map[string]string{"openriti.dev/display-name": "Updated NS"},
 		},
 	})
 
@@ -239,9 +239,9 @@ func TestNamespaceHTTPUpdate(t *testing.T) {
 	err := bundle.fakeClient.Get(context.Background(),
 		types.NamespacedName{Name: "ns-1"}, &k8sNS)
 	require.NoError(t, err, "namespace must still exist in K8s after update")
-	assert.Equal(t, "Updated NS", k8sNS.Annotations["openchoreo.dev/display-name"],
+	assert.Equal(t, "Updated NS", k8sNS.Annotations["openriti.dev/display-name"],
 		"display-name annotation must be persisted to K8s")
-	assert.Equal(t, "true", k8sNS.Labels["openchoreo.dev/control-plane"],
+	assert.Equal(t, "true", k8sNS.Labels["openriti.dev/control-plane"],
 		"control-plane label must still be present after update")
 
 	assertConformsToSpec(t, req, rec.Code, rec.Result().Header, bodyBytes)

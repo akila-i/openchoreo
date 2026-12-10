@@ -22,7 +22,7 @@ import (
 
 const (
 	// EnvCleanupFinalizer is the finalizer that is used to clean up the environment.
-	EnvCleanupFinalizer = "openchoreo.dev/environment-cleanup"
+	EnvCleanupFinalizer = "openriti.dev/environment-cleanup"
 )
 
 // ensureFinalizer ensures that the finalizer is added to the environment.

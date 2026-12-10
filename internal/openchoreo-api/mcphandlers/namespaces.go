@@ -47,10 +47,10 @@ func (h *MCPHandler) CreateNamespace(ctx context.Context, req *gen.CreateNamespa
 		},
 	}
 
-	if displayName, ok := ns.Annotations[controller.AnnotationKeyDisplayName]; ok && displayName == "" {
+	if displayName, ok := labels.Lookup(ns.Annotations, controller.AnnotationKeyDisplayName); ok && displayName == "" {
 		delete(ns.Annotations, controller.AnnotationKeyDisplayName)
 	}
-	if description, ok := ns.Annotations[controller.AnnotationKeyDescription]; ok && description == "" {
+	if description, ok := labels.Lookup(ns.Annotations, controller.AnnotationKeyDescription); ok && description == "" {
 		delete(ns.Annotations, controller.AnnotationKeyDescription)
 	}
 

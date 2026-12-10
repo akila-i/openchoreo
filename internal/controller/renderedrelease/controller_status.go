@@ -111,7 +111,7 @@ func (r *Reconciler) buildResourceStatus(ctx context.Context, old *openchoreov1a
 
 	for _, desiredObj := range desiredResources {
 		gvk := desiredObj.GroupVersionKind()
-		resourceID := desiredObj.GetLabels()[labels.LabelKeyRenderedReleaseResourceID]
+		resourceID := labels.Get(desiredObj.GetLabels(), labels.LabelKeyRenderedReleaseResourceID)
 
 		var resourceStatus *runtime.RawExtension
 		var lastObservedTime *metav1.Time

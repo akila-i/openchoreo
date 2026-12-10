@@ -86,7 +86,7 @@ metadata:
 					"labels":             map[string]any{},
 					"annotations":        map[string]any{},
 					"podSelectors": map[string]any{
-						"openchoreo.dev/component-uid": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
+						"openriti.dev/component-uid": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
 					},
 				},
 				"workload": map[string]any{
@@ -187,7 +187,7 @@ spec:
 					"labels":             map[string]any{},
 					"annotations":        map[string]any{},
 					"podSelectors": map[string]any{
-						"openchoreo.dev/component-uid": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
+						"openriti.dev/component-uid": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
 					},
 				},
 				"workload": map[string]any{
@@ -288,7 +288,7 @@ metadata:
 					"labels":             map[string]any{},
 					"annotations":        map[string]any{},
 					"podSelectors": map[string]any{
-						"openchoreo.dev/component-uid": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
+						"openriti.dev/component-uid": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
 					},
 				},
 				"dependencies": map[string]any{
@@ -338,7 +338,7 @@ metadata:
 					}(),
 					Annotations: map[string]string{},
 					PodSelectors: map[string]string{
-						"openchoreo.dev/component-uid": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
+						"openriti.dev/component-uid": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
 					},
 				},
 			}
@@ -485,7 +485,7 @@ metadata:
 					"labels":             map[string]any{},
 					"annotations":        map[string]any{},
 					"podSelectors": map[string]any{
-						"openchoreo.dev/component-uid": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
+						"openriti.dev/component-uid": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
 					},
 				},
 				"workload": map[string]any{
@@ -596,7 +596,7 @@ spec:
 					"labels":             map[string]any{},
 					"annotations":        map[string]any{},
 					"podSelectors": map[string]any{
-						"openchoreo.dev/component-uid": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
+						"openriti.dev/component-uid": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
 					},
 				},
 				"workload": map[string]any{
@@ -650,7 +650,7 @@ spec:
 						}(),
 						Annotations: map[string]string{},
 						PodSelectors: map[string]string{
-							"openchoreo.dev/component-uid": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
+							"openriti.dev/component-uid": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
 						},
 					},
 					DataPlane: &v1alpha1.DataPlane{

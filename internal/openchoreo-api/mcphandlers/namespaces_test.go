@@ -66,11 +66,11 @@ func TestCreateNamespace(t *testing.T) {
 	t.Run("empty annotation values cleaned", func(t *testing.T) {
 		nsSvc := namespacemocks.NewMockService(t)
 		annotations := map[string]string{
-			"openchoreo.dev/display-name": "",
+			"openriti.dev/display-name": "",
 		}
 		nsSvc.EXPECT().
 			CreateNamespace(mock.Anything, mock.MatchedBy(func(ns *corev1.Namespace) bool {
-				_, hasDisplay := ns.Annotations["openchoreo.dev/display-name"]
+				_, hasDisplay := ns.Annotations["openriti.dev/display-name"]
 				return !hasDisplay
 			})).
 			Return(makeCreated(), nil)

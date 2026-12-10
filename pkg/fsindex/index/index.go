@@ -5,9 +5,12 @@ package index
 
 import (
 	"fmt"
+	"sort"
 	"sync"
 
 	"k8s.io/apimachinery/pkg/runtime/schema"
+
+	"github.com/openchoreo/openchoreo/internal/legacyinput"
 )
 
 // Index is a generic resource index that provides fast lookups by GVK and file path
@@ -38,6 +41,11 @@ func (idx *Index) Add(entry *ResourceEntry) error {
 		return fmt.Errorf("cannot add nil entry or resource")
 	}
 
+	// Resources written for OpenChoreo are indexed in their OpenRiti form.
+	if legacyinput.IsLegacyAPIVersion(entry.Resource.GetAPIVersion()) {
+		entry.Warnings = append(entry.Warnings, legacyinput.Translate(entry.Resource.Object)...)
+	}
+
 	idx.mu.Lock()
 	defer idx.mu.Unlock()
 
@@ -54,6 +62,23 @@ func (idx *Index) Add(entry *ResourceEntry) error {
 	idx.byFilePath[entry.FilePath] = append(idx.byFilePath[entry.FilePath], entry)
 
 	return nil
+}
+
+// Warnings returns the translation warnings of the indexed resources, each prefixed with the
+// file it came from.
+func (idx *Index) Warnings() []string {
+	idx.mu.RLock()
+	defer idx.mu.RUnlock()
+	var out []string
+	for path, entries := range idx.byFilePath {
+		for _, entry := range entries {
+			for _, w := range entry.Warnings {
+				out = append(out, fmt.Sprintf("%s: %s/%s: %s", path, entry.Resource.GetKind(), entry.Name(), w))
+			}
+		}
+	}
+	sort.Strings(out)
+	return out
 }
 
 // Get retrieves a resource by GVK and namespaced name

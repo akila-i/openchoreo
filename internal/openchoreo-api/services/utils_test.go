@@ -18,7 +18,7 @@ func TestExtractValidationError_FromNewInvalid(t *testing.T) {
 	errs := field.ErrorList{
 		field.Invalid(field.NewPath("spec", "resources").Index(0).Child("template"), "${applied.x}", "undeclared id"),
 	}
-	err := apierrors.NewInvalid(schema.GroupKind{Group: "openchoreo.dev", Kind: "ResourceType"}, "rt-1", errs)
+	err := apierrors.NewInvalid(schema.GroupKind{Group: "openriti.dev", Kind: "ResourceType"}, "rt-1", errs)
 
 	got := ExtractValidationError(err)
 
@@ -28,7 +28,7 @@ func TestExtractValidationError_FromNewInvalid(t *testing.T) {
 }
 
 func TestExtractValidationError_ReturnsNilForNotFound(t *testing.T) {
-	err := apierrors.NewNotFound(schema.GroupResource{Group: "openchoreo.dev", Resource: "resourcetypes"}, "missing")
+	err := apierrors.NewNotFound(schema.GroupResource{Group: "openriti.dev", Resource: "resourcetypes"}, "missing")
 	require.Nil(t, ExtractValidationError(err))
 }
 
@@ -44,7 +44,7 @@ func TestExtractValidationMessage_PrefixesFieldPath(t *testing.T) {
 	errs := field.ErrorList{
 		field.Invalid(field.NewPath("spec", "outputs").Index(0).Child("value"), "${applied.x}", "undeclared id"),
 	}
-	err := apierrors.NewInvalid(schema.GroupKind{Group: "openchoreo.dev", Kind: "ResourceType"}, "rt-1", errs)
+	err := apierrors.NewInvalid(schema.GroupKind{Group: "openriti.dev", Kind: "ResourceType"}, "rt-1", errs)
 
 	msg := ExtractValidationMessage(err)
 
@@ -57,7 +57,7 @@ func TestExtractValidationMessage_JoinsMultipleFieldErrors(t *testing.T) {
 		field.Invalid(field.NewPath("spec", "foo"), "x", "bad x"),
 		field.Invalid(field.NewPath("spec", "bar"), "y", "bad y"),
 	}
-	err := apierrors.NewInvalid(schema.GroupKind{Group: "openchoreo.dev", Kind: "ResourceType"}, "rt-1", errs)
+	err := apierrors.NewInvalid(schema.GroupKind{Group: "openriti.dev", Kind: "ResourceType"}, "rt-1", errs)
 
 	msg := ExtractValidationMessage(err)
 

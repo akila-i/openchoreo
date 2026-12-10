@@ -163,7 +163,7 @@ var _ = Describe("WorkflowRun controller — CEL cost breach", func() {
 	It("records WorkflowRenderingFailed when an externalRef name breaches the cost guard", func() {
 		createWorkflow([]openchoreodevv1alpha1.ExternalRef{{
 			ID:         "git-creds",
-			APIVersion: "openchoreo.dev/v1alpha1",
+			APIVersion: "openriti.dev/v1alpha1",
 			Kind:       "SecretReference",
 			Name:       hostileExpr,
 		}}, false)

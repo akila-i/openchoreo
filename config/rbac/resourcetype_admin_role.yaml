@@ -14,13 +14,13 @@ metadata:
   name: resourcetype-admin-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - resourcetypes
   verbs:
   - '*'
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - resourcetypes/status
   verbs:

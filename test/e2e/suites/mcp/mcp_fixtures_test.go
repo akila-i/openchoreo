@@ -15,7 +15,7 @@ import (
 
 const (
 	clusterDataPlane = "e2e-shared"
-	openChoreoAPIVer = "openchoreo.dev/v1alpha1"
+	openChoreoAPIVer = "openriti.dev/v1alpha1"
 )
 
 func mustYAMLDocs(objects ...any) string {
@@ -39,7 +39,7 @@ kind: Namespace
 metadata:
   name: %s
   labels:
-    openchoreo.dev/control-plane: "true"
+    openriti.dev/control-plane: "true"
 `, ns)
 }
 
@@ -78,7 +78,7 @@ func platformResourcesYAML(cpNamespace string, environments []string, projects [
 				Name:      "default",
 				Namespace: cpNamespace,
 				Labels: map[string]string{
-					"openchoreo.dev/name": "default",
+					"openriti.dev/name": "default",
 				},
 			},
 			Spec: openchoreov1alpha1.DeploymentPipelineSpec{PromotionPaths: promotionPaths},
@@ -92,7 +92,7 @@ func platformResourcesYAML(cpNamespace string, environments []string, projects [
 				Name:      env,
 				Namespace: cpNamespace,
 				Labels: map[string]string{
-					"openchoreo.dev/name": env,
+					"openriti.dev/name": env,
 				},
 			},
 			Spec: openchoreov1alpha1.EnvironmentSpec{
@@ -112,7 +112,7 @@ func platformResourcesYAML(cpNamespace string, environments []string, projects [
 				Name:      proj,
 				Namespace: cpNamespace,
 				Labels: map[string]string{
-					"openchoreo.dev/name": proj,
+					"openriti.dev/name": proj,
 				},
 			},
 			Spec: openchoreov1alpha1.ProjectSpec{
@@ -137,8 +137,8 @@ func projectReleaseBindingYAML(cpNamespace, project, environment string) string 
 			Name:      project + "-" + environment,
 			Namespace: cpNamespace,
 			Labels: map[string]string{
-				"openchoreo.dev/project":     project,
-				"openchoreo.dev/environment": environment,
+				"openriti.dev/project":     project,
+				"openriti.dev/environment": environment,
 			},
 		},
 		Spec: openchoreov1alpha1.ProjectReleaseBindingSpec{

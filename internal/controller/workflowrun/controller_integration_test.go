@@ -537,7 +537,7 @@ var _ = Describe("WorkflowRun Controller Integration", func() {
 					Namespace:  "default",
 					Finalizers: []string{WorkflowRunCleanupFinalizer},
 					Labels: map[string]string{
-						"openchoreo.dev/project": "my-proj",
+						"openriti.dev/project": "my-proj",
 					},
 				},
 				Spec: openchoreodevv1alpha1.WorkflowRunSpec{
@@ -594,7 +594,7 @@ var _ = Describe("WorkflowRun Controller Integration", func() {
 					Namespace:  "default",
 					Finalizers: []string{WorkflowRunCleanupFinalizer},
 					Labels: map[string]string{
-						"openchoreo.dev/component": "my-comp",
+						"openriti.dev/component": "my-comp",
 					},
 				},
 				Spec: openchoreodevv1alpha1.WorkflowRunSpec{
@@ -673,8 +673,8 @@ var _ = Describe("WorkflowRun Controller Integration", func() {
 					Namespace:  "default",
 					Finalizers: []string{WorkflowRunCleanupFinalizer},
 					Labels: map[string]string{
-						"openchoreo.dev/project":   "my-proj",
-						"openchoreo.dev/component": compName,
+						"openriti.dev/project":   "my-proj",
+						"openriti.dev/component": compName,
 					},
 				},
 				Spec: openchoreodevv1alpha1.WorkflowRunSpec{
@@ -759,8 +759,8 @@ var _ = Describe("WorkflowRun Controller Integration", func() {
 					Namespace:  "default",
 					Finalizers: []string{WorkflowRunCleanupFinalizer},
 					Labels: map[string]string{
-						"openchoreo.dev/project":   "my-proj",
-						"openchoreo.dev/component": compName,
+						"openriti.dev/project":   "my-proj",
+						"openriti.dev/component": compName,
 					},
 				},
 				Spec: openchoreodevv1alpha1.WorkflowRunSpec{
@@ -1249,8 +1249,8 @@ var _ = Describe("WorkflowRun Controller Integration", func() {
 					Namespace:  "default",
 					Finalizers: []string{WorkflowRunCleanupFinalizer},
 					Labels: map[string]string{
-						"openchoreo.dev/project":   "my-proj",
-						"openchoreo.dev/component": compName,
+						"openriti.dev/project":   "my-proj",
+						"openriti.dev/component": compName,
 					},
 				},
 				Spec: openchoreodevv1alpha1.WorkflowRunSpec{

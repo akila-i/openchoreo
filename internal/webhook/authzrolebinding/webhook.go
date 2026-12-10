@@ -27,7 +27,7 @@ func SetupAuthzRoleBindingWebhookWithManager(mgr ctrl.Manager) error {
 		Complete()
 }
 
-// +kubebuilder:webhook:path=/validate-openchoreo-dev-v1alpha1-authzrolebinding,mutating=false,failurePolicy=fail,sideEffects=None,groups=openchoreo.dev,resources=authzrolebindings,verbs=create;update,versions=v1alpha1,name=vauthzrolebinding-v1alpha1.kb.io,admissionReviewVersions=v1
+// +kubebuilder:webhook:path=/validate-openriti-dev-v1alpha1-authzrolebinding,mutating=false,failurePolicy=fail,sideEffects=None,groups=openriti.dev,resources=authzrolebindings,verbs=create;update,versions=v1alpha1,name=vauthzrolebinding-v1alpha1.kb.io,admissionReviewVersions=v1
 
 // AuthzRoleBindingValidator validates AuthzRoleBinding resources.
 //

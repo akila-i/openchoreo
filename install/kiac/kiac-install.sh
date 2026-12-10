@@ -266,7 +266,7 @@ EOF
 
 install_default_resources() {
   step "Default resources (project, environments, component types, pipeline, traits)"
-  $K label namespace default openchoreo.dev/control-plane=true --overwrite
+  $K label namespace default openriti.dev/control-plane=true --overwrite
   kapply_retry "${RAW}/samples/getting-started/all.yaml"
 }
 
@@ -285,7 +285,7 @@ install_data_plane() {
   local dca; dca=$($K get secret cluster-agent-tls -n "$DATA_PLANE_NS" -o jsonpath='{.data.ca\.crt}' | base64 -d)
   local dpfile; dpfile=$(mktemp)
   cat > "$dpfile" <<EOF
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterDataPlane
 metadata: { name: default }
 spec:

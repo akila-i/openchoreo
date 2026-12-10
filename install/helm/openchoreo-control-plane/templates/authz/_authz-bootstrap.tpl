@@ -24,7 +24,7 @@ Usage: include "openchoreo-control-plane.authz.roleManifest" (dict "role" $role 
 {{- $role := .role -}}
 {{- $root := .root -}}
 {{- if eq (default "" $role.namespace) "" }}
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterAuthzRole
 metadata:
   name: {{ $role.name }}
@@ -43,7 +43,7 @@ spec:
     - {{ . | quote }}
     {{- end }}
 {{- else }}
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: AuthzRole
 metadata:
   name: {{ $role.name }}
@@ -74,7 +74,7 @@ Usage: include "openchoreo-control-plane.authz.bindingManifest" (dict "mapping" 
 {{- $root := .root -}}
 {{- $bindingKind := default "ClusterAuthzRoleBinding" $m.kind -}}
 {{- if eq $bindingKind "ClusterAuthzRoleBinding" }}
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterAuthzRoleBinding
 metadata:
   name: {{ $m.name }}
@@ -108,7 +108,7 @@ spec:
     value: {{ $m.entitlement.value | quote }}
   effect: {{ $m.effect | quote }}
 {{- else }}
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: AuthzRoleBinding
 metadata:
   name: {{ $m.name }}

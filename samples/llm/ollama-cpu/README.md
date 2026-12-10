@@ -125,7 +125,7 @@ curl -s http://localhost:11434/v1/chat/completions \
 Bind the outputs to environment variables in the workload:
 
 ```yaml
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Workload
 spec:
   dependencies:

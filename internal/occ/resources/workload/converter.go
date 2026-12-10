@@ -231,7 +231,7 @@ func createBaseWorkload(workloadName string, params CreateWorkloadParams) (*open
 
 	workload := &openchoreov1alpha1.Workload{
 		TypeMeta: metav1.TypeMeta{
-			APIVersion: "openchoreo.dev/v1alpha1",
+			APIVersion: "openriti.dev/v1alpha1",
 			Kind:       "Workload",
 		},
 		ObjectMeta: metav1.ObjectMeta{

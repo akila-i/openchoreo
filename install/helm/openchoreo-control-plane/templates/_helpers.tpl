@@ -140,6 +140,7 @@ Parameters:
 */}}
 {{- define "openchoreo-control-plane.platformIdentityLabels" -}}
 openchoreo.dev/plane: controlplane
+openriti.dev/plane: controlplane
 {{- end }}
 
 {{/*

@@ -3524,7 +3524,7 @@ func terminatingDataPlane(caPEM string) *openchoreov1alpha1.DataPlane {
 	return &openchoreov1alpha1.DataPlane{
 		ObjectMeta: metav1.ObjectMeta{
 			Name: "dp", Namespace: "ns1",
-			DeletionTimestamp: &now, Finalizers: []string{"openchoreo.dev/dataplane-cleanup"},
+			DeletionTimestamp: &now, Finalizers: []string{"openriti.dev/dataplane-cleanup"},
 		},
 		Spec: openchoreov1alpha1.DataPlaneSpec{
 			PlaneID: "prod",
@@ -3672,7 +3672,7 @@ func TestServer_RevokeDeletedCRsRecoversAMissedDeletion(t *testing.T) {
 		&openchoreov1alpha1.DataPlane{
 			ObjectMeta: metav1.ObjectMeta{
 				Name: "terminating", Namespace: "ns1",
-				DeletionTimestamp: &now, Finalizers: []string{"openchoreo.dev/dataplane-cleanup"},
+				DeletionTimestamp: &now, Finalizers: []string{"openriti.dev/dataplane-cleanup"},
 			},
 			Spec: openchoreov1alpha1.DataPlaneSpec{PlaneID: "prod"},
 		},

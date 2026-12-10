@@ -62,7 +62,7 @@ func TestIndexAdd(t *testing.T) {
 	}
 
 	// Verify resource was added to GVK index
-	gvk := schema.GroupVersionKind{Group: "openchoreo.dev", Version: "v1alpha1", Kind: "Component"}
+	gvk := schema.GroupVersionKind{Group: "openriti.dev", Version: "v1alpha1", Kind: "Component"}
 	retrieved, ok := idx.Get(gvk, "default", "test-component")
 	if !ok {
 		t.Error("resource not found in index after Add()")
@@ -105,7 +105,7 @@ func TestIndexGet(t *testing.T) {
 	entry := createTestEntry("openchoreo.dev", "v1alpha1", "Component", "default", "test-component", "/test/file.yaml")
 	_ = idx.Add(entry)
 
-	gvk := schema.GroupVersionKind{Group: "openchoreo.dev", Version: "v1alpha1", Kind: "Component"}
+	gvk := schema.GroupVersionKind{Group: "openriti.dev", Version: "v1alpha1", Kind: "Component"}
 
 	tests := []struct {
 		name      string
@@ -136,7 +136,7 @@ func TestIndexGetClusterScoped(t *testing.T) {
 	entry := createTestEntry("openchoreo.dev", "v1alpha1", "ComponentType", "", "http-service", "/test/file.yaml")
 	_ = idx.Add(entry)
 
-	gvk := schema.GroupVersionKind{Group: "openchoreo.dev", Version: "v1alpha1", Kind: "ComponentType"}
+	gvk := schema.GroupVersionKind{Group: "openriti.dev", Version: "v1alpha1", Kind: "ComponentType"}
 
 	// Should find with empty namespace
 	_, found := idx.Get(gvk, "", "http-service")
@@ -148,8 +148,8 @@ func TestIndexGetClusterScoped(t *testing.T) {
 func TestIndexList(t *testing.T) {
 	idx := New("/test/path")
 
-	componentGVK := schema.GroupVersionKind{Group: "openchoreo.dev", Version: "v1alpha1", Kind: "Component"}
-	traitGVK := schema.GroupVersionKind{Group: "openchoreo.dev", Version: "v1alpha1", Kind: "Trait"}
+	componentGVK := schema.GroupVersionKind{Group: "openriti.dev", Version: "v1alpha1", Kind: "Component"}
+	traitGVK := schema.GroupVersionKind{Group: "openriti.dev", Version: "v1alpha1", Kind: "Trait"}
 
 	// Add multiple components
 	_ = idx.Add(createTestEntry("openchoreo.dev", "v1alpha1", "Component", "default", "comp1", "/f1.yaml"))
@@ -220,7 +220,7 @@ func TestIndexGetByFile(t *testing.T) {
 func TestIndexRemoveEntriesForFile(t *testing.T) {
 	idx := New("/test/path")
 
-	componentGVK := schema.GroupVersionKind{Group: "openchoreo.dev", Version: "v1alpha1", Kind: "Component"}
+	componentGVK := schema.GroupVersionKind{Group: "openriti.dev", Version: "v1alpha1", Kind: "Component"}
 
 	_ = idx.Add(createTestEntry("openchoreo.dev", "v1alpha1", "Component", "default", "comp1", "/file1.yaml"))
 	_ = idx.Add(createTestEntry("openchoreo.dev", "v1alpha1", "Component", "default", "comp2", "/file1.yaml"))
@@ -273,7 +273,7 @@ func TestIndexRemoveEntriesForNonexistentFile(t *testing.T) {
 	idx.RemoveEntriesForFile("/nonexistent.yaml")
 
 	// Original entry should still exist
-	componentGVK := schema.GroupVersionKind{Group: "openchoreo.dev", Version: "v1alpha1", Kind: "Component"}
+	componentGVK := schema.GroupVersionKind{Group: "openriti.dev", Version: "v1alpha1", Kind: "Component"}
 	if len(idx.List(componentGVK)) != 1 {
 		t.Error("existing entries should not be affected")
 	}

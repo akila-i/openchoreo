@@ -59,14 +59,14 @@ var _ = Describe("giving an object back", func() {
 	apply := func(obj *unstructured.Unstructured) *unstructured.Unstructured {
 		GinkgoHelper()
 		applied := obj.DeepCopy()
-		applied.SetLabels(map[string]string{
+		applied.SetLabels(labels.WithLegacy(map[string]string{
 			labels.LabelKeyManagedBy:                 ControllerName,
 			labels.LabelKeyRenderedReleaseResourceID: "id",
 			labels.LabelKeyRenderedReleaseUID:        "uid",
 			labels.LabelKeyRenderedReleaseName:       "give-back",
 			labels.LabelKeyRenderedReleaseNamespace:  testNs,
 			"app":                                    "template",
-		})
+		}))
 		Expect(k8sClient.Patch(ctx, applied, client.Apply, client.ForceOwnership, client.FieldOwner(ControllerName))).To(Succeed())
 		DeferCleanup(func() { _ = k8sClient.Delete(ctx, obj.DeepCopy()) })
 		return applied
@@ -161,7 +161,7 @@ var _ = Describe("giving an object back", func() {
 		Expect(requests).To(HaveLen(2))
 		Expect(requests[0].query).To(Equal("fieldManager=renderedrelease-takeover"), "without force")
 		Expect(requests[0].body).To(MatchJSON(`{"apiVersion": "v1", "kind": "ConfigMap", "metadata": {
-			"name": "cm", "namespace": "give-back", "uid": "` + string(applied.GetUID()) + `", "labels": {"openchoreo.dev/claimed": "true"}}}`))
+			"name": "cm", "namespace": "give-back", "uid": "` + string(applied.GetUID()) + `", "labels": {"openriti.dev/claimed": "true", "openchoreo.dev/claimed": "true"}}}`))
 		Expect(isGiveBack(requests[1])).To(BeTrue())
 	})
 
@@ -283,7 +283,7 @@ var _ = Describe("giving an object back", func() {
 			before(func() {
 				Expect(k8sClient.Delete(ctx, configMap(""))).To(Succeed())
 				recreated = configMap("new")
-				recreated.SetLabels(map[string]string{"openchoreo.dev/claimed": "theirs"})
+				recreated.SetLabels(map[string]string{"openriti.dev/claimed": "theirs"})
 				Expect(k8sClient.Create(ctx, recreated, client.FieldOwner("helm"))).To(Succeed())
 			})
 			Expect(giveBack(ctx, plane, claimed)).NotTo(Succeed())

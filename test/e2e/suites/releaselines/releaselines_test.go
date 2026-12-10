@@ -206,7 +206,7 @@ var _ = Describe("Release Lines", Ordered, Label("tier1"), func() {
 			By("checking only canary runs in staging")
 			Eventually(func(g Gomega) {
 				out, err := framework.Kubectl(kubeContext, "get", "deployment", "-n", dpStagingNs,
-					"-l", labelComponent+"="+componentGreeter, "-o", `jsonpath={.items[*].metadata.labels.openchoreo\.dev/release-line}`)
+					"-l", labelComponent+"="+componentGreeter, "-o", `jsonpath={.items[*].metadata.labels.openriti\.dev/release-line}`)
 				g.Expect(err).NotTo(HaveOccurred())
 				g.Expect(out).To(Equal(lineCanary))
 			}, 3*time.Minute, 2*time.Second).Should(Succeed())
@@ -273,7 +273,7 @@ var _ = Describe("Release Lines", Ordered, Label("tier1"), func() {
 
 			By("checking a line's Service doesn't select the main line's pods")
 			for _, line := range []string{lineStable, lineCanary} {
-				Expect(lineDeployment(line).Spec.Selector.MatchLabels).NotTo(HaveKey("openchoreo.dev/component-uid"))
+				Expect(lineDeployment(line).Spec.Selector.MatchLabels).NotTo(HaveKey("openriti.dev/component-uid"))
 			}
 
 			By("checking the main line doesn't share a line's ServiceAccount")

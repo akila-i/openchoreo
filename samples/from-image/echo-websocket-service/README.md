@@ -64,12 +64,12 @@ If you cannot access the service:
 
 3. Verify the HTTPRoute is configured correctly:
    ```bash
-   kubectl get httproute -A -l openchoreo.dev/component=echo-websocket-service -o yaml
+   kubectl get httproute -A -l openriti.dev/component=echo-websocket-service -o yaml
    ```
 
 4. Check the deployment status:
    ```bash
-   kubectl get deployment -A -l openchoreo.dev/component=echo-websocket-service
+   kubectl get deployment -A -l openriti.dev/component=echo-websocket-service
    ```
 
 ## Clean Up

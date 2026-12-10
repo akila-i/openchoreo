@@ -11,6 +11,7 @@ import (
 
 	openchoreov1alpha1 "github.com/openchoreo/openchoreo/api/v1alpha1"
 	"github.com/openchoreo/openchoreo/internal/controller"
+	"github.com/openchoreo/openchoreo/internal/labels"
 	"github.com/openchoreo/openchoreo/internal/openchoreo-api/api/gen"
 	"github.com/openchoreo/openchoreo/pkg/mcp/tools"
 )
@@ -82,10 +83,10 @@ func (h *MCPHandler) CreateDeploymentPipeline(ctx context.Context, namespaceName
 		dp.Spec.PromotionPaths = paths
 	}
 
-	if displayName, ok := dp.Annotations[controller.AnnotationKeyDisplayName]; ok && displayName == "" {
+	if displayName, ok := labels.Lookup(dp.Annotations, controller.AnnotationKeyDisplayName); ok && displayName == "" {
 		delete(dp.Annotations, controller.AnnotationKeyDisplayName)
 	}
-	if description, ok := dp.Annotations[controller.AnnotationKeyDescription]; ok && description == "" {
+	if description, ok := labels.Lookup(dp.Annotations, controller.AnnotationKeyDescription); ok && description == "" {
 		delete(dp.Annotations, controller.AnnotationKeyDescription)
 	}
 

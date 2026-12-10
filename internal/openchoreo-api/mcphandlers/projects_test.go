@@ -29,14 +29,14 @@ func TestCreateProject(t *testing.T) {
 		projSvc := projectmocks.NewMockService(t)
 		dpKind := gen.ProjectSpecDeploymentPipelineRefKind("DeploymentPipeline")
 		displayName := "My Project"
-		annotations := map[string]string{"openchoreo.dev/display-name": displayName}
+		annotations := map[string]string{"openriti.dev/display-name": displayName}
 		projSvc.EXPECT().
 			CreateProject(mock.Anything, testNS, mock.MatchedBy(func(p *openchoreov1alpha1.Project) bool {
 				return p.Name == "my-proj" &&
 					p.Namespace == testNS &&
 					p.Spec.DeploymentPipelineRef.Name == "my-pipeline" &&
 					string(p.Spec.DeploymentPipelineRef.Kind) == "DeploymentPipeline" &&
-					p.Annotations["openchoreo.dev/display-name"] == displayName
+					p.Annotations["openriti.dev/display-name"] == displayName
 			})).
 			Return(makeCreated(), nil)
 
@@ -162,13 +162,13 @@ func TestCreateProject(t *testing.T) {
 	t.Run("empty annotation values cleaned", func(t *testing.T) {
 		projSvc := projectmocks.NewMockService(t)
 		annotations := map[string]string{
-			"openchoreo.dev/display-name": "",
-			"openchoreo.dev/description":  "",
+			"openriti.dev/display-name": "",
+			"openriti.dev/description":  "",
 		}
 		projSvc.EXPECT().
 			CreateProject(mock.Anything, testNS, mock.MatchedBy(func(p *openchoreov1alpha1.Project) bool {
-				_, hasDisplay := p.Annotations["openchoreo.dev/display-name"]
-				_, hasDesc := p.Annotations["openchoreo.dev/description"]
+				_, hasDisplay := p.Annotations["openriti.dev/display-name"]
+				_, hasDesc := p.Annotations["openriti.dev/description"]
 				return !hasDisplay && !hasDesc
 			})).
 			Return(makeCreated(), nil)
@@ -211,7 +211,7 @@ func TestUpdateProject(t *testing.T) {
 				Name:        projectName,
 				Namespace:   testNS,
 				Labels:      map[string]string{"team": "integrations"},
-				Annotations: map[string]string{"openchoreo.dev/display-name": "My Project", "custom": "keep"},
+				Annotations: map[string]string{"openriti.dev/display-name": "My Project", "custom": "keep"},
 			},
 			Spec: openchoreov1alpha1.ProjectSpec{
 				DeploymentPipelineRef: openchoreov1alpha1.DeploymentPipelineRef{
@@ -248,8 +248,8 @@ func TestUpdateProject(t *testing.T) {
 		assert.Equal(t, testNS, updateReq.Namespace)
 		assert.Equal(t, existing.Labels, updateReq.Labels)
 		assert.Equal(t, "keep", updateReq.Annotations["custom"])
-		assert.Equal(t, newDisplayName, updateReq.Annotations["openchoreo.dev/display-name"])
-		assert.Equal(t, newDescription, updateReq.Annotations["openchoreo.dev/description"])
+		assert.Equal(t, newDisplayName, updateReq.Annotations["openriti.dev/display-name"])
+		assert.Equal(t, newDescription, updateReq.Annotations["openriti.dev/description"])
 		assert.Equal(t, openchoreov1alpha1.DeploymentPipelineRefKindDeploymentPipeline, updateReq.Spec.DeploymentPipelineRef.Kind)
 		assert.Equal(t, newPipeline, updateReq.Spec.DeploymentPipelineRef.Name)
 

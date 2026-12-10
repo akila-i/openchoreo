@@ -88,10 +88,11 @@ gateway:
     # properties: {}
     # additionalProperties:
     #   type: string
-    # default: {"openchoreo.dev/system-component": "gateway"}
+    # default: {"openchoreo.dev/system-component": "gateway", "openriti.dev/system-component": "gateway"}
     # @schema
     labels:
       openchoreo.dev/system-component: gateway
+      openriti.dev/system-component: gateway
 
   # @schema
   # type: object

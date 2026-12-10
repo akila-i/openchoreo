@@ -135,8 +135,8 @@ func TestCreateComponent(t *testing.T) {
 		description := testDescription
 		compSvc.EXPECT().
 			CreateComponent(mock.Anything, testNS, mock.MatchedBy(func(c *openchoreov1alpha1.Component) bool {
-				return c.Annotations["openchoreo.dev/display-name"] == displayName &&
-					c.Annotations["openchoreo.dev/description"] == description
+				return c.Annotations["openriti.dev/display-name"] == displayName &&
+					c.Annotations["openriti.dev/description"] == description
 			})).
 			Return(makeCreated("my-comp"), nil)
 
@@ -151,8 +151,8 @@ func TestCreateComponent(t *testing.T) {
 		empty := ""
 		compSvc.EXPECT().
 			CreateComponent(mock.Anything, testNS, mock.MatchedBy(func(c *openchoreov1alpha1.Component) bool {
-				_, hasDisplay := c.Annotations["openchoreo.dev/display-name"]
-				_, hasDesc := c.Annotations["openchoreo.dev/description"]
+				_, hasDisplay := c.Annotations["openriti.dev/display-name"]
+				_, hasDesc := c.Annotations["openriti.dev/description"]
 				return !hasDisplay && !hasDesc
 			})).
 			Return(makeCreated("my-comp"), nil)
@@ -1057,8 +1057,8 @@ func TestTriggerWorkflowRun(t *testing.T) {
 		compSvc.EXPECT().GetComponent(mock.Anything, testNS, testComponent).Return(comp, nil)
 		wfrSvc.EXPECT().
 			CreateWorkflowRun(mock.Anything, testNS, mock.MatchedBy(func(wr *openchoreov1alpha1.WorkflowRun) bool {
-				return wr.Labels["openchoreo.dev/project"] == testProject &&
-					wr.Labels["openchoreo.dev/component"] == testComponent &&
+				return wr.Labels["openriti.dev/project"] == testProject &&
+					wr.Labels["openriti.dev/component"] == testComponent &&
 					wr.GenerateName == testComponent+"-workflow-"
 			})).
 			Return(makeCreatedRun(), nil)

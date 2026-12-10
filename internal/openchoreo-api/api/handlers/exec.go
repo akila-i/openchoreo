@@ -493,14 +493,17 @@ func (h *ExecHandler) findReadyPod(ctx context.Context, plane execPlaneInfo, nam
 }
 
 // execPodSelector selects the pods of one line of a component in an environment. An empty line
-// selects the main line, whose pods carry no release line label.
+// selects the main line, whose pods carry no release line label. Pods carry the openchoreo.dev
+// keys in every label phase, so the selector uses them.
 func execPodSelector(namespace, componentName, envName, releaseLine string) string {
 	selector := fmt.Sprintf("%s=%s,%s=%s,%s=%s",
-		labels.LabelKeyComponentName, componentName, labels.LabelKeyEnvironmentName, envName, labels.LabelKeyNamespaceName, namespace)
+		labels.Legacy(labels.LabelKeyComponentName), componentName,
+		labels.Legacy(labels.LabelKeyEnvironmentName), envName,
+		labels.Legacy(labels.LabelKeyNamespaceName), namespace)
 	if releaseLine != "" {
-		return selector + fmt.Sprintf(",%s=%s", labels.LabelKeyReleaseLine, releaseLine)
+		return selector + fmt.Sprintf(",%s=%s", labels.Legacy(labels.LabelKeyReleaseLine), releaseLine)
 	}
-	return selector + ",!" + labels.LabelKeyReleaseLine
+	return selector + ",!" + labels.Legacy(labels.LabelKeyReleaseLine)
 }
 
 // findNamedPod finds a specific pod by name and verifies it belongs to the component and is ready.

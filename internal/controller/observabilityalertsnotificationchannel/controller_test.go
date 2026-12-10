@@ -181,7 +181,7 @@ var _ = Describe("ObservabilityAlertsNotificationChannel Controller", func() {
 			// Create channel
 			channel = &openchoreodevv1alpha1.ObservabilityAlertsNotificationChannel{
 				TypeMeta: metav1.TypeMeta{
-					APIVersion: "openchoreo.dev/v1alpha1",
+					APIVersion: "openriti.dev/v1alpha1",
 					Kind:       "ObservabilityAlertsNotificationChannel",
 				},
 				ObjectMeta: metav1.ObjectMeta{
@@ -762,7 +762,7 @@ var _ = Describe("ObservabilityAlertsNotificationChannel Controller", func() {
 					UID:       types.UID("test-uid"),
 				},
 				TypeMeta: metav1.TypeMeta{
-					APIVersion: "openchoreo.dev/v1alpha1",
+					APIVersion: "openriti.dev/v1alpha1",
 					Kind:       "ObservabilityAlertsNotificationChannel",
 				},
 				Spec: openchoreodevv1alpha1.ObservabilityAlertsNotificationChannelSpec{
@@ -808,7 +808,7 @@ var _ = Describe("ObservabilityAlertsNotificationChannel Controller", func() {
 					UID:       types.UID("test-uid"),
 				},
 				TypeMeta: metav1.TypeMeta{
-					APIVersion: "openchoreo.dev/v1alpha1",
+					APIVersion: "openriti.dev/v1alpha1",
 					Kind:       "ObservabilityAlertsNotificationChannel",
 				},
 				Spec: openchoreodevv1alpha1.ObservabilityAlertsNotificationChannelSpec{
@@ -1280,7 +1280,7 @@ var _ = Describe("ObservabilityAlertsNotificationChannel Controller", func() {
 			}
 
 			It("should clean up the observability plane while the Environment is finalizing", func() {
-				const envFinalizer = "openchoreo.dev/environment-cleanup"
+				const envFinalizer = "openriti.dev/environment-cleanup"
 				DeferCleanup(func() {
 					env := &openchoreodevv1alpha1.Environment{}
 					if err := k8sClient.Get(testCtx, client.ObjectKeyFromObject(environment), env); err == nil {

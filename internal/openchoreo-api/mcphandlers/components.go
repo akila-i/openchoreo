@@ -892,7 +892,7 @@ func (h *MCPHandler) PatchReleaseLine(
 		return nil, err
 	}
 
-	if description := p.Annotations[controller.AnnotationKeyDescription]; description != "" {
+	if description := ocLabels.Get(p.Annotations, controller.AnnotationKeyDescription); description != "" {
 		if rl.Annotations == nil {
 			rl.Annotations = map[string]string{}
 		}

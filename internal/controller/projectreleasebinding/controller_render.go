@@ -20,6 +20,7 @@ import (
 	"github.com/openchoreo/openchoreo/internal/controller"
 	"github.com/openchoreo/openchoreo/internal/controller/renderedrelease"
 	dpkubernetes "github.com/openchoreo/openchoreo/internal/dataplane/kubernetes"
+	"github.com/openchoreo/openchoreo/internal/labelphase"
 	"github.com/openchoreo/openchoreo/internal/labels"
 	projectpipeline "github.com/openchoreo/openchoreo/internal/pipeline/project"
 	"github.com/openchoreo/openchoreo/internal/template"
@@ -123,6 +124,7 @@ func (r *Reconciler) emitRenderedRelease(
 			labels.LabelKeyProjectName:     binding.Spec.Owner.ProjectName,
 			labels.LabelKeyEnvironmentName: binding.Spec.Environment,
 		}
+		labelphase.Propagate(binding, rr.Labels)
 		if spec.Mode == openchoreov1alpha1.RenderedReleaseModeManage {
 			spec.Mode = renderedrelease.ManageMode(rr.Spec.Mode)
 		}
@@ -207,20 +209,20 @@ func buildMetadataContext(
 	standardLabels := map[string]string{
 		labels.LabelKeyNamespaceName:   bindingNamespace,
 		labels.LabelKeyProjectName:     projectName,
-		labels.LabelKeyProjectUID:      string(project.UID),
+		labels.LabelKeyProjectUID:      string(labels.EffectiveUID(project)),
 		labels.LabelKeyEnvironmentName: envName,
-		labels.LabelKeyEnvironmentUID:  string(environment.UID),
+		labels.LabelKeyEnvironmentUID:  string(labels.EffectiveUID(environment)),
 	}
 
 	return projectpipeline.MetadataContext{
 		Namespace:        namespace,
 		ProjectNamespace: bindingNamespace,
 		ProjectName:      projectName,
-		ProjectUID:       string(project.UID),
+		ProjectUID:       string(labels.EffectiveUID(project)),
 		EnvironmentName:  envName,
-		EnvironmentUID:   string(environment.UID),
+		EnvironmentUID:   string(labels.EffectiveUID(environment)),
 		DataPlaneName:    dataPlane.Name,
-		DataPlaneUID:     string(dataPlane.UID),
+		DataPlaneUID:     string(labels.EffectiveUID(dataPlane)),
 		Labels:           standardLabels,
 		Annotations:      binding.Annotations,
 	}

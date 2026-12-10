@@ -291,7 +291,7 @@ func TestUpdateEndpointType(t *testing.T) {
 		Run(func(_ context.Context, _ string, et *openchoreov1alpha1.EndpointType) { sent = et }).
 		Return(existing, nil)
 
-	anns := map[string]string{"openchoreo.dev/description": "Routes HTTP"}
+	anns := map[string]string{"openriti.dev/description": "Routes HTTP"}
 	h := newTestHandler(withEndpointTypeService(svc))
 	_, err := h.UpdateEndpointType(context.Background(), testNS, &gen.UpdateEndpointTypeJSONRequestBody{
 		Metadata: gen.ObjectMeta{Name: testEndpointTypeName, Annotations: &anns},
@@ -299,7 +299,7 @@ func TestUpdateEndpointType(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, sent)
 	assert.Equal(t, "value", sent.Annotations["keep-me"])
-	assert.Equal(t, "Routes HTTP", sent.Annotations["openchoreo.dev/description"])
+	assert.Equal(t, "Routes HTTP", sent.Annotations["openriti.dev/description"])
 }
 
 func TestGetClusterEndpointType(t *testing.T) {

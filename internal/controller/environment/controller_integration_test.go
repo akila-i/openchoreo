@@ -529,7 +529,7 @@ var _ = Describe("Environment Controller", func() {
 					ObjectMeta: metav1.ObjectMeta{
 						Name:       rbNN.Name,
 						Namespace:  ns,
-						Finalizers: []string{"openchoreo.dev/releasebinding-cleanup"},
+						Finalizers: []string{"openriti.dev/releasebinding-cleanup"},
 					},
 					Spec: openchoreov1alpha1.ReleaseBindingSpec{
 						Owner: openchoreov1alpha1.ReleaseBindingOwner{
@@ -549,7 +549,7 @@ var _ = Describe("Environment Controller", func() {
 				// Clean up ReleaseBinding if it still exists
 				rb := &openchoreov1alpha1.ReleaseBinding{}
 				if err := k8sClient.Get(ctx, rbNN, rb); err == nil {
-					controllerutil.RemoveFinalizer(rb, "openchoreo.dev/releasebinding-cleanup")
+					controllerutil.RemoveFinalizer(rb, "openriti.dev/releasebinding-cleanup")
 					_ = k8sClient.Update(ctx, rb)
 					_ = k8sClient.Delete(ctx, rb)
 				}
@@ -616,7 +616,7 @@ var _ = Describe("Environment Controller", func() {
 					}
 					return rb.DeletionTimestamp
 				}, "5s", "100ms").ShouldNot(BeNil())
-				controllerutil.RemoveFinalizer(rb, "openchoreo.dev/releasebinding-cleanup")
+				controllerutil.RemoveFinalizer(rb, "openriti.dev/releasebinding-cleanup")
 				Expect(k8sClient.Update(ctx, rb)).To(Succeed())
 				Eventually(func() bool {
 					return apierrors.IsNotFound(k8sClient.Get(ctx, rbNN, &openchoreov1alpha1.ReleaseBinding{}))
@@ -879,7 +879,7 @@ var _ = Describe("Environment Controller", func() {
 					ObjectMeta: metav1.ObjectMeta{
 						Name:       prbNN.Name,
 						Namespace:  ns,
-						Finalizers: []string{"openchoreo.dev/projectreleasebinding-cleanup"},
+						Finalizers: []string{"openriti.dev/projectreleasebinding-cleanup"},
 					},
 					Spec: openchoreov1alpha1.ProjectReleaseBindingSpec{
 						Owner: openchoreov1alpha1.ProjectReleaseBindingOwner{
@@ -898,7 +898,7 @@ var _ = Describe("Environment Controller", func() {
 				// Clean up ProjectReleaseBinding if it still exists
 				prb := &openchoreov1alpha1.ProjectReleaseBinding{}
 				if err := k8sClient.Get(ctx, prbNN, prb); err == nil {
-					controllerutil.RemoveFinalizer(prb, "openchoreo.dev/projectreleasebinding-cleanup")
+					controllerutil.RemoveFinalizer(prb, "openriti.dev/projectreleasebinding-cleanup")
 					_ = k8sClient.Update(ctx, prb)
 					_ = k8sClient.Delete(ctx, prb)
 				}
@@ -958,7 +958,7 @@ var _ = Describe("Environment Controller", func() {
 					}
 					return prb.DeletionTimestamp
 				}, "5s", "100ms").ShouldNot(BeNil())
-				controllerutil.RemoveFinalizer(prb, "openchoreo.dev/projectreleasebinding-cleanup")
+				controllerutil.RemoveFinalizer(prb, "openriti.dev/projectreleasebinding-cleanup")
 				Expect(k8sClient.Update(ctx, prb)).To(Succeed())
 				Eventually(func() bool {
 					return apierrors.IsNotFound(k8sClient.Get(ctx, prbNN, &openchoreov1alpha1.ProjectReleaseBinding{}))
@@ -1042,7 +1042,7 @@ var _ = Describe("Environment Controller", func() {
 		// The channel finalizer resolves the observability plane through the Environment, so
 		// when both are deleted together (namespace deletion) the Environment must go last.
 		Context("waiting for notification channels during finalization", func() {
-			const channelFinalizer = "openchoreo.dev/notification-channel-cleanup"
+			const channelFinalizer = "openriti.dev/notification-channel-cleanup"
 			var nn, channelNN, otherChannelNN types.NamespacedName
 
 			newWebhookChannel := func(name, env string, finalizers ...string) *openchoreov1alpha1.ObservabilityAlertsNotificationChannel {

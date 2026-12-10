@@ -102,6 +102,7 @@ func endpointInScope(ep *flow.Endpoint, scope wirelogsScope) bool {
 		if !ok {
 			continue
 		}
+		k = labels.Canonical(k)
 		if k == labels.LabelKeyReleaseLine {
 			line = v
 		}

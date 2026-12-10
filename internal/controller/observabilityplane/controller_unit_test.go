@@ -117,7 +117,7 @@ func TestPopulateAgentConnectionStatus_NilGateway(t *testing.T) {
 }
 
 func TestObservabilityPlaneCleanupFinalizerValue(t *testing.T) {
-	const want = "openchoreo.dev/observabilityplane-cleanup"
+	const want = "openriti.dev/observabilityplane-cleanup"
 	if ObservabilityPlaneCleanupFinalizer != want {
 		t.Errorf("ObservabilityPlaneCleanupFinalizer: got %q, want %q", ObservabilityPlaneCleanupFinalizer, want)
 	}

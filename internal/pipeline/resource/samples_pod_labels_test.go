@@ -25,13 +25,13 @@ func TestSamples_PodsCarryPlatformLabels(t *testing.T) {
 	}
 	// The labels the ResourceReleaseBinding controller passes as ${metadata.labels}.
 	platformLabels := map[string]string{
-		"openchoreo.dev/namespace":       "cp-acme",
-		"openchoreo.dev/project":         "analytics",
-		"openchoreo.dev/project-uid":     "proj-uid",
-		"openchoreo.dev/resource":        "analytics-shared-db",
-		"openchoreo.dev/resource-uid":    "res-uid",
-		"openchoreo.dev/environment":     "dev",
-		"openchoreo.dev/environment-uid": "env-uid",
+		"openriti.dev/namespace":       "cp-acme",
+		"openriti.dev/project":         "analytics",
+		"openriti.dev/project-uid":     "proj-uid",
+		"openriti.dev/resource":        "analytics-shared-db",
+		"openriti.dev/resource-uid":    "res-uid",
+		"openriti.dev/environment":     "dev",
+		"openriti.dev/environment-uid": "env-uid",
 	}
 
 	// Each sample's pod templates, counting the admin UI.

@@ -14,7 +14,7 @@ metadata:
   name: clusterauthzrole-viewer-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - clusterauthzroles
   verbs:
@@ -22,7 +22,7 @@ rules:
   - list
   - watch
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - clusterauthzroles/status
   verbs:

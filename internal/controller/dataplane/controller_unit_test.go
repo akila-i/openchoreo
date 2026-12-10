@@ -204,7 +204,7 @@ func TestConditionConstants(t *testing.T) {
 	})
 
 	t.Run("DataPlaneCleanupFinalizer value", func(t *testing.T) {
-		const want = "openchoreo.dev/dataplane-cleanup"
+		const want = "openriti.dev/dataplane-cleanup"
 		if DataPlaneCleanupFinalizer != want {
 			t.Errorf("DataPlaneCleanupFinalizer: got %q, want %q", DataPlaneCleanupFinalizer, want)
 		}

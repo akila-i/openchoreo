@@ -14,13 +14,13 @@ metadata:
   name: clusterdataplane-admin-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - clusterdataplanes
   verbs:
   - '*'
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - clusterdataplanes/status
   verbs:

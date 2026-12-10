@@ -60,7 +60,7 @@ func deleteViolations(requests []*planeRequest, claims ...openchoreov1alpha1.Obs
 		if !hasApplyEntry(r.before) {
 			violated("no release applied it")
 		}
-		if _, labeled := r.before.GetLabels()[labels.LabelKeyClaimed]; labeled {
+		if labels.Has(r.before.GetLabels(), labels.LabelKeyClaimed) {
 			violated("is labeled as claimed")
 		}
 		if claim := claimOf(r.before, claims); claim != nil {
@@ -169,7 +169,7 @@ func withoutClaim(obj *unstructured.Unstructured) map[string]any {
 	obj.SetManagedFields(entries)
 	kept := map[string]string{}
 	for key, value := range obj.GetLabels() {
-		if key != labels.LabelKeyClaimed {
+		if labels.Canonical(key) != labels.LabelKeyClaimed {
 			kept[key] = value
 		}
 	}
@@ -195,7 +195,7 @@ func withoutMarks(obj *unstructured.Unstructured) map[string]any {
 	obj.SetManagedFields(entries)
 	kept := map[string]string{}
 	for key, value := range obj.GetLabels() {
-		if !markLabels.Has(key) {
+		if !markLabels.Has(labels.Canonical(key)) {
 			kept[key] = value
 		}
 	}
@@ -207,12 +207,12 @@ func withoutMarks(obj *unstructured.Unstructured) map[string]any {
 }
 
 var markLabels = sets.New(
-	"openchoreo.dev/managed-by",
-	"openchoreo.dev/rendered-release-resource-id",
-	"openchoreo.dev/rendered-release-uid",
-	"openchoreo.dev/rendered-release-name",
-	"openchoreo.dev/rendered-release-namespace",
-	"openchoreo.dev/claimed",
+	"openriti.dev/managed-by",
+	"openriti.dev/rendered-release-resource-id",
+	"openriti.dev/rendered-release-uid",
+	"openriti.dev/rendered-release-name",
+	"openriti.dev/rendered-release-namespace",
+	"openriti.dev/claimed",
 )
 
 // hasMarksOf reports whether a release applied the object, by its labels and its entry.
@@ -485,7 +485,7 @@ var _ = Describe("the rules for marks", func() {
 	}
 
 	It("pass a patch that only removes a mark", func() {
-		patch(`[{"op": "remove", "path": "/metadata/labels/openchoreo.dev~1managed-by"}]`)
+		patch(`[{"op": "remove", "path": "/metadata/labels/openriti.dev~1managed-by"}]`)
 		Expect(giveBackViolations(proxy.requests())).To(BeEmpty())
 	})
 

@@ -298,7 +298,7 @@ func TestInvalidateCache_DefaultsToName(t *testing.T) {
 }
 
 func TestWorkflowPlaneCleanupFinalizerValue(t *testing.T) {
-	const want = "openchoreo.dev/workflowplane-cleanup"
+	const want = "openriti.dev/workflowplane-cleanup"
 	if WorkflowPlaneCleanupFinalizer != want {
 		t.Errorf("WorkflowPlaneCleanupFinalizer: got %q, want %q", WorkflowPlaneCleanupFinalizer, want)
 	}

@@ -53,13 +53,13 @@ var _ = Describe("RenderedRelease guard", func() {
 	appliedBy := func(namespace, name string, obj *unstructured.Unstructured) *unstructured.Unstructured {
 		GinkgoHelper()
 		applied := obj.DeepCopy()
-		applied.SetLabels(map[string]string{
+		applied.SetLabels(labels.WithLegacy(map[string]string{
 			labels.LabelKeyManagedBy:                 ControllerName,
 			labels.LabelKeyRenderedReleaseResourceID: "x",
 			labels.LabelKeyRenderedReleaseUID:        "another-uid",
 			labels.LabelKeyRenderedReleaseName:       name,
 			labels.LabelKeyRenderedReleaseNamespace:  namespace,
-		})
+		}))
 		Expect(k8sClient.Patch(ctx, applied, client.Apply, client.ForceOwnership, client.FieldOwner(ControllerName))).To(Succeed())
 		return applied
 	}
@@ -641,7 +641,7 @@ var _ = Describe("RenderedRelease guard", func() {
 			f.render(rule(elsewhere, "new"), rule(taken, "a"))
 
 			result, err := f.pass()
-			expectRefused(result, err, "ObservabilityAlertRule.openchoreo.dev "+taken+"/a")
+			expectRefused(result, err, "ObservabilityAlertRule.openriti.dev "+taken+"/a")
 			expectUnchanged(existing)
 			Expect(apierrors.IsNotFound(k8sClient.Get(ctx, client.ObjectKey{Name: elsewhere}, &corev1.Namespace{}))).To(BeTrue())
 		})

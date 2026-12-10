@@ -181,7 +181,7 @@ func findMainLinePodLabel(line string, resources []openchoreov1alpha1.RenderedMa
 		default:
 			podLabels, _, _ = unstructured.NestedStringMap(obj.Object, "spec", "template", "metadata", "labels")
 		}
-		if _, ok := podLabels[labels.LabelKeyComponentUID]; ok {
+		if labels.Has(podLabels, labels.LabelKeyComponentUID) {
 			return fmt.Sprintf("Release line %q renders %s %q with pod label %s, which the main line's selectors also match; "+
 				"label pods with metadata.podSelectors in the ComponentType and Traits",
 				line, obj.GetKind(), obj.GetName(), labels.LabelKeyComponentUID), nil
@@ -201,17 +201,20 @@ func findMainLinePodLabel(line string, resources []openchoreov1alpha1.RenderedMa
 func selectsComponentUID(obj *unstructured.Unstructured) bool {
 	for _, field := range []string{"selector", "podSelector"} {
 		selector, _, _ := unstructured.NestedMap(obj.Object, "spec", field)
-		if _, ok := selector[labels.LabelKeyComponentUID]; ok {
-			return true
-		}
 		matchLabels, _, _ := unstructured.NestedMap(selector, "matchLabels")
-		if _, ok := matchLabels[labels.LabelKeyComponentUID]; ok {
-			return true
+		for _, key := range []string{labels.LabelKeyComponentUID, labels.Legacy(labels.LabelKeyComponentUID)} {
+			if _, ok := selector[key]; ok {
+				return true
+			}
+			if _, ok := matchLabels[key]; ok {
+				return true
+			}
 		}
 		expressions, _, _ := unstructured.NestedSlice(selector, "matchExpressions")
 		for _, e := range expressions {
 			expr, _ := e.(map[string]any)
-			if expr["key"] == labels.LabelKeyComponentUID && (expr["operator"] == "In" || expr["operator"] == "Exists") {
+			key, _ := expr["key"].(string)
+			if labels.Canonical(key) == labels.LabelKeyComponentUID && (expr["operator"] == "In" || expr["operator"] == "Exists") {
 				return true
 			}
 		}

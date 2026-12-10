@@ -140,21 +140,21 @@ func CountPlaneSecretReferences(ctx context.Context, c client.Reader, namespace,
 }
 
 func secretReferenceTargets(sr *openchoreov1alpha1.SecretReference, planeKind, planeName string) bool {
-	if sr.Labels[labels.LabelKeyManagedBy] == labels.LabelValueOpenChoreoAPI {
+	if labels.Get(sr.Labels, labels.LabelKeyManagedBy) == labels.LabelValueOpenChoreoAPI {
 		target := sr.Spec.TargetPlane
 		return target != nil && target.Kind == planeKind && target.Name == planeName
 	}
 	// Git secrets record their workflow plane in labels instead of spec.targetPlane.
-	return sr.Labels[labels.LabelKeySecretType] == labels.LabelValueGitCredentials &&
-		sr.Labels[labels.LabelKeyWorkflowPlaneKind] == planeKind &&
-		sr.Labels[labels.LabelKeyWorkflowPlaneName] == planeName
+	return labels.Get(sr.Labels, labels.LabelKeySecretType) == labels.LabelValueGitCredentials &&
+		labels.Get(sr.Labels, labels.LabelKeyWorkflowPlaneKind) == planeKind &&
+		labels.Get(sr.Labels, labels.LabelKeyWorkflowPlaneName) == planeName
 }
 
 // ControlPlaneNamespaceRemovedPredicate passes control plane namespaces that
 // start terminating or are deleted.
 func ControlPlaneNamespaceRemovedPredicate() predicate.Predicate {
 	isControlPlane := func(obj client.Object) bool {
-		return obj.GetLabels()[labels.LabelKeyControlPlaneNamespace] == labels.LabelValueTrue
+		return labels.Get(obj.GetLabels(), labels.LabelKeyControlPlaneNamespace) == labels.LabelValueTrue
 	}
 	return predicate.Funcs{
 		CreateFunc: func(event.CreateEvent) bool { return false },

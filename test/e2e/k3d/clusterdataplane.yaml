@@ -1,7 +1,7 @@
 # ClusterDataPlane CR for e2e testing
 # Cluster-scoped DataPlane that can be referenced from any control plane namespace.
 # The clusterAgent.clientCA.value is replaced at apply time by the Makefile.
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterDataPlane
 metadata:
   name: e2e-shared

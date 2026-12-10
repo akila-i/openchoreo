@@ -20,7 +20,7 @@ import (
 
 const (
 	clusterDataPlane   = "e2e-shared"
-	openChoreoAPIVer   = "openchoreo.dev/v1alpha1"
+	openChoreoAPIVer   = "openriti.dev/v1alpha1"
 	kubernetesAPIVerV1 = "v1"
 
 	projectName = "build-proj"
@@ -86,7 +86,7 @@ func cpNamespaceYAML() string {
 		ObjectMeta: metav1.ObjectMeta{
 			Name: cpNs,
 			Labels: map[string]string{
-				"openchoreo.dev/control-plane": "true",
+				"openriti.dev/control-plane": "true",
 			},
 		},
 	}
@@ -99,7 +99,7 @@ func platformResourcesYAML() string {
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      "default",
 			Namespace: cpNs,
-			Labels:    map[string]string{"openchoreo.dev/name": "default"},
+			Labels:    map[string]string{"openriti.dev/name": "default"},
 		},
 		Spec: openchoreov1alpha1.DeploymentPipelineSpec{
 			PromotionPaths: []openchoreov1alpha1.PromotionPath{{
@@ -117,7 +117,7 @@ func platformResourcesYAML() string {
 			ObjectMeta: metav1.ObjectMeta{
 				Name:      name,
 				Namespace: cpNs,
-				Labels:    map[string]string{"openchoreo.dev/name": name},
+				Labels:    map[string]string{"openriti.dev/name": name},
 			},
 			Spec: openchoreov1alpha1.EnvironmentSpec{
 				DataPlaneRef: &openchoreov1alpha1.DataPlaneRef{
@@ -132,7 +132,7 @@ func platformResourcesYAML() string {
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      projectName,
 			Namespace: cpNs,
-			Labels:    map[string]string{"openchoreo.dev/name": projectName},
+			Labels:    map[string]string{"openriti.dev/name": projectName},
 		},
 		Spec: openchoreov1alpha1.ProjectSpec{
 			DeploymentPipelineRef: openchoreov1alpha1.DeploymentPipelineRef{Name: "default"},
@@ -148,8 +148,8 @@ func platformResourcesYAML() string {
 			Name:      projectName + "-" + envDev,
 			Namespace: cpNs,
 			Labels: map[string]string{
-				"openchoreo.dev/project":     projectName,
-				"openchoreo.dev/environment": envDev,
+				"openriti.dev/project":     projectName,
+				"openriti.dev/environment": envDev,
 			},
 		},
 		Spec: openchoreov1alpha1.ProjectReleaseBindingSpec{
@@ -195,9 +195,9 @@ func buildComponentYAML(name, componentType, workflowName, gitURL, appPath, dock
 			Name:      name,
 			Namespace: cpNs,
 			Labels: map[string]string{
-				"openchoreo.dev/name":      name,
-				"openchoreo.dev/project":   projectName,
-				"openchoreo.dev/component": name,
+				"openriti.dev/name":      name,
+				"openriti.dev/project":   projectName,
+				"openriti.dev/component": name,
 			},
 		},
 		Spec: openchoreov1alpha1.ComponentSpec{
@@ -249,8 +249,8 @@ func workflowRunYAML(componentName, runName, workflowName, gitURL, appPath, dock
 			Name:      runName,
 			Namespace: cpNs,
 			Labels: map[string]string{
-				"openchoreo.dev/project":   projectName,
-				"openchoreo.dev/component": componentName,
+				"openriti.dev/project":   projectName,
+				"openriti.dev/component": componentName,
 			},
 		},
 		Spec: openchoreov1alpha1.WorkflowRunSpec{
@@ -296,9 +296,9 @@ func privateRepoComponentYAML(name, secretRef string) string {
 			Name:      name,
 			Namespace: cpNs,
 			Labels: map[string]string{
-				"openchoreo.dev/name":      name,
-				"openchoreo.dev/project":   projectName,
-				"openchoreo.dev/component": name,
+				"openriti.dev/name":      name,
+				"openriti.dev/project":   projectName,
+				"openriti.dev/component": name,
 			},
 		},
 		Spec: openchoreov1alpha1.ComponentSpec{
@@ -332,8 +332,8 @@ func privateRepoWorkflowRunYAML(componentName, runName, secretRef string) string
 			Name:      runName,
 			Namespace: cpNs,
 			Labels: map[string]string{
-				"openchoreo.dev/project":   projectName,
-				"openchoreo.dev/component": componentName,
+				"openriti.dev/project":   projectName,
+				"openriti.dev/component": componentName,
 			},
 		},
 		Spec: openchoreov1alpha1.WorkflowRunSpec{
@@ -356,9 +356,9 @@ func testerPodYAML(dpNamespace string) string {
 			Name:      "build-tester",
 			Namespace: dpNamespace,
 			Labels: map[string]string{
-				"app":                       "build-tester",
-				"openchoreo.dev/project":    projectName,
-				"openchoreo.dev/managed-by": "e2e-build",
+				"app":                     "build-tester",
+				"openriti.dev/project":    projectName,
+				"openriti.dev/managed-by": "e2e-build",
 			},
 		},
 		Spec: corev1.PodSpec{Containers: []corev1.Container{{
@@ -391,7 +391,7 @@ func externalRefsFixtureYAML() string {
 		"metadata": map[string]any{
 			"name":      secretRefName,
 			"namespace": cpNs,
-			"labels":    map[string]string{"openchoreo.dev/managed-by": "e2e-build"},
+			"labels":    map[string]string{"openriti.dev/managed-by": "e2e-build"},
 		},
 		"spec": map[string]any{
 			"template":        map[string]any{"type": "Opaque"},
@@ -426,7 +426,7 @@ func externalRefsFixtureYAML() string {
 					"name":      "${metadata.workflowRunName}",
 					"namespace": "${metadata.namespace}",
 					"labels": map[string]any{
-						"openchoreo.dev/e2e-cel-probe": "${externalRefs['app-config'].spec.refreshInterval}",
+						"openriti.dev/e2e-cel-probe": "${externalRefs['app-config'].spec.refreshInterval}",
 					},
 				},
 				"spec": map[string]any{
@@ -452,7 +452,7 @@ func externalRefsFixtureYAML() string {
 			"name":      runName,
 			"namespace": cpNs,
 			"labels": map[string]string{
-				"openchoreo.dev/managed-by": "e2e-build",
+				"openriti.dev/managed-by": "e2e-build",
 			},
 		},
 		"spec": map[string]any{

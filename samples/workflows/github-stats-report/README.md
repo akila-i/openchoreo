@@ -53,7 +53,7 @@ kubectl apply -f workflow-run-github-stats-report.yaml
 To report on a different repository, override the parameters in your `WorkflowRun`:
 
 ```yaml
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: WorkflowRun
 metadata:
   name: my-stats-run

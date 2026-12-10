@@ -130,6 +130,7 @@ func (r *ReleaseBinding) Generate(params GenerateParams) error {
 	if err != nil {
 		return fmt.Errorf("failed to build index: %w", err)
 	}
+	fsmode.WarnLegacyInput(persistentIndex.Index)
 
 	ocIndex := fsmode.WrapIndex(persistentIndex.Index)
 

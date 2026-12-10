@@ -32,6 +32,7 @@ import (
 	"github.com/openchoreo/openchoreo/internal/controller/projectreleasebinding"
 	"github.com/openchoreo/openchoreo/internal/controller/renderedrelease"
 	dpkubernetes "github.com/openchoreo/openchoreo/internal/dataplane/kubernetes"
+	"github.com/openchoreo/openchoreo/internal/labelphase"
 	"github.com/openchoreo/openchoreo/internal/labels"
 	"github.com/openchoreo/openchoreo/internal/networkpolicy"
 	componentpipeline "github.com/openchoreo/openchoreo/internal/pipeline/component"
@@ -101,20 +102,20 @@ type Reconciler struct {
 	ReferencedConfigRollout bool
 }
 
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=releasebindings,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=releasebindings/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=releasebindings/finalizers,verbs=update
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=componentreleases,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=releaselines,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=components,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=projects,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=projectreleasebindings,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=environments,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=dataplanes,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=clusterdataplanes,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=clusterobservabilityplanes,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=renderedreleases,verbs=get;list;watch;create;update;patch;delete;deletecollection
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=secretreferences,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=releasebindings,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=releasebindings/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=openriti.dev,resources=releasebindings/finalizers,verbs=update
+// +kubebuilder:rbac:groups=openriti.dev,resources=componentreleases,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=releaselines,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=components,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=projects,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=projectreleasebindings,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=environments,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=dataplanes,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=clusterdataplanes,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=clusterobservabilityplanes,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=renderedreleases,verbs=get;list;watch;create;update;patch;delete;deletecollection
+// +kubebuilder:rbac:groups=openriti.dev,resources=secretreferences,verbs=get;list;watch
 // +kubebuilder:rbac:groups="",resources=configmaps,verbs=get;list;watch;create;update;patch;delete
 
 // Reconcile is part of the main kubernetes reconciliation loop
@@ -274,7 +275,7 @@ func (r *Reconciler) Reconcile(ctx context.Context, req ctrl.Request) (result ct
 	}
 	var releaseLineUID string
 	if releaseLine != nil {
-		releaseLineUID = string(releaseLine.UID)
+		releaseLineUID = string(labels.EffectiveUID(releaseLine))
 	}
 
 	// Fetch Project object
@@ -349,11 +350,11 @@ func (r *Reconciler) buildMetadataContext(
 	projectName := componentRelease.Spec.Owner.ProjectName
 	componentName := componentRelease.Spec.Owner.ComponentName
 	releaseLine := componentRelease.Spec.Owner.ReleaseLine
-	componentUID := string(component.UID)
-	projectUID := string(project.UID)
+	componentUID := string(labels.EffectiveUID(component))
+	projectUID := string(labels.EffectiveUID(project))
 	dataPlaneName := dataPlane.Name
-	dataPlaneUID := string(dataPlane.UID)
-	environmentUID := string(environment.UID)
+	dataPlaneUID := string(labels.EffectiveUID(dataPlane))
+	environmentUID := string(labels.EffectiveUID(environment))
 
 	// Generate base name using platform naming conventions
 	// Format: {component}-{env}-{hash}, or {component}-{releaseLine}-{env}-{hash} for a release line
@@ -642,7 +643,7 @@ func (r *Reconciler) reconcileRelease(ctx context.Context, releaseBinding *openc
 	}
 
 	// Inject per-component network policies into dataplane resources.
-	// The provider is determined by the "openchoreo.dev/networkpolicyprovider" annotation on the DataPlane CR.
+	// The provider is determined by the "openriti.dev/networkpolicyprovider" annotation on the DataPlane CR.
 	// Ingress follows the workload endpoints' own visibility. An Endpoint routing
 	// to the component ships its own policy with its routes, in its own release.
 	componentNetpols := networkpolicy.MakeComponentPolicies(networkpolicy.ComponentPolicyParams{
@@ -730,11 +731,12 @@ func (r *Reconciler) reconcileRelease(ctx context.Context, releaseBinding *openc
 			labels.LabelKeyComponentName:        releaseBinding.Spec.Owner.ComponentName,
 			labels.LabelKeyEnvironmentName:      releaseBinding.Spec.Environment,
 			labels.LabelKeyComponentReleaseName: componentRelease.Name,
-			labels.LabelKeyComponentReleaseUID:  string(componentRelease.UID),
+			labels.LabelKeyComponentReleaseUID:  string(labels.EffectiveUID(componentRelease)),
 		}
 		if line := releaseBinding.Spec.Owner.ReleaseLine; line != "" {
 			dataPlaneRelease.Labels[labels.LabelKeyReleaseLine] = line
 		}
+		labelphase.Propagate(releaseBinding, dataPlaneRelease.Labels)
 
 		if v, ok := releaseBinding.Annotations[controller.AnnotationKeyRestartedAt]; ok {
 			if dataPlaneRelease.Annotations == nil {
@@ -1054,6 +1056,7 @@ func (r *Reconciler) reconcileObservabilityRelease(
 			if line := releaseBinding.Spec.Owner.ReleaseLine; line != "" {
 				observabilityRelease.Labels[labels.LabelKeyReleaseLine] = line
 			}
+			labelphase.Propagate(releaseBinding, observabilityRelease.Labels)
 
 			observabilityRelease.Spec = openchoreov1alpha1.RenderedReleaseSpec{
 				Owner: openchoreov1alpha1.RenderedReleaseOwner{
@@ -1374,7 +1377,7 @@ type endpointRoutes struct {
 
 // resolveEndpointURLStatuses matches each rendered Gateway API route (HTTPRoute,
 // GRPCRoute, or TLSRoute) to a named workload endpoint using the
-// openchoreo.dev/endpoint-name and openchoreo.dev/endpoint-visibility labels,
+// openriti.dev/endpoint-name and openriti.dev/endpoint-visibility labels,
 // then derives the invoke URLs from the route hostname (and HTTPRoute path).
 // The gateway port is selected based on endpoint visibility: external visibility
 // uses the external ingress gateway; all other visibilities use the internal
@@ -1439,7 +1442,7 @@ func resolveEndpointURLStatuses(
 		}
 
 		objLabels := obj.GetLabels()
-		endpointName := objLabels[labels.LabelKeyEndpointName]
+		endpointName := labels.Get(objLabels, labels.LabelKeyEndpointName)
 		if endpointName == "" {
 			logger.Info("Route missing endpoint-name label, skipping",
 				"kind", kind, "routeName", obj.GetName())
@@ -1465,7 +1468,7 @@ func resolveEndpointURLStatuses(
 		}
 
 		route := &indexedRoute{obj: obj, kind: kind}
-		visibility := openchoreov1alpha1.EndpointVisibility(objLabels[labels.LabelKeyEndpointVisibility])
+		visibility := openchoreov1alpha1.EndpointVisibility(labels.Get(objLabels, labels.LabelKeyEndpointVisibility))
 		bucket := &routeIndex[endpointName].internal
 		if visibility == openchoreov1alpha1.EndpointVisibilityExternal {
 			bucket = &routeIndex[endpointName].external
@@ -1512,7 +1515,7 @@ func resolveEndpointURLStatuses(
 
 		if r := routes.internal; r != nil {
 			hostname := extractFirstHostname(r.obj)
-			visibilityStr := r.obj.GetLabels()[labels.LabelKeyEndpointVisibility]
+			visibilityStr := labels.Get(r.obj.GetLabels(), labels.LabelKeyEndpointVisibility)
 			gwEndpoint := resolveGatewayEndpointByVisibility(openchoreov1alpha1.EndpointVisibility(visibilityStr), environment, dataPlane)
 			if hostname == "" || gwEndpoint == nil {
 				logger.Info("No internal gateway endpoint configured, skipping",
@@ -1542,14 +1545,14 @@ func isRoutableEndpointType(t openchoreov1alpha1.EndpointProtocol) bool {
 
 // routePath returns the URL base path that clients use to reach the endpoint via
 // the gateway. A route may advertise this explicitly through the
-// openchoreo.dev/endpoint-base-path annotation; this is required for routes that
+// openriti.dev/endpoint-base-path annotation; this is required for routes that
 // render one match per API resource (e.g. an HTTPRoute with an Exact match per
 // OpenAPI path), where the first match is a specific operation rather than the
 // endpoint base. When the annotation is absent, fall back to the first HTTPRoute
 // match path — the prefix-routing convention where the single match value is the
 // exposed base. GRPCRoute (method-based) and TLSRoute (SNI-based) carry no path.
 func routePath(r *indexedRoute) string {
-	if base := r.obj.GetAnnotations()[labels.AnnotationKeyEndpointBasePath]; base != "" {
+	if base := labels.Get(r.obj.GetAnnotations(), labels.AnnotationKeyEndpointBasePath); base != "" {
 		return base
 	}
 	if r.kind == httpRouteKind {

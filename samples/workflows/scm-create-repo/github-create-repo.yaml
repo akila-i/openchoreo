@@ -125,12 +125,12 @@ spec:
 # Workflow — OpenChoreo CR defining the parameter schema
 # Deploy this to the Control Plane cluster
 # ============================================================
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterWorkflow
 metadata:
   name: scm-github-create-repo
   annotations:
-    openchoreo.dev/description: "Create a new GitHub repository with configurable visibility, initialization options, and metadata"
+    openriti.dev/description: "Create a new GitHub repository with configurable visibility, initialization options, and metadata"
 spec:
   # Template Variable Reference (processed by controller):
   # ${metadata.workflowRunName}  - WorkflowRun CR name
@@ -223,7 +223,7 @@ spec:
 # WorkflowRun — triggers a single execution
 # Edit the parameters below and apply to run the workflow
 # ============================================================
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: WorkflowRun
 metadata:
   name: scm-github-create-repo-run-01

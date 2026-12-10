@@ -140,6 +140,8 @@ Parameters:
 {{- define "openchoreo-workflow-plane.platformIdentityLabels" -}}
 openchoreo.dev/plane: workflowplane
 openchoreo.dev/plane-id: {{ .Values.clusterAgent.planeID | default .Release.Name | quote }}
+openriti.dev/plane: workflowplane
+openriti.dev/plane-id: {{ .Values.clusterAgent.planeID | default .Release.Name | quote }}
 {{- end }}
 
 {{/*
@@ -222,13 +224,15 @@ Parameters:
 {{- $argo := index .Values "argo-workflows" | default (dict) -}}
 {{- $argoLabels := index $argo "commonLabels" | default (dict) -}}
 {{- $planeID := .Values.clusterAgent.planeID | default "" -}}
-{{- $argoPlaneID := index $argoLabels "openchoreo.dev/plane-id" | default "" -}}
+{{- range $prefix := list "openchoreo.dev" "openriti.dev" -}}
+{{- $argoPlaneID := index $argoLabels (printf "%s/plane-id" $prefix) | default "" -}}
 {{- if and $argoPlaneID $planeID (ne $argoPlaneID $planeID) -}}
-  {{- $errors = append $errors (printf `argo-workflows.commonLabels["openchoreo.dev/plane-id"] is %q but clusterAgent.planeID is %q - set both to the same value` $argoPlaneID $planeID) -}}
+  {{- $errors = append $errors (printf `argo-workflows.commonLabels["%s/plane-id"] is %q but clusterAgent.planeID is %q - set both to the same value` $prefix $argoPlaneID $planeID) -}}
 {{- end -}}
-{{- $argoPlane := index $argoLabels "openchoreo.dev/plane" | default "" -}}
+{{- $argoPlane := index $argoLabels (printf "%s/plane" $prefix) | default "" -}}
 {{- if and $argoPlane (ne $argoPlane "workflowplane") -}}
-  {{- $errors = append $errors (printf `argo-workflows.commonLabels["openchoreo.dev/plane"] is %q but must be "workflowplane"` $argoPlane) -}}
+  {{- $errors = append $errors (printf `argo-workflows.commonLabels["%s/plane"] is %q but must be "workflowplane"` $prefix $argoPlane) -}}
+{{- end -}}
 {{- end -}}
 {{- if gt (len $errors) 0 -}}
   {{- fail (printf "Argo Workflows platform identity labels are inconsistent. Without them the observability plane cannot attribute Argo pods to this workflow plane:\n  - %s" (join "\n  - " $errors)) -}}

@@ -139,7 +139,7 @@ func addProject(t *testing.T, idx *index.Index, namespace, name, pipelineRef str
 func addProjectRaw(t *testing.T, idx *index.Index, namespace, name string, spec map[string]any) {
 	t.Helper()
 	obj := map[string]any{
-		"apiVersion": "openchoreo.dev/v1alpha1",
+		"apiVersion": "openriti.dev/v1alpha1",
 		"kind":       "Project",
 		"metadata": map[string]any{
 			"name":      name,

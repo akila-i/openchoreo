@@ -29,7 +29,7 @@ http://http-react-starter-development-default-cde5190f.openchoreoapis.localhost:
 You can also dynamically get the URL using:
 
 ```bash
-HOSTNAME=$(kubectl get httproute -A -l openchoreo.dev/component=react-starter -o jsonpath='{.items[0].spec.hostnames[0]}')
+HOSTNAME=$(kubectl get httproute -A -l openriti.dev/component=react-starter -o jsonpath='{.items[0].spec.hostnames[0]}')
 echo "Access the application at: http://${HOSTNAME}:19080"
 ```
 
@@ -49,24 +49,24 @@ If you cannot access the application:
 
 3. **Verify the HTTPRoute is configured correctly:**
    ```bash
-   kubectl get httproute -A -l openchoreo.dev/component=react-starter -o yaml
+   kubectl get httproute -A -l openriti.dev/component=react-starter -o yaml
    ```
 
 4. **Check the deployment status:**
    ```bash
-   kubectl get deployment -A -l openchoreo.dev/component=react-starter
+   kubectl get deployment -A -l openriti.dev/component=react-starter
    ```
 
 5. **Check pod logs for errors:**
    ```bash
-   POD_UUID=$(kubectl get pods -A -l "$(kubectl get deploy -A -l openchoreo.dev/component=react-starter -o jsonpath='{.items[0].spec.selector.matchLabels}' | jq -r 'to_entries|map("\(.key)=\(.value)")|join(",")')" -o jsonpath='{range .items[*]}{.metadata.labels.openchoreo\.dev/component-uid}{"\n"}{end}' | sort -u | head -n1)
-   POD_NAMESPACE=$(kubectl get deploy -A -l openchoreo.dev/component=react-starter -o jsonpath='{.items[0].metadata.namespace}')
-   kubectl logs -n $POD_NAMESPACE -l openchoreo.dev/component-uid=$POD_UUID --tail=50
+   POD_UUID=$(kubectl get pods -A -l "$(kubectl get deploy -A -l openriti.dev/component=react-starter -o jsonpath='{.items[0].spec.selector.matchLabels}' | jq -r 'to_entries|map("\(.key)=\(.value)")|join(",")')" -o jsonpath='{range .items[*]}{.metadata.labels.openchoreo\.dev/component-uid}{"\n"}{end}' | sort -u | head -n1)
+   POD_NAMESPACE=$(kubectl get deploy -A -l openriti.dev/component=react-starter -o jsonpath='{.items[0].metadata.namespace}')
+   kubectl logs -n $POD_NAMESPACE -l openriti.dev/component-uid=$POD_UUID --tail=50
    ```
 
 6. **Verify the web application URL:**
    ```bash
-   kubectl get httproute -A -l openchoreo.dev/component=react-starter -o jsonpath='{.items[0].spec.hostnames[0]}'
+   kubectl get httproute -A -l openriti.dev/component=react-starter -o jsonpath='{.items[0].spec.hostnames[0]}'
    ```
 
 ## Clean Up

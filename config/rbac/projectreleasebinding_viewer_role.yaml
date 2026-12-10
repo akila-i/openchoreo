@@ -8,7 +8,7 @@ metadata:
   name: projectreleasebinding-viewer-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - projectreleasebindings
   verbs:
@@ -16,7 +16,7 @@ rules:
   - list
   - watch
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - projectreleasebindings/status
   verbs:

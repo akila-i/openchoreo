@@ -24,7 +24,7 @@ const (
 	// EndpointFinalizer ensures an Endpoint's EndpointReleaseBindings and
 	// EndpointReleases are cleaned up before the Endpoint goes away. Bindings
 	// tear down their own RenderedReleases through their finalizers.
-	EndpointFinalizer = "openchoreo.dev/endpoint-cleanup"
+	EndpointFinalizer = "openriti.dev/endpoint-cleanup"
 
 	// requeueWaitForChildren is how long we wait between reconciles while owned
 	// children (bindings or releases) are still being torn down. Matches

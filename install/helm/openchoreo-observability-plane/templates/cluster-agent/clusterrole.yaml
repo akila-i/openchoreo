@@ -51,8 +51,8 @@ rules:
   - pods
   - events
   verbs: ["get", "list"]
-# OpenChoreo Observability Plane resources
-- apiGroups: ["openchoreo.dev"]
+# Observability Plane resources; openchoreo.dev serves releases still in the legacy label phase
+- apiGroups: ["openriti.dev", "openchoreo.dev"]
   resources:
   - observabilityalertrules
   verbs: ["*"]

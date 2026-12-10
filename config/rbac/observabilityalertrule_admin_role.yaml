@@ -14,13 +14,13 @@ metadata:
   name: observabilityalertrule-admin-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - observabilityalertrules
   verbs:
   - '*'
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - observabilityalertrules/status
   verbs:

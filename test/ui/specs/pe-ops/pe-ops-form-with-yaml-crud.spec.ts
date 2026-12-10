@@ -119,7 +119,7 @@ test.describe('pe-ops: FormWithYaml CRUD', () => {
           const obj = kGetJSONScoped<{
             metadata: { annotations?: Record<string, string> };
           }>('environment', ENV_NAME, 'default');
-          return obj.metadata.annotations?.['openchoreo.dev/description'];
+          return obj.metadata.annotations?.['openriti.dev/description'];
         },
         { timeout: 60_000 },
       )
@@ -204,7 +204,7 @@ test.describe('pe-ops: FormWithYaml CRUD', () => {
           const obj = kGetJSONScoped<{
             metadata: { annotations?: Record<string, string> };
           }>('deploymentpipeline', DP_NAME, 'default');
-          return obj.metadata.annotations?.['openchoreo.dev/description'];
+          return obj.metadata.annotations?.['openriti.dev/description'];
         },
         { timeout: 60_000 },
       )

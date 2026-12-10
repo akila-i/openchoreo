@@ -295,7 +295,7 @@ spec:
                 -v /mnt/vol:/data:rw \
                 ghcr.io/jqlang/jq:1.7.1 \
                 --rawfile wl /data/workload-cr.json \
-                '.metadata.annotations["openchoreo.dev/workload"] = ($wl | rtrimstr("\n")) | .metadata.annotations["openchoreo.dev/workload-from-source"] = "true"' \
+                '.metadata.annotations["openriti.dev/workload"] = ($wl | rtrimstr("\n")) | .metadata.annotations["openriti.dev/workload-from-source"] = "true"' \
                 /data/workflowrun-get.json \
                 > /mnt/vol/workflowrun-updated.json
             else
@@ -303,7 +303,7 @@ spec:
                 -v /mnt/vol:/data:rw \
                 ghcr.io/jqlang/jq:1.7.1 \
                 --rawfile wl /data/workload-cr.json \
-                '.metadata.annotations["openchoreo.dev/workload"] = ($wl | rtrimstr("\n")) | .metadata.annotations["openchoreo.dev/workload-from-source"] = "false"' \
+                '.metadata.annotations["openriti.dev/workload"] = ($wl | rtrimstr("\n")) | .metadata.annotations["openriti.dev/workload-from-source"] = "false"' \
                 /data/workflowrun-get.json \
                 > /mnt/vol/workflowrun-updated.json
             fi

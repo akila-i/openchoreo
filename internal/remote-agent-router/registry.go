@@ -13,6 +13,8 @@ import (
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
+
+	"github.com/openchoreo/openchoreo/internal/labels"
 )
 
 // registry maps a remote-agent's SNI host to its in-cluster backend address, discovered
@@ -101,7 +103,7 @@ func (r *registry) refresh(ctx context.Context) {
 	next := make(map[string]string, len(list.Items))
 	for i := range list.Items {
 		svc := &list.Items[i]
-		sni := svc.Annotations[r.sniAnnoKey]
+		sni := labels.Get(svc.Annotations, r.sniAnnoKey)
 		if sni == "" || len(svc.Spec.Ports) == 0 {
 			continue
 		}

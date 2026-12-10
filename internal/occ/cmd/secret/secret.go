@@ -209,7 +209,7 @@ func (s *Secret) Update(in UpdateInput) error {
 
 // preservedLabels returns the subset of an existing secret's labels that
 // the CLI carries forward on update. We forward the category label
-// (openchoreo.dev/secret-type) so it survives the API's full-replace
+// (openriti.dev/secret-type) so it survives the API's full-replace
 // label semantics. The managed-by label is dropped here because the API
 // re-stamps it itself; sending it back is redundant and the API would
 // reject any caller-supplied managed-by anyway.

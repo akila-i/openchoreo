@@ -61,11 +61,13 @@ argo-workflows:
   # properties: {}
   # additionalProperties:
   #   type: string
-  # default: {"openchoreo.dev/plane": "workflowplane", "openchoreo.dev/plane-id": "default"}
+  # default: {"openchoreo.dev/plane": "workflowplane", "openchoreo.dev/plane-id": "default", "openriti.dev/plane": "workflowplane", "openriti.dev/plane-id": "default"}
   # @schema
   commonLabels:
     openchoreo.dev/plane: workflowplane
     openchoreo.dev/plane-id: default
+    openriti.dev/plane: workflowplane
+    openriti.dev/plane-id: default
 
   # @schema
   # type: object

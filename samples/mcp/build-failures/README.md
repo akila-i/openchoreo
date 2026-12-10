@@ -36,13 +36,13 @@ Trigger a new workflow run with a wrong Dockerfile path using `kubectl`:
 
 ```bash
 cat <<EOF | kubectl apply -f -
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: WorkflowRun
 metadata:
   name: greeting-service-build-02
   labels:
-    openchoreo.dev/project: "default"
-    openchoreo.dev/component: "greeting-service"
+    openriti.dev/project: "default"
+    openriti.dev/component: "greeting-service"
 spec:
   workflow:
     kind: ClusterWorkflow

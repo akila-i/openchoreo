@@ -1,11 +1,11 @@
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ClusterWorkflow
 metadata:
   name: dockerfile-builder
   labels:
-    openchoreo.dev/workflow-type: "component"
+    openriti.dev/workflow-type: "component"
   annotations:
-    openchoreo.dev/description: "Build with a provided Dockerfile/Containerfile/Podmanfile"
+    openriti.dev/description: "Build with a provided Dockerfile/Containerfile/Podmanfile"
 spec:
   workflowPlaneRef:
     kind: ClusterWorkflowPlane
@@ -102,13 +102,13 @@ spec:
       arguments:
         parameters:
           - name: component-name
-            value: ${metadata.labels['openchoreo.dev/component']}
+            value: ${metadata.labels['openriti.dev/component']}
           - name: project-name
-            value: ${metadata.labels['openchoreo.dev/project']}
+            value: ${metadata.labels['openriti.dev/project']}
           - name: workflowrun-name
             value: ${metadata.workflowRunName}
           - name: release-line
-            value: "${'openchoreo.dev/release-line' in metadata.labels ? metadata.labels['openchoreo.dev/release-line'] : ''}"
+            value: "${'openriti.dev/release-line' in metadata.labels ? metadata.labels['openriti.dev/release-line'] : ''}"
           - name: namespace-name
             value: ${metadata.namespaceName}
           - name: git-repo
@@ -128,9 +128,9 @@ spec:
           - name: build-args
             value: ${parameters.buildArgs}
           - name: image-name
-            value: ${metadata.namespaceName}-${metadata.labels['openchoreo.dev/project']}-${metadata.labels['openchoreo.dev/component']}
+            value: ${metadata.namespaceName}-${metadata.labels['openriti.dev/project']}-${metadata.labels['openriti.dev/component']}
           - name: image-tag
-            value: "${'openchoreo.dev/release-line' in metadata.labels ? 'v1-' + metadata.labels['openchoreo.dev/release-line'] : 'v1'}"
+            value: "${'openriti.dev/release-line' in metadata.labels ? 'v1-' + metadata.labels['openriti.dev/release-line'] : 'v1'}"
           - name: git-secret
             value: ${metadata.workflowRunName}-git-secret
           - name: registry-push-secret
@@ -199,7 +199,7 @@ spec:
                 storage: 2Gi
   externalRefs:
     - id: git-secret-reference
-      apiVersion: openchoreo.dev/v1alpha1
+      apiVersion: openriti.dev/v1alpha1
       kind: SecretReference
       name: ${parameters.repository.secretRef}
   resources:

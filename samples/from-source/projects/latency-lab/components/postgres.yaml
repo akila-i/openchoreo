@@ -1,4 +1,4 @@
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Component
 metadata:
   name: lab-postgres
@@ -27,14 +27,14 @@ spec:
         filePath: "/project-latency-lab/db/Dockerfile"
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: WorkflowRun
 metadata:
   name: lab-postgres-build-01
   namespace: default
   labels:
-    openchoreo.dev/project: "latency-lab"
-    openchoreo.dev/component: "lab-postgres"
+    openriti.dev/project: "latency-lab"
+    openriti.dev/component: "lab-postgres"
 spec:
   workflow:
     kind: ClusterWorkflow

@@ -20,7 +20,7 @@ import (
 
 const (
 	// componentLabel is the label key that identifies component-owned workflow runs.
-	componentLabel = "openchoreo.dev/component"
+	componentLabel = "openriti.dev/component"
 
 	conditionStatusTrue = "True"
 )

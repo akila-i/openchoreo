@@ -17,7 +17,7 @@ import (
 
 const (
 	clusterDataPlane   = "e2e-shared"
-	openChoreoAPIVer   = "openchoreo.dev/v1alpha1"
+	openChoreoAPIVer   = "openriti.dev/v1alpha1"
 	kubernetesAPIVerV1 = "v1"
 
 	projectName = "gitops-proj"
@@ -62,7 +62,7 @@ func cpNamespaceYAML() string {
 		ObjectMeta: metav1.ObjectMeta{
 			Name: cpNs,
 			Labels: map[string]string{
-				"openchoreo.dev/control-plane": "true",
+				"openriti.dev/control-plane": "true",
 			},
 		},
 	}
@@ -79,7 +79,7 @@ func platformResourcesYAML() string {
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      "default",
 			Namespace: cpNs,
-			Labels:    map[string]string{"openchoreo.dev/name": "default"},
+			Labels:    map[string]string{"openriti.dev/name": "default"},
 		},
 		Spec: openchoreov1alpha1.DeploymentPipelineSpec{
 			PromotionPaths: []openchoreov1alpha1.PromotionPath{{
@@ -97,7 +97,7 @@ func platformResourcesYAML() string {
 			ObjectMeta: metav1.ObjectMeta{
 				Name:      name,
 				Namespace: cpNs,
-				Labels:    map[string]string{"openchoreo.dev/name": name},
+				Labels:    map[string]string{"openriti.dev/name": name},
 			},
 			Spec: openchoreov1alpha1.EnvironmentSpec{
 				DataPlaneRef: &openchoreov1alpha1.DataPlaneRef{
@@ -112,7 +112,7 @@ func platformResourcesYAML() string {
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      projectName,
 			Namespace: cpNs,
-			Labels:    map[string]string{"openchoreo.dev/name": projectName},
+			Labels:    map[string]string{"openriti.dev/name": projectName},
 		},
 		Spec: openchoreov1alpha1.ProjectSpec{
 			DeploymentPipelineRef: openchoreov1alpha1.DeploymentPipelineRef{Name: "default"},
@@ -128,8 +128,8 @@ func platformResourcesYAML() string {
 			Name:      projectName + "-" + envDev,
 			Namespace: cpNs,
 			Labels: map[string]string{
-				"openchoreo.dev/project":     projectName,
-				"openchoreo.dev/environment": envDev,
+				"openriti.dev/project":     projectName,
+				"openriti.dev/environment": envDev,
 			},
 		},
 		Spec: openchoreov1alpha1.ProjectReleaseBindingSpec{
@@ -153,7 +153,7 @@ func componentWithImageYAML(name, image, echoText string) string {
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      name,
 			Namespace: cpNs,
-			Labels:    map[string]string{"openchoreo.dev/name": name},
+			Labels:    map[string]string{"openriti.dev/name": name},
 		},
 		Spec: openchoreov1alpha1.ComponentSpec{
 			Owner: openchoreov1alpha1.ComponentOwner{ProjectName: projectName},
@@ -169,7 +169,7 @@ func componentWithImageYAML(name, image, echoText string) string {
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      name,
 			Namespace: cpNs,
-			Labels:    map[string]string{"openchoreo.dev/name": name},
+			Labels:    map[string]string{"openriti.dev/name": name},
 		},
 		Spec: openchoreov1alpha1.WorkloadSpec{
 			Owner: openchoreov1alpha1.WorkloadOwner{

@@ -66,7 +66,7 @@ var _ = BeforeSuite(func() {
 		"cluster not accessible with context %s:\n%s", kubeContext, out)
 
 	By("granting admin ABAC role to the client_credentials subject")
-	abacBinding := fmt.Sprintf(`apiVersion: openchoreo.dev/v1alpha1
+	abacBinding := fmt.Sprintf(`apiVersion: openriti.dev/v1alpha1
 kind: ClusterAuthzRoleBinding
 metadata:
   name: %s

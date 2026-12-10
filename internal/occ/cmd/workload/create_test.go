@@ -26,7 +26,7 @@ func setupRepoWithComponent(t *testing.T) string {
 	repoDir := t.TempDir()
 
 	testutil.WriteYAML(t, repoDir, "projects/myproj/components/my-svc/component.yaml", `
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Component
 metadata:
   name: my-svc
@@ -40,7 +40,7 @@ spec:
 `)
 
 	testutil.WriteYAML(t, repoDir, "platform/component-types/service.yaml", `
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ComponentType
 metadata:
   name: service
@@ -55,7 +55,7 @@ spec:
 }
 
 const expectedBasicWorkloadYAML = `
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Workload
 metadata:
   name: my-svc-workload
@@ -74,7 +74,7 @@ func setupRepoWithWorkload(t *testing.T) string {
 	repoDir := setupRepoWithComponent(t)
 
 	testutil.WriteYAML(t, repoDir, "projects/myproj/components/my-svc/workload.yaml", `
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Workload
 metadata:
   name: my-svc-workload
@@ -96,7 +96,7 @@ func setupRepoWithTwoComponents(t *testing.T) string {
 	repoDir := setupRepoWithWorkload(t)
 
 	testutil.WriteYAML(t, repoDir, "projects/myproj/components/my-worker/component.yaml", `
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Component
 metadata:
   name: my-worker
@@ -320,7 +320,7 @@ func TestCreate_FileSystem_SecondComponent_NewWorkload(t *testing.T) {
 	require.NoError(t, err)
 
 	expectedYAML := `
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Workload
 metadata:
   name: my-worker-workload

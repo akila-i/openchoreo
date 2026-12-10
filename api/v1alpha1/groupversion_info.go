@@ -3,7 +3,7 @@
 
 // Package v1alpha1 contains API Schema definitions for the v1alpha1 API group.
 // +kubebuilder:object:generate=true
-// +groupName=openchoreo.dev
+// +groupName=openriti.dev
 package v1alpha1
 
 import (
@@ -13,7 +13,11 @@ import (
 
 var (
 	// GroupVersion is group version used to register these objects.
-	GroupVersion = schema.GroupVersion{Group: "openchoreo.dev", Version: "v1alpha1"}
+	GroupVersion = schema.GroupVersion{Group: "openriti.dev", Version: "v1alpha1"}
+
+	// LegacyGroupVersion is the group version OpenChoreo served the same kinds under. Only the
+	// migration and the readers that translate old input use it; no controller watches it.
+	LegacyGroupVersion = schema.GroupVersion{Group: "openchoreo.dev", Version: "v1alpha1"}
 
 	// SchemeBuilder is used to add go types to the GroupVersionKind scheme.
 	SchemeBuilder = &scheme.Builder{GroupVersion: GroupVersion}

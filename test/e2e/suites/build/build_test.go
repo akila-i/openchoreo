@@ -262,7 +262,7 @@ var _ = Describe("Build From Source Matrix", Ordered, Label("tier3"), func() {
 			Eventually(func(g Gomega) {
 				out, err := framework.KubectlGetJsonpath(wpCtx(), refNs,
 					"workflow.argoproj.io", refName,
-					`{.metadata.labels['openchoreo\.dev/e2e-cel-probe']}`,
+					`{.metadata.labels['openriti\.dev/e2e-cel-probe']}`,
 				)
 				g.Expect(err).NotTo(HaveOccurred())
 				g.Expect(out).To(Equal("7m42s"),
@@ -484,7 +484,7 @@ func assertDeployableBuildSpec(spec buildSpec) {
 	By("workload pod is Running")
 	Eventually(func(g Gomega) {
 		framework.AssertPodsRunning(g, dpCtx(), dpNs,
-			"openchoreo.dev/component="+spec.component)
+			"openriti.dev/component="+spec.component)
 	}, 3*time.Minute, 5*time.Second).Should(Succeed())
 
 	if !spec.assertReach {

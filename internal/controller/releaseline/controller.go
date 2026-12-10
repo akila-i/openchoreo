@@ -36,16 +36,16 @@ type Reconciler struct {
 	steps *component.Steps
 }
 
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=releaselines,verbs=get;list;watch;update;patch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=releaselines/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=releaselines/finalizers,verbs=update
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=components,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=workloads,verbs=get;list;watch;delete
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=componentreleases,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=releasebindings,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=workflowruns,verbs=list;delete
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=componenttypes;clustercomponenttypes;traits;clustertraits;workflows;clusterworkflows,verbs=get;list;watch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=projects;deploymentpipelines,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=releaselines,verbs=get;list;watch;update;patch
+// +kubebuilder:rbac:groups=openriti.dev,resources=releaselines/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=openriti.dev,resources=releaselines/finalizers,verbs=update
+// +kubebuilder:rbac:groups=openriti.dev,resources=components,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=workloads,verbs=get;list;watch;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=componentreleases,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=releasebindings,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=workflowruns,verbs=list;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=componenttypes;clustercomponenttypes;traits;clustertraits;workflows;clusterworkflows,verbs=get;list;watch
+// +kubebuilder:rbac:groups=openriti.dev,resources=projects;deploymentpipelines,verbs=get;list;watch
 // +kubebuilder:rbac:groups="",resources=events,verbs=create;patch
 
 // Reconcile reconciles one ReleaseLine.

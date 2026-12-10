@@ -64,7 +64,7 @@ func TestCreateClusterWorkflow(t *testing.T) {
 		scheme := runtime.NewScheme()
 		require.NoError(t, openchoreov1alpha1.AddToScheme(scheme))
 		invalidErr := apierrors.NewInvalid(
-			schema.GroupKind{Group: "openchoreo.dev", Kind: "ClusterWorkflow"},
+			schema.GroupKind{Group: "openriti.dev", Kind: "ClusterWorkflow"},
 			"bad-cwf",
 			field.ErrorList{field.Invalid(field.NewPath("spec", "runTemplate"), "x", "undeclared id")},
 		)

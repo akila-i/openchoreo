@@ -84,9 +84,9 @@ func TestEnsure_CreatesLabeledNamespace(t *testing.T) {
 
 	got := getNamespace(t, c, "workflows-acme").Labels
 	want := map[string]string{
-		"openchoreo.dev/workflow-namespace": "true",
-		"openchoreo.dev/namespace":          "acme",
-		"openchoreo.dev/created-by":         "workflowrun-controller",
+		"openriti.dev/workflow-namespace": "true",
+		"openriti.dev/namespace":          "acme",
+		"openriti.dev/created-by":         "workflowrun-controller",
 	}
 	for k, v := range want {
 		if got[k] != v {
@@ -105,13 +105,13 @@ func TestEnsure_LabelsExistingNamespace(t *testing.T) {
 	}
 
 	got := getNamespace(t, c, "openchoreo-kv-acme").Labels
-	if got["openchoreo.dev/kv-namespace"] != "true" || got["openchoreo.dev/namespace"] != "acme" {
+	if got["openriti.dev/kv-namespace"] != "true" || got["openriti.dev/namespace"] != "acme" {
 		t.Errorf("identifying labels not added: %v", got)
 	}
 	if got["team"] != "payments" {
 		t.Errorf("existing label dropped: %v", got)
 	}
-	if _, ok := got["openchoreo.dev/created-by"]; ok {
+	if _, ok := got["openriti.dev/created-by"]; ok {
 		t.Errorf("created-by recorded on a namespace this caller did not create: %v", got)
 	}
 }
@@ -183,7 +183,7 @@ func TestDeleteForNamespace(t *testing.T) {
 		namespace(KV.Name("other"), KV.Labels("other")),
 		namespace(Workflow.Name("other"), Workflow.Labels("other")),
 		// Environment namespaces carry the namespace label too.
-		namespace("dp-acme-proj-dev-1234", map[string]string{"openchoreo.dev/namespace": "acme"}),
+		namespace("dp-acme-proj-dev-1234", map[string]string{"openriti.dev/namespace": "acme"}),
 		// An unlabeled plane namespace is left for the cleanup script.
 		namespace(Workflow.Name("legacy"), nil),
 	).Build()

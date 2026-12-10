@@ -42,7 +42,7 @@ const (
 	resyncInterval = 10 * time.Minute
 	resyncJitter   = 2 * time.Minute
 	// AlertRuleCleanupFinalizer is used to ensure alert rules are deleted from the backend before the CR is removed
-	AlertRuleCleanupFinalizer = "openchoreo.dev/alertrule-cleanup"
+	AlertRuleCleanupFinalizer = "openriti.dev/alertrule-cleanup"
 )
 
 // alertRuleRequest is the payload sent to the observer v1alpha1 alerting API.
@@ -109,9 +109,9 @@ type Reconciler struct {
 	syncedGenerations sync.Map
 }
 
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=observabilityalertrules,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=observabilityalertrules/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=openchoreo.dev,resources=observabilityalertrules/finalizers,verbs=update
+// +kubebuilder:rbac:groups=openriti.dev,resources=observabilityalertrules,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=openriti.dev,resources=observabilityalertrules/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=openriti.dev,resources=observabilityalertrules/finalizers,verbs=update
 
 func (r *Reconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
 	logger := log.FromContext(ctx)
@@ -222,12 +222,12 @@ func (r *Reconciler) sync(ctx context.Context, alertRule *openchoreov1alpha1.Obs
 
 	// Phase and conditions.
 	switch {
-	case syncResp.Status == "synced" && latest.Labels[labels.LabelKeyReleaseLineUID] != "" && !syncResp.ReleaseLineApplied:
+	case syncResp.Status == "synced" && labels.Get(latest.Labels, labels.LabelKeyReleaseLineUID) != "" && !syncResp.ReleaseLineApplied:
 		latest.Status.Phase = openchoreov1alpha1.ObservabilityAlertRulePhaseReady
 		setStatusCondition(latest, metav1.ConditionTrue, "SyncSucceededForMainLine",
 			fmt.Sprintf("Alert rule %s %s in backend; the adapter cannot scope rules to a release line, "+
 				"so the rule evaluates the main line of component %s",
-				syncResp.RuleLogicalID, syncResp.Action, latest.Labels[labels.LabelKeyComponentName]))
+				syncResp.RuleLogicalID, syncResp.Action, labels.Get(latest.Labels, labels.LabelKeyComponentName)))
 	case syncResp.Status == "synced":
 		latest.Status.Phase = openchoreov1alpha1.ObservabilityAlertRulePhaseReady
 		setStatusCondition(latest, metav1.ConditionTrue, "SyncSucceeded",
@@ -400,9 +400,9 @@ func (r *Reconciler) callWriteEndpoint(ctx context.Context, method, url string, 
 func buildAlertRuleRequest(rule *openchoreov1alpha1.ObservabilityAlertRule) (*alertRuleRequest, error) {
 	spec := rule.Spec
 
-	componentUID := rule.Labels["openchoreo.dev/component-uid"]
-	projectUID := rule.Labels["openchoreo.dev/project-uid"]
-	environmentUID := rule.Labels["openchoreo.dev/environment-uid"]
+	componentUID := labels.Get(rule.Labels, labels.LabelKeyComponentUID)
+	projectUID := labels.Get(rule.Labels, labels.LabelKeyProjectUID)
+	environmentUID := labels.Get(rule.Labels, labels.LabelKeyEnvironmentUID)
 
 	if componentUID == "" {
 		return nil, fmt.Errorf("component UID is required")
@@ -426,7 +426,7 @@ func buildAlertRuleRequest(rule *openchoreov1alpha1.ObservabilityAlertRule) (*al
 			ComponentUID:   componentUID,
 			ProjectUID:     projectUID,
 			EnvironmentUID: environmentUID,
-			ReleaseLineUID: rule.Labels[labels.LabelKeyReleaseLineUID],
+			ReleaseLineUID: labels.Get(rule.Labels, labels.LabelKeyReleaseLineUID),
 		},
 		Source: alertRuleSource{
 			Type:   string(spec.Source.Type),

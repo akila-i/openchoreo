@@ -118,7 +118,7 @@ curl -s "$base_url/chat/completions" \
 Bind the outputs to environment variables in the workload. OpenAI SDKs read `OPENAI_BASE_URL` and `OPENAI_API_KEY` on their own:
 
 ```yaml
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Workload
 spec:
   dependencies:
@@ -141,7 +141,7 @@ Any server that serves the OpenAI chat completions API works, for example a vLLM
 Store a second key, for example `openai-api-key-production`, and name it in that environment's binding:
 
 ```yaml
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ResourceReleaseBinding
 metadata:
   name: external-llm-production

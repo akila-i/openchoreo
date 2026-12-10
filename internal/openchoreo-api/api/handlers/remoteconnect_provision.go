@@ -47,7 +47,7 @@ const (
 	// sniAnnotationKey holds each remote-agent Service's SNI host; the shared remote-connect
 	// SNI router reads it to route occ's connection to this agent. Must match the
 	// router's --sni-annotation (remoteagentrouter.DefaultSNIAnnotationKey).
-	sniAnnotationKey = "openchoreo.dev/remote-connect-sni"
+	sniAnnotationKey = "openriti.dev/remote-connect-sni"
 	// defaultSNISuffix is appended to the data-plane namespace to form an agent's SNI
 	// host when remote_connect.sni_suffix is unset.
 	defaultSNISuffix = "remote-connect"
@@ -55,16 +55,16 @@ const (
 	remoteAgentFieldOwner = "openchoreo-api-remote-connect"
 	// lastUsedAnnotation records the last time a resolve refreshed this remote-agent; the
 	// reaper deletes agents idle past the TTL.
-	lastUsedAnnotation = "openchoreo.dev/remote-connect-last-used"
+	lastUsedAnnotation = "openriti.dev/remote-connect-last-used"
 	// managedByLabelValue marks resources the remote-connect provisioner owns.
 	managedByLabelValue = "openchoreo-api-remote-connect"
 	// certValidity is the self-signed agent certificate lifetime.
 	certValidity = 90 * 24 * time.Hour
 	// certAnnotation carries the served cert's digest on the agent pod template.
-	certAnnotation = "openchoreo.dev/remote-connect-cert"
+	certAnnotation = "openriti.dev/remote-connect-cert"
 	// protocolAnnotation carries the tunnel wire-protocol version on the agent pod
 	// template, so a version bump rolls agents whose image tag did not change.
-	protocolAnnotation = "openchoreo.dev/remote-connect-protocol"
+	protocolAnnotation = "openriti.dev/remote-connect-protocol"
 	// certRenewBefore is how long before expiry a stored agent cert is reissued, so a
 	// long-lived agent never serves an expired one.
 	certRenewBefore = 30 * 24 * time.Hour
@@ -498,6 +498,8 @@ func (p *remoteAgentProvisioner) applyService(ctx context.Context, dpClient clie
 	meta := p.objectMeta(ns)
 	// The shared SNI router discovers this agent by this annotation.
 	meta.Annotations[sniAnnotationKey] = sni
+	// A data plane on an OpenChoreo release runs a router that reads the openchoreo.dev key.
+	meta.Annotations[labels.Legacy(sniAnnotationKey)] = sni
 	svc := &corev1.Service{
 		TypeMeta:   metav1.TypeMeta{APIVersion: "v1", Kind: "Service"},
 		ObjectMeta: meta,
@@ -553,13 +555,13 @@ func (p *remoteAgentProvisioner) objectMeta(ns string) metav1.ObjectMeta {
 
 // labelSet is applied to all provisioned resources and pods. The system-component
 // label admits the agent through per-component NetworkPolicies to reach dependency
-// services in other namespaces.
+// services in other namespaces; it carries both keys so policies of every label phase match.
 func (p *remoteAgentProvisioner) labelSet() map[string]string {
-	return map[string]string{
+	return labels.WithLegacy(map[string]string{
 		"app":                          remoteAgentName,
 		"app.kubernetes.io/managed-by": managedByLabelValue,
 		labels.LabelKeySystemComponent: remoteAgentName,
-	}
+	})
 }
 
 // generateSelfSignedCert produces a PEM cert/key pair with serverName as its SAN,

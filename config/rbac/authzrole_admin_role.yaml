@@ -14,13 +14,13 @@ metadata:
   name: authzrole-admin-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - authzroles
   verbs:
   - '*'
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - authzroles/status
   verbs:

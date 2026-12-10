@@ -30,7 +30,7 @@ func newServiceWithInterceptor(t *testing.T, funcs interceptor.Funcs) Service {
 }
 
 var invalidErr = apierrors.NewInvalid(
-	schema.GroupKind{Group: "openchoreo.dev", Kind: "ClusterProjectType"},
+	schema.GroupKind{Group: "openriti.dev", Kind: "ClusterProjectType"},
 	"bad", field.ErrorList{field.Invalid(field.NewPath("spec"), "x", "boom")},
 )
 

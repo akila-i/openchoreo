@@ -180,7 +180,7 @@ func (f *releaseFixture) object(name string) *unstructured.Unstructured {
 			"condition": map[string]any{"window": "5m", "interval": "1m", "operator": "gt", "threshold": int64(1)},
 			"actions":   map[string]any{"notifications": map[string]any{"channels": []any{"default"}}},
 		}}}
-		obj.SetAPIVersion("openchoreo.dev/v1alpha1")
+		obj.SetAPIVersion("openriti.dev/v1alpha1")
 		obj.SetKind("ObservabilityAlertRule")
 	}
 	obj.SetNamespace(f.own)

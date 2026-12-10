@@ -1,6 +1,6 @@
 ---
 # Example email Notification Channel for development environment
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ObservabilityAlertsNotificationChannel
 metadata:
   name: email-notification-channel-development
@@ -52,7 +52,7 @@ spec:
 
 ---
 # Example webhook Notification Channel for development environment
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: ObservabilityAlertsNotificationChannel
 metadata:
   name: webhook-notification-channel-development

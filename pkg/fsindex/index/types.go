@@ -11,6 +11,8 @@ import (
 type ResourceEntry struct {
 	Resource *unstructured.Unstructured
 	FilePath string
+	// Warnings describe what was translated in a resource written for OpenChoreo.
+	Warnings []string
 }
 
 // Name returns the resource name

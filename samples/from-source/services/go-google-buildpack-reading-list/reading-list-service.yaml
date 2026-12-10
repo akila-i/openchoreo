@@ -1,4 +1,4 @@
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Component
 metadata:
   name: reading-list-service
@@ -24,13 +24,13 @@ spec:
         appPath: "/service-go-reading-list"
 
 ---
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: WorkflowRun
 metadata:
   name: reading-list-service-build-01
   labels:
-    openchoreo.dev/project: "default"
-    openchoreo.dev/component: "reading-list-service"
+    openriti.dev/project: "default"
+    openriti.dev/component: "reading-list-service"
 spec:
   workflow:
     kind: ClusterWorkflow

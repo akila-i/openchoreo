@@ -24,7 +24,7 @@ import (
 const (
 	// ResourceReleaseBindingFinalizer gates cleanup of the underlying
 	// RenderedRelease on the binding's effective retainPolicy.
-	ResourceReleaseBindingFinalizer = "openchoreo.dev/resourcereleasebinding-cleanup"
+	ResourceReleaseBindingFinalizer = "openriti.dev/resourcereleasebinding-cleanup"
 
 	// requeueWaitForChild is how long we wait between reconciles while the
 	// owned RenderedRelease is being torn down. Mirrors the Resource

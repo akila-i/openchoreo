@@ -37,8 +37,8 @@ func TestCreateEnvironment(t *testing.T) {
 		displayName := "Dev"
 		description := "dev environment"
 		annotations := map[string]string{
-			"openchoreo.dev/display-name": displayName,
-			"openchoreo.dev/description":  description,
+			"openriti.dev/display-name": displayName,
+			"openriti.dev/description":  description,
 		}
 		envSvc.EXPECT().
 			CreateEnvironment(mock.Anything, testNS, mock.MatchedBy(func(e *openchoreov1alpha1.Environment) bool {
@@ -46,8 +46,8 @@ func TestCreateEnvironment(t *testing.T) {
 					e.Spec.IsProduction == true &&
 					e.Spec.DataPlaneRef != nil &&
 					e.Spec.DataPlaneRef.Name == dpName &&
-					e.Annotations["openchoreo.dev/display-name"] == displayName &&
-					e.Annotations["openchoreo.dev/description"] == description
+					e.Annotations["openriti.dev/display-name"] == displayName &&
+					e.Annotations["openriti.dev/description"] == description
 			})).
 			Return(makeEnv(), nil)
 
@@ -72,13 +72,13 @@ func TestCreateEnvironment(t *testing.T) {
 	t.Run("empty annotation values are cleaned up", func(t *testing.T) {
 		envSvc := environmentmocks.NewMockService(t)
 		annotations := map[string]string{
-			"openchoreo.dev/display-name": "",
-			"openchoreo.dev/description":  "",
+			"openriti.dev/display-name": "",
+			"openriti.dev/description":  "",
 		}
 		envSvc.EXPECT().
 			CreateEnvironment(mock.Anything, testNS, mock.MatchedBy(func(e *openchoreov1alpha1.Environment) bool {
-				_, hasDisplay := e.Annotations["openchoreo.dev/display-name"]
-				_, hasDesc := e.Annotations["openchoreo.dev/description"]
+				_, hasDisplay := e.Annotations["openriti.dev/display-name"]
+				_, hasDesc := e.Annotations["openriti.dev/description"]
 				return !hasDisplay && !hasDesc
 			})).
 			Return(makeEnv(), nil)

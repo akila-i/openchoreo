@@ -304,7 +304,7 @@ func TestFindReleaseLineCollision(t *testing.T) {
 			manifest("Deployment", "apps/v1", "comp-main"), manifest("Service", "v1", "comp")),
 		renderedRelease("other-main-staging", "other", manifest("Service", "v1", "shared")),
 		releaseOn(openchoreov1alpha1.TargetPlaneObservabilityPlane, "comp-main-staging-observability", testComponentName,
-			manifest("ObservabilityAlertRule", "openchoreo.dev/v1alpha1", "comp-high-error-rate")),
+			manifest("ObservabilityAlertRule", "openriti.dev/v1alpha1", "comp-high-error-rate")),
 	).Build()}
 
 	rb := makeValidReleaseBinding(testProjectName, testComponentName)
@@ -333,11 +333,11 @@ func TestFindReleaseLineCollision(t *testing.T) {
 	})
 
 	t.Run("observability plane", func(t *testing.T) {
-		alert := manifest("ObservabilityAlertRule", "openchoreo.dev/v1alpha1", "comp-high-error-rate")
+		alert := manifest("ObservabilityAlertRule", "openriti.dev/v1alpha1", "comp-high-error-rate")
 		msg, err := r.findReleaseLineCollision(context.Background(), rb, own+"-observability",
 			openchoreov1alpha1.TargetPlaneObservabilityPlane, []openchoreov1alpha1.RenderedManifest{alert})
 		require.NoError(t, err)
-		assert.Contains(t, msg, "ObservabilityAlertRule.openchoreo.dev dp-ns/comp-high-error-rate")
+		assert.Contains(t, msg, "ObservabilityAlertRule.openriti.dev dp-ns/comp-high-error-rate")
 		assert.Contains(t, msg, `"comp-main-staging-observability"`)
 
 		msg, err = r.findReleaseLineCollision(context.Background(), rb, own,

@@ -12,7 +12,9 @@
           },
           "default": {
             "openchoreo.dev/plane": "workflowplane",
-            "openchoreo.dev/plane-id": "default"
+            "openchoreo.dev/plane-id": "default",
+            "openriti.dev/plane": "workflowplane",
+            "openriti.dev/plane-id": "default"
           },
           "description": "Labels applied to all Argo Workflows resources, pod templates included.\nCarries platform identity for system-component observability.\n\nSubchart values are not templated, therefore plane-id should be repeated\nhere to match clusterAgent.planeID. The chart fails the render when both\nare set and disagree.\n\nA release upgraded with --reuse-values keeps its old commonLabels map and\nnever gains keys the chart added later, so the check is skipped rather\nthan blocking the upgrade. Such a release renders Argo pods without a\nplane-id; set this label explicitly to restore their attribution.\n",
           "required": [],

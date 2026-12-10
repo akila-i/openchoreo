@@ -62,7 +62,7 @@ func TestPlatformLogsService_QueryPlatformLogs(t *testing.T) {
 	svc := NewPlatformLogsService(adapter, testLogger())
 	resp, err := svc.QueryPlatformLogs(context.Background(), &types.PlatformLogsQueryRequest{
 		Namespaces: []string{"openchoreo-control-plane"},
-		Labels:     map[string]string{"openchoreo.dev/plane": "controlplane"},
+		Labels:     map[string]string{"openriti.dev/plane": "controlplane"},
 		StartTime:  "2026-08-14T16:30:00Z",
 		EndTime:    "2026-08-14T17:30:00Z",
 		Limit:      100,
@@ -71,7 +71,7 @@ func TestPlatformLogsService_QueryPlatformLogs(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, []string{"openchoreo-control-plane"}, adapter.got.Namespaces)
-	assert.Equal(t, map[string]string{"openchoreo.dev/plane": "controlplane"}, adapter.got.Labels)
+	assert.Equal(t, map[string]string{"openriti.dev/plane": "controlplane"}, adapter.got.Labels)
 	assert.Equal(t, time.Date(2026, 8, 14, 16, 30, 0, 0, time.UTC), adapter.got.StartTime)
 
 	require.Len(t, resp.Logs, 1)
@@ -136,7 +136,7 @@ func filterValuesRequest() *types.PlatformLogFilterValuesRequest {
 		Query: types.PlatformLogsQueryRequest{
 			Namespaces: []string{"openchoreo-control-plane"},
 			PodNames:   []string{"already-selected"},
-			Labels:     map[string]string{"openchoreo.dev/plane": "controlplane"},
+			Labels:     map[string]string{"openriti.dev/plane": "controlplane"},
 			StartTime:  "2026-08-14T16:30:00Z",
 			EndTime:    "2026-08-14T17:30:00Z",
 		},
@@ -167,7 +167,7 @@ func TestPlatformLogsService_FilterValues_Query(t *testing.T) {
 	assert.Equal(t, 100, adapter.gotFilterValues.MaxValues)
 	assert.Equal(t, time.Date(2026, 8, 14, 16, 30, 0, 0, time.UTC), adapter.gotFilterValues.Query.StartTime)
 	assert.Equal(t, []string{"openchoreo-control-plane"}, adapter.gotFilterValues.Query.Namespaces)
-	assert.Equal(t, map[string]string{"openchoreo.dev/plane": "controlplane"}, adapter.gotFilterValues.Query.Labels)
+	assert.Equal(t, map[string]string{"openriti.dev/plane": "controlplane"}, adapter.gotFilterValues.Query.Labels)
 
 	assert.Equal(t, "podName", resp.Filter)
 	require.Len(t, resp.Values, 2)

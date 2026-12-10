@@ -65,7 +65,7 @@ type MetadataContext struct {
 	ComponentLineName string `json:"componentLineName"`
 
 	// Labels are common labels to add to all resources.
-	// Example: {"openchoreo.dev/component": "my-service", ...}
+	// Example: {"openriti.dev/component": "my-service", ...}
 	Labels map[string]string `json:"labels" validate:"required"`
 
 	// Annotations are common annotations to add to all resources.
@@ -74,13 +74,13 @@ type MetadataContext struct {
 	// PodSelectors are platform-injected selectors for pod identity.
 	// Used in Deployment selectors, Service selectors, etc.
 	// Example: {
-	//   "openchoreo.dev/namespace": "dp-acme-corp-payment-dev-x1y2z3w4",
-	//   "openchoreo.dev/project": "acme-corp",
-	//   "openchoreo.dev/component": "payment",
-	//   "openchoreo.dev/environment": "dev",
-	//   "openchoreo.dev/component-uid": "abc123",
-	//   "openchoreo.dev/environment-uid": "dev",
-	//   "openchoreo.dev/project-uid": "xyz789",
+	//   "openriti.dev/namespace": "dp-acme-corp-payment-dev-x1y2z3w4",
+	//   "openriti.dev/project": "acme-corp",
+	//   "openriti.dev/component": "payment",
+	//   "openriti.dev/environment": "dev",
+	//   "openriti.dev/component-uid": "abc123",
+	//   "openriti.dev/environment-uid": "dev",
+	//   "openriti.dev/project-uid": "xyz789",
 	// }
 	PodSelectors map[string]string `json:"podSelectors" validate:"required,min=1"`
 }

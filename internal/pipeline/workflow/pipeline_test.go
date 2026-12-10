@@ -1205,9 +1205,9 @@ func TestPipeline_Render_ExternalRefVariables(t *testing.T) {
 					Name:      "test-run",
 					Namespace: "default",
 					Labels: map[string]string{
-						"openchoreo.dev/project":   "my-project",
-						"openchoreo.dev/component": "my-component",
-						"custom-label":             "custom-value",
+						"openriti.dev/project":   "my-project",
+						"openriti.dev/component": "my-component",
+						"custom-label":           "custom-value",
 					},
 				},
 				Spec: v1alpha1.WorkflowRunSpec{
@@ -1225,10 +1225,10 @@ func TestPipeline_Render_ExternalRefVariables(t *testing.T) {
 							"name": "labels-test",
 						},
 						"data": map[string]interface{}{
-							"project":    "${metadata.labels['openchoreo.dev/project']}",
-							"component":  "${metadata.labels['openchoreo.dev/component']}",
+							"project":    "${metadata.labels['openriti.dev/project']}",
+							"component":  "${metadata.labels['openriti.dev/component']}",
 							"custom":     "${metadata.labels['custom-label']}",
-							"image-name": "${metadata.labels['openchoreo.dev/project']}-${metadata.labels['openchoreo.dev/component']}",
+							"image-name": "${metadata.labels['openriti.dev/project']}-${metadata.labels['openriti.dev/component']}",
 						},
 					}),
 				},
@@ -1237,9 +1237,9 @@ func TestPipeline_Render_ExternalRefVariables(t *testing.T) {
 				NamespaceName:   "test-namespace",
 				WorkflowRunName: "test-run",
 				Labels: map[string]string{
-					"openchoreo.dev/project":   "my-project",
-					"openchoreo.dev/component": "my-component",
-					"custom-label":             "custom-value",
+					"openriti.dev/project":   "my-project",
+					"openriti.dev/component": "my-component",
+					"custom-label":           "custom-value",
 				},
 			},
 		}

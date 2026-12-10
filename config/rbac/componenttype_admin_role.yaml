@@ -14,13 +14,13 @@ metadata:
   name: componenttype-admin-role
 rules:
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - componenttypes
   verbs:
   - '*'
 - apiGroups:
-  - openchoreo.dev
+  - openriti.dev
   resources:
   - componenttypes/status
   verbs:

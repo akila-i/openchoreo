@@ -274,7 +274,7 @@ kind: Namespace
 metadata:
   name: %s
   labels:
-    openchoreo.dev/e2e-managed: "true"
+    openriti.dev/e2e-managed: "true"
 `, namespace)
 }
 

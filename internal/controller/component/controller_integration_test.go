@@ -1392,12 +1392,12 @@ var _ = Describe("Component Controller — AutoDeploy webhook rejection", func()
 				}
 			},
 			Entry("Invalid error (permanent)", k8serrors.NewInvalid(
-				schema.GroupKind{Group: "openchoreo.dev", Kind: "ComponentRelease"},
+				schema.GroupKind{Group: "openriti.dev", Kind: "ComponentRelease"},
 				"test",
 				field.ErrorList{field.Invalid(field.NewPath("spec"), nil, "simulated webhook rejection")},
 			), false),
 			Entry("Forbidden error (retryable)", k8serrors.NewForbidden(
-				schema.GroupResource{Group: "openchoreo.dev", Resource: "ComponentRelease"},
+				schema.GroupResource{Group: "openriti.dev", Resource: "ComponentRelease"},
 				"test",
 				errors.New("simulated forbidden"),
 			), true),
