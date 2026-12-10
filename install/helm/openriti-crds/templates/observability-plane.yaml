@@ -1,0 +1,6 @@
+{{- if .Values.observabilityPlane.enabled }}
+{{- range $path, $_ := .Files.Glob "files/observability-plane/*.yaml" }}
+---
+{{ $.Files.Get $path }}
+{{- end }}
+{{- end }}

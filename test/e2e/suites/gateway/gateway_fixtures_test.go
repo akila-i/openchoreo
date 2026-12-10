@@ -29,7 +29,7 @@ const (
 	testerLabel     = "app=gw-tester"
 	testerContainer = "tester"
 
-	gwDefaultNS    = "openchoreo-data-plane"
+	gwDefaultNS    = "openriti-data-plane"
 	gwInternalName = "gateway-internal"
 
 	// Staging environment gateway override.

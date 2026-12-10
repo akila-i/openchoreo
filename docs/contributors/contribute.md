@@ -92,8 +92,8 @@ This will create the cluster, build all components, load images, and install Ope
 
    Or check individual plane pods:
    ```sh
-   kubectl --context k3d-openchoreo-dev get pods -n openchoreo-control-plane
-   kubectl --context k3d-openchoreo-dev get pods -n openchoreo-data-plane
+   kubectl --context k3d-openchoreo-dev get pods -n openriti-control-plane
+   kubectl --context k3d-openchoreo-dev get pods -n openriti-data-plane
    ```
 
 7. Run controller manager locally (for development):
@@ -102,7 +102,7 @@ This will create the cluster, build all components, load images, and install Ope
 
    - First, scale down the existing controller deployment:
    ```sh
-   kubectl --context k3d-openchoreo-dev -n openchoreo-control-plane scale deployment openchoreo-controller-manager --replicas=0
+   kubectl --context k3d-openchoreo-dev -n openriti-control-plane scale deployment openriti-controller-manager --replicas=0
    ```
 
    - Then, run the manager with webhooks disabled:
@@ -115,11 +115,11 @@ This will create the cluster, build all components, load images, and install Ope
 
 ### Component-Specific Operations
 
-- Build specific component: `make k3d.build.<component>` (controller, openchoreo-api, observer)
-- Load specific component: `make k3d.load.<component>` (controller, openchoreo-api, observer)
+- Build specific component: `make k3d.build.<component>` (controller, openriti-api, observer)
+- Load specific component: `make k3d.load.<component>` (controller, openriti-api, observer)
 - Update specific component: `make k3d.update.<component>` (rebuild, load, and restart)
 - Upgrade specific plane: `make k3d.upgrade.<plane>` (control-plane, data-plane, workflow-plane, observability-plane)
-- View logs: `make k3d.logs.<component>` (controller, openchoreo-api, observer)
+- View logs: `make k3d.logs.<component>` (controller, openriti-api, observer)
 
 ### Cleanup
 

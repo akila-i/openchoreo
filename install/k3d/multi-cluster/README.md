@@ -79,11 +79,11 @@ kubectl --context k3d-openchoreo-cp wait --for=condition=Available deployment/ce
 
 # kgateway
 helm upgrade --install kgateway-crds oci://cr.kgateway.dev/kgateway-dev/charts/kgateway-crds \
-  --create-namespace --namespace openchoreo-control-plane --kube-context k3d-openchoreo-cp \
+  --create-namespace --namespace openriti-control-plane --kube-context k3d-openchoreo-cp \
   --version "$KGATEWAY_VERSION"
 
 helm upgrade --install kgateway oci://cr.kgateway.dev/kgateway-dev/charts/kgateway \
-  --namespace openchoreo-control-plane --create-namespace --kube-context k3d-openchoreo-cp \
+  --namespace openriti-control-plane --create-namespace --kube-context k3d-openchoreo-cp \
   --version "$KGATEWAY_VERSION"
 ```
 
@@ -111,11 +111,11 @@ kubectl apply --context k3d-openchoreo-cp -f install/k3d/common/coredns-custom.y
 ### Backstage Secrets
 
 ```bash
-kubectl --context k3d-openchoreo-cp create namespace openchoreo-control-plane \
+kubectl --context k3d-openchoreo-cp create namespace openriti-control-plane \
   --dry-run=client -o yaml | kubectl --context k3d-openchoreo-cp apply -f -
 
 kubectl --context k3d-openchoreo-cp create secret generic backstage-secrets \
-  -n openchoreo-control-plane \
+  -n openriti-control-plane \
   --from-literal=backend-secret="$(head -c 32 /dev/urandom | base64)" \
   --from-literal=client-secret="backstage-portal-secret" \
   --from-literal=jenkins-api-key="placeholder-not-in-use" \
@@ -123,12 +123,24 @@ kubectl --context k3d-openchoreo-cp create secret generic backstage-secrets \
   --from-literal=github-oauth-client-secret="placeholder-not-in-use"
 ```
 
+### Install the CRDs
+
+The OpenRiti CRDs ship in a chart of their own, so that `helm upgrade` updates them. The control plane cluster needs all of them but the alert rule CRD, which belongs to the observability plane.
+
+```bash
+helm upgrade --install openriti-crds install/helm/openriti-crds \
+  --kube-context k3d-openchoreo-cp \
+  --namespace openriti-control-plane \
+  --create-namespace \
+  --set observabilityPlane.enabled=false
+```
+
 ### Install Control Plane
 
 ```bash
-helm upgrade --install openchoreo-control-plane install/helm/openchoreo-control-plane \
+helm upgrade --install openriti-control-plane install/helm/openriti-control-plane \
   --kube-context k3d-openchoreo-cp \
-  --namespace openchoreo-control-plane \
+  --namespace openriti-control-plane \
   --create-namespace \
   --values install/k3d/multi-cluster/values-cp.yaml
 ```
@@ -139,7 +151,7 @@ Without them you get a Backstage deployment that waits forever for the secret th
 step told you to skip, and an event forwarder whose only default subscriber is gone.
 
 ```bash
-kubectl --context k3d-openchoreo-cp wait -n openchoreo-control-plane \
+kubectl --context k3d-openchoreo-cp wait -n openriti-control-plane \
   --for=condition=available --timeout=300s deployment --all
 ```
 
@@ -190,11 +202,11 @@ kubectl --context k3d-openchoreo-dp wait --for=condition=Available deployment/ex
 
 # kgateway
 helm upgrade --install kgateway-crds oci://cr.kgateway.dev/kgateway-dev/charts/kgateway-crds \
-  --create-namespace --namespace openchoreo-data-plane --kube-context k3d-openchoreo-dp \
+  --create-namespace --namespace openriti-data-plane --kube-context k3d-openchoreo-dp \
   --version "$KGATEWAY_VERSION"
 
 helm upgrade --install kgateway oci://cr.kgateway.dev/kgateway-dev/charts/kgateway \
-  --namespace openchoreo-data-plane --create-namespace --kube-context k3d-openchoreo-dp \
+  --namespace openriti-data-plane --create-namespace --kube-context k3d-openchoreo-dp \
   --version "$KGATEWAY_VERSION"
 ```
 
@@ -203,17 +215,17 @@ helm upgrade --install kgateway oci://cr.kgateway.dev/kgateway-dev/charts/kgatew
 ```bash
 kubectl apply --context k3d-openchoreo-dp -f install/k3d/common/coredns-custom.yaml
 
-kubectl --context k3d-openchoreo-dp create namespace openchoreo-data-plane \
+kubectl --context k3d-openchoreo-dp create namespace openriti-data-plane \
   --dry-run=client -o yaml | kubectl --context k3d-openchoreo-dp apply -f -
 
 # Copy cluster-gateway CA from control plane
 kubectl --context k3d-openchoreo-cp get secret cluster-gateway-ca \
-  -n openchoreo-control-plane \
+  -n openriti-control-plane \
   -o jsonpath='{.data.ca\.crt}' | base64 -d > /tmp/server-ca.crt
 
 kubectl --context k3d-openchoreo-dp create configmap cluster-gateway-ca \
   --from-file=ca.crt=/tmp/server-ca.crt \
-  -n openchoreo-data-plane \
+  -n openriti-data-plane \
   --dry-run=client -o yaml | kubectl --context k3d-openchoreo-dp apply -f -
 ```
 
@@ -232,16 +244,16 @@ To use a different secret backend, skip this and create your own `ClusterSecretS
 ### Install Data Plane
 
 ```bash
-helm upgrade --install openchoreo-data-plane install/helm/openchoreo-data-plane \
+helm upgrade --install openriti-data-plane install/helm/openriti-data-plane \
   --dependency-update \
   --kube-context k3d-openchoreo-dp \
-  --namespace openchoreo-data-plane \
+  --namespace openriti-data-plane \
   --create-namespace \
   --values install/k3d/multi-cluster/values-dp.yaml
 ```
 
 ```bash
-kubectl --context k3d-openchoreo-dp wait -n openchoreo-data-plane \
+kubectl --context k3d-openchoreo-dp wait -n openriti-data-plane \
   --for=condition=available --timeout=300s deployment --all
 ```
 
@@ -251,7 +263,7 @@ Local development tunnels (`occ remote`) need no extra steps — the k3d values 
 
 ```bash
 AGENT_CA=$(kubectl --context k3d-openchoreo-dp get secret cluster-agent-tls \
-  -n openchoreo-data-plane -o jsonpath='{.data.ca\.crt}' | base64 -d)
+  -n openriti-data-plane -o jsonpath='{.data.ca\.crt}' | base64 -d)
 
 kubectl --context k3d-openchoreo-cp apply -f - <<EOF
 apiVersion: openriti.dev/v1alpha1
@@ -274,7 +286,7 @@ $(echo "$AGENT_CA" | sed 's/^/        /')
           listenerName: http
           port: 19080
         name: gateway-default
-        namespace: openchoreo-data-plane
+        namespace: openriti-data-plane
 EOF
 ```
 
@@ -318,17 +330,17 @@ kubectl --context k3d-openchoreo-wp wait --for=condition=Available deployment/ex
 ```bash
 kubectl apply --context k3d-openchoreo-wp -f install/k3d/common/coredns-custom.yaml
 
-kubectl --context k3d-openchoreo-wp create namespace openchoreo-workflow-plane \
+kubectl --context k3d-openchoreo-wp create namespace openriti-workflow-plane \
   --dry-run=client -o yaml | kubectl --context k3d-openchoreo-wp apply -f -
 
 # Copy cluster-gateway CA from control plane
 kubectl --context k3d-openchoreo-cp get secret cluster-gateway-ca \
-  -n openchoreo-control-plane \
+  -n openriti-control-plane \
   -o jsonpath='{.data.ca\.crt}' | base64 -d > /tmp/server-ca.crt
 
 kubectl --context k3d-openchoreo-wp create configmap cluster-gateway-ca \
   --from-file=ca.crt=/tmp/server-ca.crt \
-  -n openchoreo-workflow-plane \
+  -n openriti-workflow-plane \
   --dry-run=client -o yaml | kubectl --context k3d-openchoreo-wp apply -f -
 ```
 
@@ -340,7 +352,7 @@ helm repo update
 
 helm install registry twuni/docker-registry \
   --kube-context k3d-openchoreo-wp \
-  --namespace openchoreo-workflow-plane \
+  --namespace openriti-workflow-plane \
   --create-namespace \
   --values install/k3d/multi-cluster/values-registry.yaml
 ```
@@ -348,10 +360,10 @@ helm install registry twuni/docker-registry \
 ### Install Workflow Plane
 
 ```bash
-helm upgrade --install openchoreo-workflow-plane install/helm/openchoreo-workflow-plane \
+helm upgrade --install openriti-workflow-plane install/helm/openriti-workflow-plane \
   --dependency-update \
   --kube-context k3d-openchoreo-wp \
-  --namespace openchoreo-workflow-plane \
+  --namespace openriti-workflow-plane \
   --values install/k3d/multi-cluster/values-wp.yaml
 ```
 
@@ -380,7 +392,7 @@ kubectl --context k3d-openchoreo-wp apply -f install/k3d/common/push-buildpack-c
 
 ```bash
 AGENT_CA=$(kubectl --context k3d-openchoreo-wp get secret cluster-agent-tls \
-  -n openchoreo-workflow-plane -o jsonpath='{.data.ca\.crt}' | base64 -d)
+  -n openriti-workflow-plane -o jsonpath='{.data.ca\.crt}' | base64 -d)
 
 kubectl --context k3d-openchoreo-cp apply -f - <<EOF
 apiVersion: openriti.dev/v1alpha1
@@ -440,11 +452,11 @@ kubectl apply --context k3d-openchoreo-op --server-side \
 
 # kgateway
 helm upgrade --install kgateway-crds oci://cr.kgateway.dev/kgateway-dev/charts/kgateway-crds \
-  --create-namespace --namespace openchoreo-observability-plane --kube-context k3d-openchoreo-op \
+  --create-namespace --namespace openriti-observability-plane --kube-context k3d-openchoreo-op \
   --version "$KGATEWAY_VERSION"
 
 helm upgrade --install kgateway oci://cr.kgateway.dev/kgateway-dev/charts/kgateway \
-  --namespace openchoreo-observability-plane --create-namespace --kube-context k3d-openchoreo-op \
+  --namespace openriti-observability-plane --create-namespace --kube-context k3d-openchoreo-op \
   --version "$KGATEWAY_VERSION"
 
 # cert-manager
@@ -476,17 +488,17 @@ kubectl --context k3d-openchoreo-op wait --for=condition=Available deployment/ex
 ```bash
 kubectl apply --context k3d-openchoreo-op -f install/k3d/common/coredns-custom.yaml
 
-kubectl --context k3d-openchoreo-op create namespace openchoreo-observability-plane \
+kubectl --context k3d-openchoreo-op create namespace openriti-observability-plane \
   --dry-run=client -o yaml | kubectl --context k3d-openchoreo-op apply -f -
 
 # Copy cluster-gateway CA from control plane
 kubectl --context k3d-openchoreo-cp get secret cluster-gateway-ca \
-  -n openchoreo-control-plane \
+  -n openriti-control-plane \
   -o jsonpath='{.data.ca\.crt}' | base64 -d > /tmp/server-ca.crt
 
 kubectl --context k3d-openchoreo-op create configmap cluster-gateway-ca \
   --from-file=ca.crt=/tmp/server-ca.crt \
-  -n openchoreo-observability-plane \
+  -n openriti-observability-plane \
   --dry-run=client -o yaml | kubectl --context k3d-openchoreo-op apply -f -
 ```
 
@@ -510,7 +522,7 @@ apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: observer-secret
-  namespace: openchoreo-observability-plane
+  namespace: openriti-observability-plane
 spec:
   refreshInterval: 1h
   secretStoreRef:
@@ -525,23 +537,33 @@ spec:
       property: value
 EOF
 
-kubectl --context k3d-openchoreo-op wait -n openchoreo-observability-plane \
+kubectl --context k3d-openchoreo-op wait -n openriti-observability-plane \
   --for=condition=Ready externalsecret/observer-secret --timeout=60s
 ```
 
 ### Install Observability Plane
 
+The observability plane cluster needs the alert rule CRD only:
+
 ```bash
-helm upgrade --install openchoreo-observability-plane install/helm/openchoreo-observability-plane \
+helm upgrade --install openriti-crds install/helm/openriti-crds \
+  --kube-context k3d-openchoreo-op \
+  --namespace openriti-observability-plane \
+  --create-namespace \
+  --set controlPlane.enabled=false
+```
+
+```bash
+helm upgrade --install openriti-observability-plane install/helm/openriti-observability-plane \
   --dependency-update \
   --kube-context k3d-openchoreo-op \
-  --namespace openchoreo-observability-plane \
+  --namespace openriti-observability-plane \
   --create-namespace \
   --values install/k3d/multi-cluster/values-op.yaml
 ```
 
 ```bash
-kubectl --context k3d-openchoreo-op wait -n openchoreo-observability-plane \
+kubectl --context k3d-openchoreo-op wait -n openriti-observability-plane \
   --for=condition=available --timeout=600s deployment --all
 ```
 
@@ -560,7 +582,7 @@ apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: opensearch-admin-credentials
-  namespace: openchoreo-observability-plane
+  namespace: openriti-observability-plane
 spec:
   refreshInterval: 1h
   secretStoreRef:
@@ -582,7 +604,7 @@ apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: opensearch-traces-users
-  namespace: openchoreo-observability-plane
+  namespace: openriti-observability-plane
 spec:
   refreshInterval: 1h
   secretStoreRef:
@@ -602,10 +624,10 @@ spec:
 EOF
 ```
 
-Create the `openchoreo-observability-plane` namespace and `opensearch-admin-credentials` secret in the data plane cluster:
+Create the `openriti-observability-plane` namespace and `opensearch-admin-credentials` secret in the data plane cluster:
 
 ```bash
-kubectl --context k3d-openchoreo-dp create namespace openchoreo-observability-plane \
+kubectl --context k3d-openchoreo-dp create namespace openriti-observability-plane \
   --dry-run=client -o yaml | kubectl --context k3d-openchoreo-dp apply -f -
 
 kubectl --context k3d-openchoreo-dp apply -f - <<EOF
@@ -613,7 +635,7 @@ apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: opensearch-admin-credentials
-  namespace: openchoreo-observability-plane
+  namespace: openriti-observability-plane
 spec:
   refreshInterval: 1h
   secretStoreRef:
@@ -638,11 +660,11 @@ If the workflow plane is installed, create the namespace and secret there too:
 > **Note:** The workflow plane does not have a `ClusterSecretStore`, so the secret is created directly.
 
 ```bash
-kubectl --context k3d-openchoreo-wp create namespace openchoreo-observability-plane \
+kubectl --context k3d-openchoreo-wp create namespace openriti-observability-plane \
   --dry-run=client -o yaml | kubectl --context k3d-openchoreo-wp apply -f -
 
 kubectl --context k3d-openchoreo-wp create secret generic opensearch-admin-credentials \
-  -n openchoreo-observability-plane \
+  -n openriti-observability-plane \
   --from-literal=username=admin \
   --from-literal=password=ThisIsTheOpenSearchPassword1
 ```
@@ -657,7 +679,7 @@ helm repo update
 helm upgrade --install opensearch-operator opensearch-operator/opensearch-operator \
   --kube-context k3d-openchoreo-op \
   --create-namespace \
-  --namespace openchoreo-observability-plane \
+  --namespace openriti-observability-plane \
   --version "$OPENSEARCH_OPERATOR_VERSION" \
   --set kubeRbacProxy.image.repository=quay.io/brancz/kube-rbac-proxy \
   --set kubeRbacProxy.image.tag=v0.15.0
@@ -670,11 +692,13 @@ helm upgrade --install observability-logs-opensearch \
   oci://cr.openchoreo.dev/openchoreo/helm-charts/observability-logs-opensearch \
   --kube-context k3d-openchoreo-op \
   --create-namespace \
-  --namespace openchoreo-observability-plane \
+  --namespace openriti-observability-plane \
   --version "$LOGS_OPENSEARCH_VERSION" \
   --set openSearchSetup.openSearchSecretName="opensearch-admin-credentials" \
   --set openSearchCluster.credentialsSecretName="opensearch-admin-credentials" \
   --set adapter.openSearchSecretName="opensearch-admin-credentials" \
+  --set adapter.observerUrl=http://observer-internal.openriti-observability-plane:8081 \
+  --set openSearchSetup.alertingWebhookUrl=http://observer-internal.openriti-observability-plane:8081/api/v1alpha1/alerts/webhook \
   --set openSearch.enabled=false \
   --set openSearchCluster.enabled=true
 ```
@@ -686,7 +710,7 @@ helm upgrade --install observability-logs-opensearch \
   oci://cr.openchoreo.dev/openchoreo/helm-charts/observability-logs-opensearch \
   --kube-context k3d-openchoreo-dp \
   --create-namespace \
-  --namespace openchoreo-observability-plane \
+  --namespace openriti-observability-plane \
   --version "$LOGS_OPENSEARCH_VERSION" \
   --set openSearch.enabled=false \
   --set openSearchCluster.enabled=false \
@@ -706,7 +730,7 @@ helm upgrade --install observability-logs-opensearch \
   oci://cr.openchoreo.dev/openchoreo/helm-charts/observability-logs-opensearch \
   --kube-context k3d-openchoreo-wp \
   --create-namespace \
-  --namespace openchoreo-observability-plane \
+  --namespace openriti-observability-plane \
   --version "$LOGS_OPENSEARCH_VERSION" \
   --set openSearch.enabled=false \
   --set openSearchCluster.enabled=false \
@@ -726,7 +750,7 @@ helm upgrade --install observability-events-otel-collector \
   oci://cr.openchoreo.dev/openchoreo/helm-charts/observability-events-otel-collector \
   --kube-context k3d-openchoreo-dp \
   --create-namespace \
-  --namespace openchoreo-observability-plane \
+  --namespace openriti-observability-plane \
   --version "$EVENTS_OTEL_COLLECTOR_VERSION" \
   -f - <<'EOF'
 collector:
@@ -771,7 +795,7 @@ helm upgrade --install observability-events-otel-collector \
   oci://cr.openchoreo.dev/openchoreo/helm-charts/observability-events-otel-collector \
   --kube-context k3d-openchoreo-wp \
   --create-namespace \
-  --namespace openchoreo-observability-plane \
+  --namespace openriti-observability-plane \
   --version "$EVENTS_OTEL_COLLECTOR_VERSION" \
   -f - <<'EOF'
 collector:
@@ -818,7 +842,7 @@ helm upgrade --install observability-traces-opensearch \
   oci://cr.openchoreo.dev/openchoreo/helm-charts/observability-tracing-opensearch \
   --kube-context k3d-openchoreo-op \
   --create-namespace \
-  --namespace openchoreo-observability-plane \
+  --namespace openriti-observability-plane \
   --version "$TRACES_OPENSEARCH_VERSION" \
   --set global.installationMode="multiClusterReceiver" \
   --set openSearch.enabled=false \
@@ -833,7 +857,7 @@ helm upgrade --install observability-tracing-opensearch \
   oci://cr.openchoreo.dev/openchoreo/helm-charts/observability-tracing-opensearch \
   --kube-context k3d-openchoreo-dp \
   --create-namespace \
-  --namespace openchoreo-observability-plane \
+  --namespace openriti-observability-plane \
   --version "$TRACES_OPENSEARCH_VERSION" \
   --set global.installationMode="multiClusterExporter" \
   --set openSearch.enabled=false \
@@ -854,7 +878,7 @@ helm upgrade --install observability-metrics-prometheus \
   oci://cr.openchoreo.dev/openchoreo/helm-charts/observability-metrics-prometheus \
   --kube-context k3d-openchoreo-op \
   --create-namespace \
-  --namespace openchoreo-observability-plane \
+  --namespace openriti-observability-plane \
   --version "$METRICS_PROMETHEUS_VERSION" \
   --set global.installationMode="multiClusterReceiver" \
   --set-json 'prometheusCustomizations.http.hostnames=["prometheus.observability.openchoreo.localhost", "host.k3d.internal"]'
@@ -867,7 +891,7 @@ helm upgrade --install observability-metrics-prometheus \
   oci://cr.openchoreo.dev/openchoreo/helm-charts/observability-metrics-prometheus \
   --kube-context k3d-openchoreo-dp \
   --create-namespace \
-  --namespace openchoreo-observability-plane \
+  --namespace openriti-observability-plane \
   --version "$METRICS_PROMETHEUS_VERSION" \
   --set global.installationMode="multiClusterExporter" \
   --set prometheusCustomizations.http.observabilityPlaneUrl=http://host.k3d.internal:11080/api/v1/write \
@@ -885,7 +909,7 @@ helm upgrade --install finops-opencost \
   oci://ghcr.io/openchoreo/helm-charts/finops-opencost \
   --kube-context k3d-openchoreo-op \
   --create-namespace \
-  --namespace openchoreo-observability-plane \
+  --namespace openriti-observability-plane \
   --version "$FINOPS_OPENCOST_VERSION"
 ```
 
@@ -893,7 +917,7 @@ helm upgrade --install finops-opencost \
 
 ```bash
 AGENT_CA=$(kubectl --context k3d-openchoreo-op get secret cluster-agent-tls \
-  -n openchoreo-observability-plane -o jsonpath='{.data.ca\.crt}' | base64 -d)
+  -n openriti-observability-plane -o jsonpath='{.data.ca\.crt}' | base64 -d)
 
 kubectl --context k3d-openchoreo-cp apply -f - <<EOF
 apiVersion: openriti.dev/v1alpha1
@@ -965,18 +989,18 @@ All ports are mapped 1:1 (host:container) unless noted.
 
 ```bash
 # All pods
-kubectl --context k3d-openchoreo-cp get pods -n openchoreo-control-plane
-kubectl --context k3d-openchoreo-dp get pods -n openchoreo-data-plane
-kubectl --context k3d-openchoreo-wp get pods -n openchoreo-workflow-plane
-kubectl --context k3d-openchoreo-op get pods -n openchoreo-observability-plane
+kubectl --context k3d-openchoreo-cp get pods -n openriti-control-plane
+kubectl --context k3d-openchoreo-dp get pods -n openriti-data-plane
+kubectl --context k3d-openchoreo-wp get pods -n openriti-workflow-plane
+kubectl --context k3d-openchoreo-op get pods -n openriti-observability-plane
 
 # Plane resources
 kubectl --context k3d-openchoreo-cp get clusterdataplane,clusterworkflowplane,clusterobservabilityplane
 
 # Agent connections
-kubectl --context k3d-openchoreo-dp logs -n openchoreo-data-plane -l app.kubernetes.io/component=cluster-agent --tail=5
-kubectl --context k3d-openchoreo-wp logs -n openchoreo-workflow-plane -l app.kubernetes.io/component=cluster-agent --tail=5
-kubectl --context k3d-openchoreo-op logs -n openchoreo-observability-plane -l app.kubernetes.io/component=cluster-agent --tail=5
+kubectl --context k3d-openchoreo-dp logs -n openriti-data-plane -l app.kubernetes.io/component=cluster-agent --tail=5
+kubectl --context k3d-openchoreo-wp logs -n openriti-workflow-plane -l app.kubernetes.io/component=cluster-agent --tail=5
+kubectl --context k3d-openchoreo-op logs -n openriti-observability-plane -l app.kubernetes.io/component=cluster-agent --tail=5
 ```
 
 ## Troubleshooting
@@ -986,7 +1010,7 @@ kubectl --context k3d-openchoreo-op logs -n openchoreo-observability-plane -l ap
 If Fluent Bit is shipping and `container-logs-*` is filling but Observer returns empty results, the index was likely created before `openSearchSetup` applied its template — so it has dynamic mappings that don't match what the adapter queries. Delete the index and let Fluent Bit recreate it:
 
 ```bash
-kubectl --context k3d-openchoreo-op exec -n openchoreo-observability-plane opensearch-master-0 \
+kubectl --context k3d-openchoreo-op exec -n openriti-observability-plane opensearch-master-0 \
   -- curl -ksu admin:ThisIsTheOpenSearchPassword1 \
   -X DELETE 'https://localhost:9200/container-logs-*'
 ```

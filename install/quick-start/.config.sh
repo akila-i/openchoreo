@@ -8,14 +8,14 @@ CLUSTER_NAME="openchoreo-quick-start"
 KUBECONFIG_PATH="$HOME/.kube/config"
 
 # Namespace definitions
-CONTROL_PLANE_NS="openchoreo-control-plane"
-DATA_PLANE_NS="openchoreo-data-plane"
-WORKFLOW_PLANE_NS="openchoreo-workflow-plane"
-OBSERVABILITY_NS="openchoreo-observability-plane"
+CONTROL_PLANE_NS="openriti-control-plane"
+DATA_PLANE_NS="openriti-data-plane"
+WORKFLOW_PLANE_NS="openriti-workflow-plane"
+OBSERVABILITY_NS="openriti-observability-plane"
 THUNDER_NS="thunder"
 
 # Helm repository
-HELM_REPO="${OPENCHOREO_HELM_REPO:-oci://cr.openchoreo.dev/openchoreo/helm-charts}"
+HELM_REPO="${OPENCHOREO_HELM_REPO:-oci://ghcr.io/openriti/helm-charts}"
 MODULES_HELM_REPO="${OPENCHOREO_MODULES_HELM_REPO:-oci://cr.openchoreo.dev/openchoreo/helm-charts}"
 
 # Cert-manager configuration

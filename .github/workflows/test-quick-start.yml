@@ -41,7 +41,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  QS_IMAGE: ${{ vars.QS_IMAGE || 'ghcr.io/openchoreo/quick-start' }}
+  QS_IMAGE: ${{ vars.QS_IMAGE || 'ghcr.io/openriti/quick-start' }}
   QS_CONTAINER: openchoreo-quick-start
 
 jobs:
@@ -147,7 +147,7 @@ jobs:
           docker exec -u openchoreo "${QS_CONTAINER}" bash -lc './check-status.sh' > _diagnostics/component-status.txt 2>&1 || true
           docker exec -u openchoreo "${QS_CONTAINER}" bash -lc 'kubectl get pods -A -o wide' > _diagnostics/pods.txt 2>&1 || true
           docker exec -u openchoreo "${QS_CONTAINER}" bash -lc 'kubectl get events -A --sort-by=.lastTimestamp' > _diagnostics/events.txt 2>&1 || true
-          for ns in openchoreo-control-plane openchoreo-data-plane openchoreo-workflow-plane openchoreo-observability-plane; do
+          for ns in openriti-control-plane openriti-data-plane openriti-workflow-plane openriti-observability-plane; do
             docker exec -u openchoreo "${QS_CONTAINER}" bash -lc "kubectl describe pods -n ${ns}" > "_diagnostics/describe-${ns}.txt" 2>&1 || true
           done
           docker logs "${QS_CONTAINER}" > _diagnostics/container.log 2>&1 || true

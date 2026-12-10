@@ -210,7 +210,7 @@ dataplane:
     ingress: # ${dataplane.gateway.ingress}
       external: # ${dataplane.gateway.ingress.external}
         name: "gateway-default"               # ${dataplane.gateway.ingress.external.name}
-        namespace: "openchoreo-data-plane"     # ${dataplane.gateway.ingress.external.namespace}
+        namespace: "openriti-data-plane"     # ${dataplane.gateway.ingress.external.namespace}
         http: # ${dataplane.gateway.ingress.external.http}
           listenerName: "http"                # ${dataplane.gateway.ingress.external.http.listenerName}
           port: 8080                          # ${dataplane.gateway.ingress.external.http.port}
@@ -263,7 +263,7 @@ gateway:
   ingress:
     external:
       name: "gateway-default"                 # ${gateway.ingress.external.name}
-      namespace: "openchoreo-data-plane"       # ${gateway.ingress.external.namespace}
+      namespace: "openriti-data-plane"       # ${gateway.ingress.external.namespace}
       http:
         listenerName: "http"                   # ${gateway.ingress.external.http.listenerName}
         port: 8080                             # ${gateway.ingress.external.http.port}
@@ -274,7 +274,7 @@ gateway:
         host: "app.example.com"               # ${gateway.ingress.external.https.host}
     internal:
       name: "gateway-internal"                 # ${gateway.ingress.internal.name}
-      namespace: "openchoreo-data-plane"       # ${gateway.ingress.internal.namespace}
+      namespace: "openriti-data-plane"       # ${gateway.ingress.internal.namespace}
 ```
 
 **Optional:** The `gateway` field is optional. Use `has()` to guard conditional logic.

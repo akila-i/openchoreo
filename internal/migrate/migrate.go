@@ -40,6 +40,8 @@ type Options struct {
 	Planes map[string]PlaneTarget
 	DryRun bool
 	Out    io.Writer
+	// Helm is the helm binary the relocation drives.
+	Helm string
 	// Poll and Timeout bound the waits.
 	Poll    time.Duration
 	Timeout time.Duration

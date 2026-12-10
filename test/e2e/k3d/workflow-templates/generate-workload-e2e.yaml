@@ -4,7 +4,7 @@
 # E2E variant of samples/getting-started/workflow-templates/generate-workload-k3d.yaml.
 #
 # The shared k3d sample template hardcodes `host.k3d.internal:8080` for the
-# CP gateway (OAuth + openchoreo-api), which is the single-cluster port. The
+# CP gateway (OAuth + openriti-api), which is the single-cluster port. The
 # e2e k3d cluster maps host port 28080 -> container 8080 (see
 # test/e2e/k3d/config.yaml) to avoid collision with a parallel
 # single-cluster install, so this variant points the OAuth + API endpoints

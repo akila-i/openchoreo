@@ -43,7 +43,7 @@ func tryRenderControlPlane(t *testing.T, args ...string) (string, error) {
 
 	full := append([]string{
 		"template", "openchoreo", controlPlaneChart,
-		"--namespace", "openchoreo-control-plane",
+		"--namespace", "openriti-control-plane",
 		// Pinned so the render does not depend on a reachable cluster.
 		"--kube-version", "1.31.0",
 	}, args...)
@@ -100,8 +100,8 @@ func TestAPINetworkPolicy_PortalSelectorFollowsPortalFlag(t *testing.T) {
 	render := func(t *testing.T, overrides []string) string {
 		t.Helper()
 		args := append(append([]string{}, overrides...),
-			"--set", "openchoreoApi.networkPolicy.enabled=true",
-			"--show-only", "templates/openchoreo-api/networkpolicy.yaml")
+			"--set", "openritiApi.networkPolicy.enabled=true",
+			"--show-only", "templates/openriti-api/networkpolicy.yaml")
 		return renderControlPlane(t, args...)
 	}
 

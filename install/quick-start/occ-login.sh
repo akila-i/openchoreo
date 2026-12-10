@@ -21,11 +21,11 @@ CLI_CLIENT_ID="openchoreo-cli-quickstart"
 CLI_CLIENT_SECRET=$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=\n')
 
 # Discover API server URL from HTTPRoute
-API_URL=$(kubectl get httproute -n openchoreo-control-plane openchoreo-api -o jsonpath='{.spec.hostnames[0]}' 2>/dev/null || echo "")
+API_URL=$(kubectl get httproute -n openriti-control-plane openriti-api -o jsonpath='{.spec.hostnames[0]}' 2>/dev/null || echo "")
 
 if [ -z "$API_URL" ]; then
   log_error "Failed to discover API server URL from HTTPRoute"
-  log_error "The 'openchoreo-api' HTTPRoute in namespace 'openchoreo-control-plane' is not available yet."
+  log_error "The 'openriti-api' HTTPRoute in namespace 'openriti-control-plane' is not available yet."
   log_error "The control plane may still be starting. Wait a minute and retry: bash occ-login.sh"
   exit 1
 fi

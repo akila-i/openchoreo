@@ -1,6 +1,6 @@
 # Helm values for OpenChoreo Control Plane in k3d single-cluster setup
 
-openchoreoApi:
+openritiApi:
   http:
     hostnames:
     - api.openchoreo.localhost

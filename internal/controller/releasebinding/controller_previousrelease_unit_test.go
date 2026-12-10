@@ -128,3 +128,24 @@ func TestPreviousDataPlaneResources(t *testing.T) {
 		})
 	}
 }
+
+func TestWithoutResources(t *testing.T) {
+	object := func(apiVersion, kind, namespace, name string) map[string]any {
+		return map[string]any{
+			"apiVersion": apiVersion,
+			"kind":       kind,
+			"metadata":   map[string]any{"namespace": namespace, "name": name},
+		}
+	}
+	deployment := object("apps/v1", "Deployment", "dp", "app")
+	service := object("v1", "Service", "dp", "app")
+	policy := object("networking.k8s.io/v1", "NetworkPolicy", "dp", "openchoreo-app")
+	otherPolicy := object("networking.k8s.io/v1", "NetworkPolicy", "dp", "rendered-by-a-trait")
+
+	got := withoutResources(
+		[]map[string]any{deployment, policy, service, otherPolicy},
+		[]map[string]any{object("networking.k8s.io/v1", "NetworkPolicy", "dp", "openchoreo-app")},
+	)
+	assert.Equal(t, []map[string]any{deployment, service, otherPolicy}, got)
+	assert.Len(t, withoutResources([]map[string]any{deployment}, nil), 1)
+}

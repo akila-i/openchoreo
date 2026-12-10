@@ -7,7 +7,7 @@ DOCKER := docker
 BUILDER_NAME ?= "open-choreo-builder"
 
 # Define general image details
-IMAGE_REPO_PREFIX ?= ghcr.io/openchoreo
+IMAGE_REPO_PREFIX ?= ghcr.io/openriti
 TAG ?= latest-dev
 
 # Current platform for image build
@@ -28,13 +28,13 @@ BUILDX_TARGET_PLATFORMS := $(subst $(space),$(comma),$(IMAGE_TARGET_PLATFORMS))
 DOCKER_BUILD_IMAGES := \
 	controller:$(PROJECT_DIR)/Dockerfile:$(PROJECT_DIR) \
 	quick-start:$(PROJECT_DIR)/install/quick-start/Dockerfile:$(PROJECT_DIR) \
-	openchoreo-api:$(PROJECT_DIR)/cmd/openchoreo-api/Dockerfile:$(PROJECT_DIR) \
+	openriti-api:$(PROJECT_DIR)/cmd/openchoreo-api/Dockerfile:$(PROJECT_DIR) \
 	observer:$(PROJECT_DIR)/cmd/observer/Dockerfile:$(PROJECT_DIR) \
 	event-forwarder:$(PROJECT_DIR)/cmd/event-forwarder/Dockerfile:$(PROJECT_DIR) \
 	sre-agent:$(PROJECT_DIR)/agents/sre-agent/Dockerfile:$(PROJECT_DIR)/agents \
 	finops-agent:$(PROJECT_DIR)/agents/finops-agent/Dockerfile:$(PROJECT_DIR)/agents \
 	portal-assistant:$(PROJECT_DIR)/agents/portal-assistant/Dockerfile:$(PROJECT_DIR)/agents \
-	openchoreo-cli:$(PROJECT_DIR)/cmd/occ/Dockerfile:$(PROJECT_DIR) \
+	openriti-cli:$(PROJECT_DIR)/cmd/occ/Dockerfile:$(PROJECT_DIR) \
 	cluster-gateway:$(PROJECT_DIR)/cmd/cluster-gateway/Dockerfile:$(PROJECT_DIR) \
 	cluster-agent:$(PROJECT_DIR)/cmd/cluster-agent/Dockerfile:$(PROJECT_DIR) \
 	remote-agent:$(PROJECT_DIR)/cmd/remote-agent/Dockerfile:$(PROJECT_DIR) \
@@ -77,7 +77,7 @@ docker.build.%:  ## Build a docker image for the current platform. Ex: make dock
 # Set dependent go build target for the docker images that are built for the current platform's architecture
 docker.build.controller: go.build-multiarch.manager
 docker.build.quick-start: go.build-multiarch.occ
-docker.build.openchoreo-api: go.build-multiarch.openchoreo-api
+docker.build.openriti-api: go.build-multiarch.openchoreo-api
 docker.build.observer: go.build-multiarch.observer
 docker.build.event-forwarder: go.build-multiarch.event-forwarder
 docker.build.sre-agent:  # Python project - no Go build dependency
@@ -170,7 +170,7 @@ docker.retag-registry: ## Retag existing registry images from SOURCE_TAG to NEW_
 	@$(call log_info, Successfully retagged all images)
 
 # Quick-start dev mode - builds images from HEAD and runs quick-start with local helm charts
-QUICK_START_DEV_IMAGES := controller openchoreo-api observer cluster-gateway cluster-agent
+QUICK_START_DEV_IMAGES := controller openriti-api observer cluster-gateway cluster-agent
 QUICK_START_CONTAINER_NAME := openchoreo-quick-start-dev
 
 .PHONY: quick-start.dev

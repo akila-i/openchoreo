@@ -29,7 +29,7 @@ const helmValuesPath = controlPlaneChart + "/values.yaml"
 // builtInRulesPath is the chart file carrying the built-in traversal rules. No
 // Helm value reaches it, so changing the built-ins means forking the chart. It
 // is generated from ResourceTreeDefaults() by hack/resource-tree-builtin-rules
-// via `make helm-generate.openchoreo-control-plane`; the test below proves the
+// via `make helm-generate.openriti-control-plane`; the test below proves the
 // generated spelling round-trips through the real koanf loader.
 const builtInRulesPath = controlPlaneChart + "/files/resource-tree-builtin-rules.yaml"
 
@@ -45,7 +45,7 @@ type helmResourceTreeValues struct {
 				Rules               []any `yaml:"rules"`
 			} `yaml:"resourceTree"`
 		} `yaml:"config"`
-	} `yaml:"openchoreoApi"`
+	} `yaml:"openritiApi"`
 }
 
 // loadChartBuiltInRules reads the chart's built-in rule file as an untyped list,
@@ -128,7 +128,7 @@ func TestChartBuiltInRules_MirrorResourceTreeDefaults(t *testing.T) {
 
 	if diff := cmp.Diff(config.ResourceTreeDefaults(), cfg.ResourceTree); diff != "" {
 		t.Errorf("%s must load back as config.ResourceTreeDefaults() exactly; regenerate it with "+
-			"`make helm-generate.openchoreo-control-plane` (-want +got):\n%s",
+			"`make helm-generate.openriti-control-plane` (-want +got):\n%s",
 			builtInRulesPath, diff)
 	}
 }
@@ -149,7 +149,7 @@ func TestHelmValues_ResourceTreeRulesAreValid(t *testing.T) {
 	// Both validators return no errors for an empty rule list, so a broken key
 	// path here would otherwise read as a pass rather than as nothing validated.
 	if len(cfg.ResourceTree.Rules) == 0 {
-		t.Fatalf("%s must ship at least one resource tree rule; found none at openchoreoApi.config.resourceTree",
+		t.Fatalf("%s must ship at least one resource tree rule; found none at openritiApi.config.resourceTree",
 			helmValuesPath)
 	}
 
@@ -174,7 +174,7 @@ func TestHelmValues_ResourceTreeRulesAreValid(t *testing.T) {
 // about the resource tree.
 var helmGuardOverrides = []string{
 	"--set", "backstage.enabled=false",
-	"--set", "openchoreoApi.http.hostnames[0]=api.example.com",
+	"--set", "openritiApi.http.hostnames[0]=api.example.com",
 	"--set", "gateway.tls.hostname=example.com",
 	"--set", "security.oidc.issuer=https://idp.example.com",
 }
@@ -194,8 +194,8 @@ func renderAPIConfigYAML(t *testing.T, extraArgs ...string) string {
 
 	args := append([]string{
 		"template", "openchoreo", controlPlaneChart,
-		"--namespace", "openchoreo-control-plane",
-		"--show-only", "templates/openchoreo-api/configmap.yaml",
+		"--namespace", "openriti-control-plane",
+		"--show-only", "templates/openriti-api/configmap.yaml",
 	}, helmGuardOverrides...)
 	args = append(args, extraArgs...)
 
@@ -264,7 +264,7 @@ func TestHelmConfigMap_ShipsBuiltInRules(t *testing.T) {
 // operator's own rules have to reach the config in addition to the built-ins,
 // after them, rather than in place of them.
 func TestHelmConfigMap_AppendsOperatorRules(t *testing.T) {
-	const operatorRuleJSON = `openchoreoApi.config.resourceTree.rules=[{` +
+	const operatorRuleJSON = `openritiApi.config.resourceTree.rules=[{` +
 		`"root":{"group":"gateway.networking.k8s.io","version":"v1","kind":"Gateway","resource":"gateways"},` +
 		`"children":[{"kind":{"version":"v1","kind":"Service","resource":"services"}}]}]`
 
@@ -300,12 +300,12 @@ func TestHelmValues_ResourceTreeRulesDefaultEmpty(t *testing.T) {
 // different rule set silently got the defaults as well, and a duplicate root
 // would then fail startup.
 func TestHelmConfigMap_DisableBuiltInRulesDropsThem(t *testing.T) {
-	const operatorRuleJSON = `openchoreoApi.config.resourceTree.rules=[{` +
+	const operatorRuleJSON = `openritiApi.config.resourceTree.rules=[{` +
 		`"root":{"group":"gateway.networking.k8s.io","version":"v1","kind":"Gateway","resource":"gateways"},` +
 		`"children":[{"kind":{"version":"v1","kind":"Service","resource":"services"}}]}]`
 
 	resourceTree := renderAPIConfigMapRules(t,
-		"--set", "openchoreoApi.config.resourceTree.disableBuiltInRules=true",
+		"--set", "openritiApi.config.resourceTree.disableBuiltInRules=true",
 		"--set-json", operatorRuleJSON)
 
 	want := []config.ResourceTreeRule{{
@@ -330,7 +330,7 @@ func TestHelmConfigMap_DisableBuiltInRulesDropsThem(t *testing.T) {
 // not reach the file — is deleted. Only the node kind pins that.
 func TestHelmConfigMap_DisableBuiltInRulesWithNoRulesRendersEmpty(t *testing.T) {
 	configYAML := renderAPIConfigYAML(t,
-		"--set", "openchoreoApi.config.resourceTree.disableBuiltInRules=true")
+		"--set", "openritiApi.config.resourceTree.disableBuiltInRules=true")
 
 	var rendered struct {
 		ResourceTree struct {
@@ -379,7 +379,7 @@ func TestHelmValues_NoBuiltInRulesKey(t *testing.T) {
 			Config struct {
 				ResourceTree map[string]any `yaml:"resourceTree"`
 			} `yaml:"config"`
-		} `yaml:"openchoreoApi"`
+		} `yaml:"openritiApi"`
 	}
 	if err := yaml.Unmarshal(raw, &values); err != nil {
 		t.Fatalf("failed to parse %s: %v", helmValuesPath, err)
@@ -413,8 +413,8 @@ func renderDoctoredChart(t *testing.T, mutate func(t *testing.T, rulesPath strin
 
 	args := append([]string{
 		"template", "openchoreo", chartCopy,
-		"--namespace", "openchoreo-control-plane",
-		"--show-only", "templates/openchoreo-api/configmap.yaml",
+		"--namespace", "openriti-control-plane",
+		"--show-only", "templates/openriti-api/configmap.yaml",
 	}, helmGuardOverrides...)
 
 	out, err := exec.CommandContext(t.Context(), helm, args...).CombinedOutput()
@@ -513,9 +513,9 @@ func TestHelmConfigMap_DisabledBuiltInsIgnoreBrokenFile(t *testing.T) {
 
 	args := append([]string{
 		"template", "openchoreo", chartCopy,
-		"--namespace", "openchoreo-control-plane",
-		"--show-only", "templates/openchoreo-api/configmap.yaml",
-		"--set", "openchoreoApi.config.resourceTree.disableBuiltInRules=true",
+		"--namespace", "openriti-control-plane",
+		"--show-only", "templates/openriti-api/configmap.yaml",
+		"--set", "openritiApi.config.resourceTree.disableBuiltInRules=true",
 	}, helmGuardOverrides...)
 
 	if out, err := exec.CommandContext(t.Context(), helm, args...).CombinedOutput(); err != nil {
@@ -588,12 +588,12 @@ func TestHelmSchema_RejectsStructurallyIncompleteRules(t *testing.T) {
 		{
 			name:      "rule without root",
 			rules:     `[{"children":[]}]`,
-			wantError: "/openchoreoApi/config/resourceTree/rules/0': missing property 'root'",
+			wantError: "/openritiApi/config/resourceTree/rules/0': missing property 'root'",
 		},
 		{
 			name:      "rule without children",
 			rules:     `[{"root":{"version":"v1","kind":"Pod","resource":"pods"}}]`,
-			wantError: "/openchoreoApi/config/resourceTree/rules/0': missing property 'children'",
+			wantError: "/openritiApi/config/resourceTree/rules/0': missing property 'children'",
 		},
 		{
 			name:      "root without resource",
@@ -645,9 +645,9 @@ func renderWithRules(t *testing.T, rules string) (string, error) {
 
 	args := append([]string{
 		"template", "openchoreo", controlPlaneChart,
-		"--namespace", "openchoreo-control-plane",
-		"--show-only", "templates/openchoreo-api/configmap.yaml",
-		"--set-json", "openchoreoApi.config.resourceTree.rules=" + rules,
+		"--namespace", "openriti-control-plane",
+		"--show-only", "templates/openriti-api/configmap.yaml",
+		"--set-json", "openritiApi.config.resourceTree.rules=" + rules,
 	}, helmGuardOverrides...)
 
 	out, err := exec.CommandContext(t.Context(), helm, args...).CombinedOutput()

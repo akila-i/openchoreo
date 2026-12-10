@@ -210,7 +210,7 @@ spec:
       - key: OTEL_ENABLED
         value: "true"
       - key: OTEL_EXPORTER_ENDPOINT
-        value: "http://opentelemetry-collector.openchoreo-observability-plane.svc.cluster.local:4318"
+        value: "http://opentelemetry-collector.openriti-observability-plane.svc.cluster.local:4318"
 `;
 
 // ── Suite ──────────────────────────────────────────────────────────────────────

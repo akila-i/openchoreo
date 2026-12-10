@@ -84,11 +84,12 @@ type RenderInput struct {
 	ResourceDependencyItems []pipelinecontext.ResourceDependencyItem
 
 	// PreviousDataPlaneResources contains the dataplane resources of the previous render, as
-	// stored in the existing dataplane RenderedRelease. When the configuration the pod template
-	// references has not changed since, the previous dp-resource-hash value is kept, so a change
-	// to how the hash is computed does not restart the pods.
-	// Optional - if nil, the hash is always computed from the current render. Only used with
-	// WithReferencedConfigRollout.
+	// stored in the existing dataplane RenderedRelease. With WithReferencedConfigRollout, the
+	// previous dp-resource-hash value is kept when the configuration the pod template references
+	// has not changed since, so a change to how the hash is computed does not restart the pods.
+	// Without it, the previous value is kept when the resources changed only in the gateways
+	// their routes attach to.
+	// Optional - if nil, the hash is always computed from the current render.
 	PreviousDataPlaneResources []map[string]any
 }
 

@@ -18,7 +18,7 @@ const (
 	// webhookSecretName is the name of the Kubernetes Secret containing webhook secrets.
 	webhookSecretName = "git-webhook-secrets" // #nosec G101 -- This is a secret name, not a hardcoded credential
 	// webhookSecretNamespace is the namespace where the webhook secret is stored.
-	webhookSecretNamespace = "openchoreo-control-plane" // #nosec G101 -- This is a namespace name, not a credential
+	webhookSecretNamespace = "openriti-control-plane" // #nosec G101 -- This is a namespace name, not a credential
 )
 
 // WebhookProcessor handles the core webhook processing: finding affected components and

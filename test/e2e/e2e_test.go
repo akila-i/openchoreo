@@ -15,8 +15,8 @@ import (
 
 var _ = Describe("Platform Health", Ordered, Label("tier1"), func() {
 	const (
-		cpNamespace = "openchoreo-control-plane"
-		dpNamespace = "openchoreo-data-plane"
+		cpNamespace = "openriti-control-plane"
+		dpNamespace = "openriti-data-plane"
 		defaultNS   = "default"
 	)
 

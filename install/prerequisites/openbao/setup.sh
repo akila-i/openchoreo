@@ -97,7 +97,7 @@ POLICY
     # Role used by the ClusterSecretStore
     bao write auth/kubernetes/role/openchoreo-secret-writer-role \
         bound_service_account_names='*' \
-        bound_service_account_namespaces='${OPENBAO_NAMESPACE},openchoreo-workflow-plane' \
+        bound_service_account_namespaces='${OPENBAO_NAMESPACE},openriti-workflow-plane' \
         policies=openchoreo-secret-writer-policy \
         ttl=20m
 "
@@ -152,8 +152,8 @@ if [[ "$SEED_DEV_SECRETS" == "true" ]]; then
         bao kv put secret/opensearch-raw-query-username value='openchoreo-traces-reader'
         bao kv put secret/opensearch-raw-query-password value='ThisIsTheTracesReaderPassword1'
         bao kv put secret/observer-oauth-client-secret value='openchoreo-observer-resource-reader-client-secret'
-        bao kv put secret/rca-oauth-client-secret value='openchoreo-rca-agent-secret'
-        bao kv put secret/finops-agent-oauth-client-secret value='openchoreo-finops-agent-secret'
+        bao kv put secret/rca-oauth-client-secret value='openriti-rca-agent-secret'
+        bao kv put secret/finops-agent-oauth-client-secret value='openriti-finops-agent-secret'
     "
     echo "Development secrets seeded."
 fi

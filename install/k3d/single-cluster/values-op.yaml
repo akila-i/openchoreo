@@ -1,7 +1,7 @@
 # Helm values for OpenChoreo Observability Plane in k3d single-cluster setup
 
 finOpsAgent:
-  openchoreoApiUrl: "http://api.openchoreo.localhost:8080"
+  openritiApiUrl: "http://api.openchoreo.localhost:8080"
   cors:
     allowedOrigins:
     - "http://openchoreo.localhost:8080"
@@ -32,7 +32,7 @@ security:
     authServerBaseUrl: "http://thunder.openchoreo.localhost:8080"
 
 rca:
-  openchoreoApiUrl: "http://api.openchoreo.localhost:8080"
+  openritiApiUrl: "http://api.openchoreo.localhost:8080"
   cors:
     allowedOrigins:
     - "http://openchoreo.localhost:8080"

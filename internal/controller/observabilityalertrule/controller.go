@@ -33,7 +33,7 @@ import (
 const (
 	// defaultObserverInternalBaseURL is the internal observer service URL for v1alpha1 alert CRUD.
 	// This service is only reachable within the cluster (not exposed via Gateway).
-	defaultObserverInternalBaseURL = "http://observer-internal.openchoreo-observability-plane:8081"
+	defaultObserverInternalBaseURL = "http://observer-internal.openriti-observability-plane:8081"
 	alertsV1alpha1BasePath         = "/api/v1alpha1/alerts/sources"
 	conditionTypeSynced            = "Synced"
 	// observerAPITimeout is the default timeout for HTTP calls to the observer internal API.

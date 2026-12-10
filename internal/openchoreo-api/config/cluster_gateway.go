@@ -35,7 +35,7 @@ type ClusterGatewayTLSConfig struct {
 func ClusterGatewayDefaults() ClusterGatewayConfig {
 	return ClusterGatewayConfig{
 		Enabled: true,
-		URL:     "https://cluster-gateway.openchoreo-control-plane.svc.cluster.local:8444",
+		URL:     "https://cluster-gateway.openriti-control-plane.svc.cluster.local:8444",
 		TLS: ClusterGatewayTLSConfig{
 			CACertPath:     "", // Optional - for server verification
 			ClientCertPath: "", // Optional - for mTLS

@@ -22,7 +22,7 @@ var kubeContext string
 var occ *framework.OCCRunner
 
 const (
-	cpNamespace = "openchoreo-control-plane"
+	cpNamespace = "openriti-control-plane"
 
 	apiURL   = "http://api.e2e-cp.local:28080"
 	tokenURL = "http://thunder.e2e-cp.local:28080/oauth2/token"

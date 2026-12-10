@@ -339,7 +339,7 @@ var _ = Describe("Build From Source Matrix", Ordered, Label("tier3"), func() {
 
 			By("waiting for controller-manager webhook to be ready")
 			Eventually(func() error {
-				out, err := framework.KubectlGetJsonpath(kubeContext, "openchoreo-control-plane",
+				out, err := framework.KubectlGetJsonpath(kubeContext, "openriti-control-plane",
 					"endpoints", "controller-manager-webhook-service",
 					`{.subsets[0].addresses[0].ip}`)
 				if err != nil || strings.TrimSpace(out) == "" {
@@ -420,7 +420,7 @@ func triggerDeployableBuildSpec(spec buildSpec) {
 	// Wait for the webhook endpoint to be ready before applying any resources.
 	By("waiting for controller-manager webhook to be ready")
 	Eventually(func() error {
-		out, err := framework.KubectlGetJsonpath(kubeContext, "openchoreo-control-plane",
+		out, err := framework.KubectlGetJsonpath(kubeContext, "openriti-control-plane",
 			"endpoints", "controller-manager-webhook-service",
 			`{.subsets[0].addresses[0].ip}`)
 		if err != nil || strings.TrimSpace(out) == "" {

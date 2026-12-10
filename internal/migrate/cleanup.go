@@ -7,8 +7,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"sort"
 	"strings"
 
+	appsv1 "k8s.io/api/apps/v1"
+	corev1 "k8s.io/api/core/v1"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	apimeta "k8s.io/apimachinery/pkg/api/meta"
@@ -29,6 +32,8 @@ type CleanupOptions struct {
 	Planes bool
 	// Force removes the old objects although some have no copy.
 	Force bool
+	// Releases uninstalls the releases left in the relocated namespaces and deletes them.
+	Releases bool
 }
 
 // Cleanup removes the openchoreo.dev objects and CRDs of the control plane once the copies
@@ -41,6 +46,9 @@ func (m *Migrator) Cleanup(ctx context.Context, opts CleanupOptions) error {
 		}
 	}
 	if err := m.removeFreezePolicy(ctx); err != nil {
+		return err
+	}
+	if err := m.removeLegacyWebhooks(ctx); err != nil {
 		return err
 	}
 	kinds, err := m.legacyKinds(ctx)
@@ -65,9 +73,89 @@ func (m *Migrator) Cleanup(ctx context.Context, opts CleanupOptions) error {
 		}
 	}
 	if opts.Planes {
-		return m.cleanupPlanes(ctx)
+		if err := m.cleanupPlanes(ctx); err != nil {
+			return err
+		}
+	}
+	if opts.Releases {
+		return m.cleanupRelocated(ctx)
 	}
 	return nil
+}
+
+// cleanupRelocated uninstalls the releases of the relocated namespaces and deletes them. The
+// old control plane namespace stays while an agent outside the relocated namespaces, such as
+// the workflow plane's, still connects to its cluster gateway.
+func (m *Migrator) cleanupRelocated(ctx context.Context) error {
+	moved, err := m.relocatedNamespaces(ctx)
+	if err != nil {
+		return err
+	}
+	froms := make([]string, 0, len(moved))
+	for from := range moved {
+		froms = append(froms, from)
+	}
+	sort.Slice(froms, func(i, j int) bool {
+		if (froms[i] == m.opts.ControlPlaneNamespace) != (froms[j] == m.opts.ControlPlaneNamespace) {
+			return froms[j] == m.opts.ControlPlaneNamespace
+		}
+		return froms[i] < froms[j]
+	})
+	helm := m.helm()
+	for _, from := range froms {
+		if from == m.opts.ControlPlaneNamespace {
+			left, err := m.agentsOutside(ctx, moved)
+			if err != nil {
+				return err
+			}
+			if len(left) > 0 {
+				m.printf("kept %s: the cluster agents in %s still connect to it", from, strings.Join(left, ", "))
+				continue
+			}
+		}
+		releases, err := helm.releases(ctx, from)
+		if err != nil {
+			return err
+		}
+		for _, r := range releases {
+			m.printf("uninstalling release %s/%s", from, r.Name)
+			if m.opts.DryRun {
+				continue
+			}
+			if err := helm.uninstall(ctx, r); err != nil {
+				return err
+			}
+		}
+		m.printf("deleting namespace %s", from)
+		if m.opts.DryRun {
+			continue
+		}
+		if err := client.IgnoreNotFound(m.cp.Delete(ctx, &corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: from}})); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// agentsOutside lists the namespaces, other than the relocated ones and their replacements,
+// that run a cluster agent.
+func (m *Migrator) agentsOutside(ctx context.Context, moved map[string]string) ([]string, error) {
+	known := map[string]bool{}
+	for from, to := range moved {
+		known[from], known[to] = true, true
+	}
+	list := &appsv1.DeploymentList{}
+	if err := m.cp.List(ctx, list, client.MatchingLabels{labelComponent: "cluster-agent"}); err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, d := range list.Items {
+		if !known[d.Namespace] {
+			out = append(out, d.Namespace)
+		}
+	}
+	sort.Strings(out)
+	return out, nil
 }
 
 // verifyCopies fails when an old object has no copy.

@@ -2,7 +2,7 @@
 # Domains use *.e2e-mc-cp.local; port 38080 (HTTP) / 38443 (HTTPS).
 # Backstage UI is disabled — e2e tests use kubectl/Go client only.
 
-openchoreoApi:
+openritiApi:
   http:
     hostnames:
     - api.e2e-mc-cp.local
@@ -43,8 +43,8 @@ clusterGateway:
     issuerRef:
       name: cluster-gateway-server-issuer
     dnsNames:
-      - cluster-gateway.openchoreo-control-plane.svc
-      - cluster-gateway.openchoreo-control-plane.svc.cluster.local
+      - cluster-gateway.openriti-control-plane.svc
+      - cluster-gateway.openriti-control-plane.svc.cluster.local
       - host.k3d.internal
 
 gateway:

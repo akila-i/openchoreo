@@ -5,7 +5,7 @@ Backstage developer portal can read `workflow_run` data for any Component that c
 the `github.com/project-slug` annotation, and (in a follow-up release) workflows running
 on GitHub Actions can register a new Workload back into OpenChoreo at the end of a build.
 
-This document covers the **portal-side wiring** that ships in the `openchoreo-control-plane`
+This document covers the **portal-side wiring** that ships in the `openriti-control-plane`
 Helm chart. The **deployment bridge** (reusable workflow + OIDC validation) is tracked in
 the linked follow-up and will be documented in this file when it lands.
 
@@ -126,7 +126,7 @@ secret backend and map them through the ExternalSecret instead.
    a JSON patch so the existing entries are left untouched:
 
    ```bash
-   kubectl patch externalsecret backstage-secrets -n openchoreo-control-plane --type=json -p='[
+   kubectl patch externalsecret backstage-secrets -n openriti-control-plane --type=json -p='[
      {"op":"add","path":"/spec/data/-","value":{"secretKey":"github-oauth-client-id","remoteRef":{"key":"backstage-github-oauth-client-id","property":"value"}}},
      {"op":"add","path":"/spec/data/-","value":{"secretKey":"github-oauth-client-secret","remoteRef":{"key":"backstage-github-oauth-client-secret","property":"value"}}}
    ]'
@@ -149,7 +149,7 @@ secret backend and map them through the ExternalSecret instead.
 3. Force a re-sync rather than waiting for `refreshInterval: 1h`, then confirm it synced:
 
    ```bash
-   kubectl annotate externalsecret backstage-secrets -n openchoreo-control-plane \
+   kubectl annotate externalsecret backstage-secrets -n openriti-control-plane \
      force-sync=$(date +%s) --overwrite
    ```
 
@@ -161,7 +161,7 @@ copy-paste-safe:
 export GH_OAUTH_CLIENT_ID="<your-client-id>"
 export GH_OAUTH_CLIENT_SECRET="<your-client-secret>"
 
-kubectl -n openchoreo-control-plane patch secret backstage-secrets --type=json -p='[
+kubectl -n openriti-control-plane patch secret backstage-secrets --type=json -p='[
   {"op":"add","path":"/data/github-oauth-client-id","value":"'"$(printf %s "$GH_OAUTH_CLIENT_ID" | base64 | tr -d '\n')"'"},
   {"op":"add","path":"/data/github-oauth-client-secret","value":"'"$(printf %s "$GH_OAUTH_CLIENT_SECRET" | base64 | tr -d '\n')"'"}
 ]'
@@ -171,15 +171,15 @@ After applying, restart Backstage and confirm the provider is registered (the im
 no `curl`, so use the bundled `node`):
 
 ```bash
-kubectl rollout restart deployment -n openchoreo-control-plane \
+kubectl rollout restart deployment -n openriti-control-plane \
   -l app.kubernetes.io/component=backstage
 
-POD=$(kubectl get pod -n openchoreo-control-plane \
+POD=$(kubectl get pod -n openriti-control-plane \
   -l app.kubernetes.io/component=backstage \
   --sort-by=.metadata.creationTimestamp -o jsonpath='{.items[-1:].metadata.name}')
 
 # Expect HTTP 302 to github.com/login/oauth/authorize — NOT 404 "No auth provider registered"
-kubectl exec -n openchoreo-control-plane "$POD" -- node -e '
+kubectl exec -n openriti-control-plane "$POD" -- node -e '
   require("http").get("http://127.0.0.1:7007/api/auth/github/start?env=development",
     r => console.log(r.statusCode, r.headers.location || ""));'
 ```
@@ -212,7 +212,7 @@ plugin reads, so any existing Backstage docs that reference it apply unchanged.
 > it is present with:
 >
 > ```bash
-> kubectl exec -n openchoreo-control-plane "$POD" -- node -e '
+> kubectl exec -n openriti-control-plane "$POD" -- node -e '
 >   require("http").get("http://127.0.0.1:7007/api/catalog/entities?filter=kind=component",
 >     r => { let b=""; r.on("data",d=>b+=d); r.on("end",()=>{
 >       for (const e of JSON.parse(b))
@@ -229,8 +229,8 @@ plugin reads, so any existing Backstage docs that reference it apply unchanged.
 ### Public GitHub (github.com)
 
 ```bash
-helm upgrade --install openchoreo-control-plane install/helm/openchoreo-control-plane \
-  --namespace openchoreo-control-plane \
+helm upgrade --install openriti-control-plane install/helm/openriti-control-plane \
+  --namespace openriti-control-plane \
   --set backstage.externalCI.githubActions.enabled=true \
   --set backstage.externalCI.githubActions.oauth.clientId="<your-oauth-client-id>" \
   --reset-then-reuse-values
@@ -241,8 +241,8 @@ The defaults (`host: github.com`, empty `apiBaseUrl`) are sufficient.
 ### GitHub Enterprise Server
 
 ```bash
-helm upgrade --install openchoreo-control-plane install/helm/openchoreo-control-plane \
-  --namespace openchoreo-control-plane \
+helm upgrade --install openriti-control-plane install/helm/openriti-control-plane \
+  --namespace openriti-control-plane \
   --set backstage.externalCI.githubActions.enabled=true \
   --set backstage.externalCI.githubActions.host=ghe.example.com \
   --set backstage.externalCI.githubActions.apiBaseUrl=https://ghe.example.com/api/v3 \
@@ -289,7 +289,7 @@ The `backstage-secrets` ExternalSecret already maps `github-actions-token` →
 `backstage-github-actions-token`, so force a re-sync to pull the new value:
 
 ```bash
-kubectl annotate externalsecret backstage-secrets -n openchoreo-control-plane \
+kubectl annotate externalsecret backstage-secrets -n openriti-control-plane \
   force-sync=$(date +%s) --overwrite
 ```
 
@@ -299,7 +299,7 @@ to that Secret instead. Export the token first so the command is copy-paste-safe
 ```bash
 export GITHUB_TOKEN="<your-github-token>"
 
-kubectl -n openchoreo-control-plane patch secret backstage-secrets \
+kubectl -n openriti-control-plane patch secret backstage-secrets \
   --type='json' \
   -p='[{"op":"add","path":"/data/github-actions-token","value":"'"$(printf %s "$GITHUB_TOKEN" | base64 | tr -d '\n')"'"}]'
 ```

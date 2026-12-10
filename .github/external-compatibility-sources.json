@@ -25,7 +25,7 @@
       "affected_files": [
         "samples/workflows/github-stats-report/cluster-workflow-template-github-stats-report.yaml",
         "samples/workflows/scm-create-repo/github-create-repo.yaml",
-        "install/helm/openchoreo-control-plane/values.yaml",
+        "install/helm/openriti-control-plane/values.yaml",
         "docs/integrations/github-actions.md"
       ],
       "action": "The pinned X-GitHub-Api-Version may no longer be supported or may be approaching its support deadline. Review direct GitHub API calls and update before any sunset date.",
@@ -212,7 +212,7 @@
       "affected_files": [
         "config/crd/bases/*.yaml",
         "install/helm/**/templates/*.yaml",
-        "install/helm/**/crds/*.yaml"
+        "install/helm/openriti-crds/files/*/*.yaml"
       ],
       "action": "Plan Kubernetes target-version upgrade and run rendered manifest compatibility checks before the 1.37 support window closes."
     },
@@ -226,7 +226,7 @@
       "affected_files": [
         "config/crd/bases/*.yaml",
         "install/helm/**/templates/*.yaml",
-        "install/helm/**/crds/*.yaml"
+        "install/helm/openriti-crds/files/*/*.yaml"
       ],
       "action": "Use this as a reference page during Kubernetes upgrade planning or if rendered manifests start using deprecated API versions."
     },
@@ -238,7 +238,7 @@
       "severity": "medium",
       "owner": "workflow-plane",
       "affected_files": [
-        "install/helm/openchoreo-workflow-plane/Chart.yaml",
+        "install/helm/openriti-workflow-plane/Chart.yaml",
         "samples/getting-started/workflow-templates/*.yaml",
         "internal/dataplane/kubernetes/types"
       ],
@@ -345,7 +345,7 @@
       "owner": "observability-plane",
       "affected_files": [
         "internal/observer/service/*",
-        "install/helm/openchoreo-observability-plane"
+        "install/helm/openriti-observability-plane"
       ],
       "action": "Review OpenSearch operator/API compatibility for observability install and query paths.",
       "keywords": [
@@ -371,7 +371,7 @@
       "owner": "observability-plane",
       "affected_files": [
         "internal/observer/service/*",
-        "install/helm/openchoreo-observability-plane"
+        "install/helm/openriti-observability-plane"
       ],
       "action": "Review Prometheus query/API compatibility for observer behavior.",
       "keywords": [

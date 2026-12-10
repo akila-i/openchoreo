@@ -202,6 +202,71 @@ func (m *Migrator) removeFreezePolicy(ctx context.Context) error {
 	return nil
 }
 
+// removeLegacyWebhooks deletes the admission webhook configurations whose rules match only
+// openchoreo.dev objects. Once the old controller stops, they reject every change to those
+// objects, including the removal of their finalizers.
+func (m *Migrator) removeLegacyWebhooks(ctx context.Context) error {
+	mutating := &admissionregistrationv1.MutatingWebhookConfigurationList{}
+	if err := m.cp.List(ctx, mutating); err != nil {
+		return err
+	}
+	validating := &admissionregistrationv1.ValidatingWebhookConfigurationList{}
+	if err := m.cp.List(ctx, validating); err != nil {
+		return err
+	}
+	type webhooks struct {
+		kind string
+		obj  client.Object
+	}
+	var legacy []webhooks
+	for i := range mutating.Items {
+		var rules []admissionregistrationv1.RuleWithOperations
+		for _, w := range mutating.Items[i].Webhooks {
+			rules = append(rules, w.Rules...)
+		}
+		if onlyLegacyGroup(rules) {
+			legacy = append(legacy, webhooks{"MutatingWebhookConfiguration", &mutating.Items[i]})
+		}
+	}
+	for i := range validating.Items {
+		var rules []admissionregistrationv1.RuleWithOperations
+		for _, w := range validating.Items[i].Webhooks {
+			rules = append(rules, w.Rules...)
+		}
+		if onlyLegacyGroup(rules) {
+			legacy = append(legacy, webhooks{"ValidatingWebhookConfiguration", &validating.Items[i]})
+		}
+	}
+	for _, w := range legacy {
+		m.printf("removing %s %s", w.kind, w.obj.GetName())
+		if m.opts.DryRun {
+			continue
+		}
+		if err := m.cp.Delete(ctx, w.obj); err != nil && !apierrors.IsNotFound(err) {
+			return fmt.Errorf("delete %s %s: %w", w.kind, w.obj.GetName(), err)
+		}
+	}
+	return nil
+}
+
+// onlyLegacyGroup reports whether there are rules and all of them match only the openchoreo.dev group.
+func onlyLegacyGroup(rules []admissionregistrationv1.RuleWithOperations) bool {
+	if len(rules) == 0 {
+		return false
+	}
+	for _, rule := range rules {
+		if len(rule.APIGroups) == 0 {
+			return false
+		}
+		for _, group := range rule.APIGroups {
+			if group != openchoreov1alpha1.LegacyGroupVersion.Group {
+				return false
+			}
+		}
+	}
+	return true
+}
+
 // frozen reports whether the freeze policy is in place.
 func (m *Migrator) frozen(ctx context.Context) (bool, error) {
 	policy := &admissionregistrationv1.ValidatingAdmissionPolicy{}

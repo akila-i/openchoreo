@@ -7,7 +7,7 @@
 // artifact:
 //
 //	go run ./hack/resource-tree-builtin-rules \
-//	  -output install/helm/openchoreo-control-plane/files/resource-tree-builtin-rules.yaml
+//	  -output install/helm/openriti-control-plane/files/resource-tree-builtin-rules.yaml
 //
 // With no -output the rendered file goes to stdout. The output is
 // deterministic: the same defaults always yield byte identical YAML, so the
@@ -39,7 +39,7 @@ const banner = `# Built-in resource tree traversal rules.
 #
 # GENERATED FILE — DO NOT EDIT. Generated from config.ResourceTreeDefaults()
 # in internal/openchoreo-api/config by hack/resource-tree-builtin-rules.
-# Regenerate with: make helm-generate.openchoreo-control-plane
+# Regenerate with: make helm-generate.openriti-control-plane
 #
 # These are product behavior, not an operator setting. The chart renders this
 # list into the API server's config.yaml and no Helm value can edit it. To run

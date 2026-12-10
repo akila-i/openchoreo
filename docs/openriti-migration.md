@@ -1,6 +1,8 @@
 # Migrating from OpenChoreo to OpenRiti
 
-OpenRiti 1.4 moves the control plane resources from the `openchoreo.dev` API group to `openriti.dev`, and every `openchoreo.dev/` label, annotation and finalizer key to `openriti.dev/`. Chart names, namespaces, images, the Go module and binary names stay as they are. This guide moves a running OpenChoreo 1.3 installation to OpenRiti without restarting user workloads, except for one rolling restart of each pod in the hybrid phase.
+OpenRiti 1.4 moves the control plane resources from the `openchoreo.dev` API group to `openriti.dev`, and every `openchoreo.dev/` label, annotation and finalizer key to `openriti.dev/`. The charts are renamed too: `openriti-crds`, `openriti-control-plane`, `openriti-data-plane`, `openriti-observability-plane` and `openriti-workflow-plane`. They install into `openriti-*` namespaces, with images from `ghcr.io/openriti` and internal names such as `openriti-api`. The Go module and binary names stay as they are.
+
+This guide moves a running OpenChoreo 1.3 installation to OpenRiti without restarting user workloads, except for one rolling restart of each pod in the hybrid phase. The planes move to their new namespaces side by side with the old ones, which are removed at the end.
 
 ## How it works
 
@@ -18,27 +20,37 @@ Copies start in `legacy`, so the OpenRiti controllers render the planes as OpenC
 
 Moving from `hybrid` to `new` changes the selectors of Deployments, StatefulSets and DaemonSets, which Kubernetes does not allow. `openriti-migrate promote` deletes each such workload with its dependents orphaned and applies it again with the new selector. The pod template is the same in both phases, so the new workload adopts the existing ReplicaSets or pods and nothing restarts.
 
-Every phase keeps the `openchoreo.dev/` keys on plane objects, so the observability plane, network policies of projects in other phases, and plane-side tooling keep matching them.
+Every phase keeps the `openchoreo.dev/` keys on plane objects, so the observability plane, network policies of projects in other phases, and plane-side tooling keep matching them. The platform pods of the OpenRiti charts carry them too: the network policies of user namespaces admit any pod labelled `openchoreo.dev/system-component`, which lets the new gateways reach user pods.
 
 Objects written for OpenChoreo keep working: the API server and `occ` translate an `openchoreo.dev` apiVersion and `openchoreo.dev/` keys to their OpenRiti form, and warn that they did.
+
+### Moving the planes
+
+`openriti-migrate relocate` moves one plane namespace at a time. It creates the new namespace and copies into it the inputs created by hand in the old one: Secrets, ConfigMaps and ExternalSecrets that no chart, controller or cert-manager manages. Every PersistentVolumeClaim moves with its volume, so OpenSearch, Prometheus and the observer keep their data. The other releases of the namespace, such as kgateway or the observability modules, are uninstalled and installed again in the new namespace from the same chart and version, with the namespaces in their values renamed. A release of CRDs only, such as kgateway-crds, is adopted instead, so that its CRDs and every resource of them stay. Last, it writes the values of the old plane release, renamed for the OpenRiti chart, to a file to install the new chart with.
+
+The tool drives the `helm` CLI and needs to know where each moved chart comes from. kgateway and the OpenChoreo modules are known. Pass any other as `--chart NAME=REF`.
+
+The old gateways keep serving until `openriti-migrate gateways` cuts the routes over. It pauses the new controller manager, attaches every route to the new gateway as well as the old one, and waits until the new gateways accept them. It then deletes the old gateways, waits until each new gateway has an address, detaches the routes from them, points the planes and environments at the new gateways and resumes the controller manager. The controllers keep the pods of a component as they are when only the gateways its routes attach to change, so the cutover restarts no user pod. On a single node, as with k3d, the new gateways take over the old ones' ports within a second or two, and new connections are refused in between. Where a new gateway gets a new load balancer address, as on clouds, run `gateways --prepare` first: both gateways then serve every route, so DNS can move to the new addresses before the second run deletes the old gateways.
 
 ## Before you start
 
 - Every plane runs OpenChoreo 1.3.
 - No openchoreo.dev object is being deleted. `openriti-migrate preflight` lists them.
-- Build or download `openriti-migrate`: `make go.build.openriti-migrate`.
+- Build or download `openriti-migrate`: `make go.build.openriti-migrate`. `relocate` and `cleanup` run `helm` 3.14 or later.
 - The commands below reach the control plane through the current kubeconfig context. Pass `--context` to choose another. A plane in another cluster needs `--plane KIND/[NAMESPACE/]NAME=[KUBECONFIG][@CONTEXT]`, for example `--plane ClusterDataPlane/default=@k3d-dp`.
+- The workflow plane is not relocated yet. It keeps running in `openchoreo-workflow-plane`, but builds do not run after the control plane moves.
+- Look for workloads that use the address of a platform service, such as an OpenTelemetry collector in `openchoreo-observability-plane`. `relocate` lists the workloads and bindings that name the namespace it moves. Point them at the new namespace before step 11 deletes the old one.
 
 ## Steps
 
-1. Install the OpenRiti CRDs next to the OpenChoreo ones. Helm does not upgrade CRDs, so apply them from the 1.4 charts:
+1. Install the OpenRiti CRDs next to the OpenChoreo ones:
 
    ```bash
-   kubectl apply --server-side -f install/helm/openchoreo-control-plane/crds/
-   kubectl apply --server-side -f install/helm/openchoreo-observability-plane/crds/
+   helm install openriti-crds oci://ghcr.io/openriti/helm-charts/openriti-crds \
+     --namespace openriti-control-plane --create-namespace
    ```
 
-   The second command goes to each observability plane cluster.
+   On a cluster with only an observability plane, install it with `--set controlPlane.enabled=false`, and add `--set observabilityPlane.enabled=false` on a control plane cluster without one.
 
 2. Check what will be copied:
 
@@ -46,7 +58,7 @@ Objects written for OpenChoreo keep working: the API server and `occ` translate 
    openriti-migrate preflight
    ```
 
-3. Stop the writers of openchoreo.dev resources. This scales the controller manager and the API server to zero and installs the `openriti-migrate-freeze` ValidatingAdmissionPolicy, which rejects writes to openchoreo.dev resources. Workloads keep running, but nothing deploys until the control plane is upgraded.
+3. Stop the writers of openchoreo.dev resources. This scales the controller manager and the API server to zero and installs the `openriti-migrate-freeze` ValidatingAdmissionPolicy, which rejects writes to openchoreo.dev resources. Workloads keep running, but nothing deploys until the OpenRiti control plane runs, and the API and the portal are unavailable until step 8 moves their routes. Run steps 5 to 8 back to back.
 
    ```bash
    openriti-migrate freeze
@@ -61,44 +73,77 @@ Objects written for OpenChoreo keep working: the API server and `occ` translate 
 
    `copy` can run again. It also points the owner references of Secrets, ConfigMaps, ServiceAccounts, Roles and RoleBindings in control plane namespaces at the copies, and adds an `openriti.dev/` key next to each `openchoreo.dev/` label of the control plane namespaces.
 
-   To go back to OpenChoreo up to here, run `openriti-migrate unfreeze`. It removes the freeze policy and scales the controller manager and the API server back up. The copies stay and do nothing until a 1.4 control plane runs.
+   To go back to OpenChoreo up to here, run `openriti-migrate unfreeze`. It removes the freeze policy and scales the controller manager and the API server back up. The copies stay and do nothing until an OpenRiti control plane runs.
 
-5. Upgrade the control plane chart to 1.4, then the data, observability and workflow plane charts. The OpenRiti controllers take over the copies in the legacy phase and apply to the planes what is already there, so no user pod restarts. Every binding stays `Ready`:
+5. Move the control plane, then install the OpenRiti control plane chart with the values `relocate` wrote. Review them first: they are the values of the old release, renamed.
 
    ```bash
+   openriti-migrate relocate control-plane
+   helm install openriti-control-plane oci://ghcr.io/openriti/helm-charts/openriti-control-plane \
+     --namespace openriti-control-plane --values openriti-control-plane-values.yaml --wait
+   ```
+
+   kgateway moves with the control plane, and every gateway proxy rolls once to reach it. The OpenRiti controllers take over the copies in the legacy phase. They reach no plane until the planes' new agents are registered in the next steps.
+
+6. Move each data plane, install its chart, and trust its new agent. `register` writes the agent's CA into the copied plane resource and scales the old agent down:
+
+   ```bash
+   openriti-migrate relocate data-plane
+   helm install openriti-data-plane oci://ghcr.io/openriti/helm-charts/openriti-data-plane \
+     --namespace openriti-data-plane --values openriti-data-plane-values.yaml --wait
+   openriti-migrate register ClusterDataPlane/default --agent-namespace openriti-data-plane
    openriti-migrate verify
    ```
 
-   The data plane upgrade rolls the gateway pods once to add the `openriti.dev/` labels, which the network policies of the new phase select. Upgrade every data plane before step 7.
+   `relocate` turns the NodePort Services of the old namespace into ClusterIP ones, so that the new chart can take the same node ports. The type they had is recorded in their `openriti.dev/migrate-service-type` annotation. On a single node, the new gateway gets an address only in step 8, once the old one frees its ports.
 
-   The freeze policy stays until step 8, so writes that go straight to openchoreo.dev objects, such as `kubectl apply` of old manifests, are rejected until then. Writes through the API server and `occ` go to the copies.
+   The controllers now apply to the data plane what is already there, so no user pod restarts and every binding stays `Ready`.
 
-6. Move bindings to the hybrid phase. Each pod rolls once. Move one environment or project at a time if you like:
+7. Move each observability plane the same way. `relocate` stops the old plane's workloads first, so log and metric ingestion pauses while the modules move. Fluent Bit resumes from its position on each node. The observer's external URL routes to the stopped old observer until step 8.
+
+   ```bash
+   openriti-migrate relocate observability-plane
+   helm install openriti-observability-plane oci://ghcr.io/openriti/helm-charts/openriti-observability-plane \
+     --namespace openriti-observability-plane --values openriti-observability-plane-values.yaml --wait
+   openriti-migrate register ClusterObservabilityPlane/default --agent-namespace openriti-observability-plane
+   ```
+
+8. Cut the routes over to the new gateways:
+
+   ```bash
+   openriti-migrate gateways
+   ```
+
+   A route that a Helm release manages, such as the identity provider's, is detached from the old gateway too, and `gateways` names its release: set the gateway namespace in that release's values before its next upgrade.
+
+   Up to this step, you can go back to OpenChoreo: delete the `openriti-*` namespaces, scale the old workloads back to the replicas recorded in their `openriti.dev/migrate-replicas` annotation, and run `openriti-migrate unfreeze`.
+
+9. Move bindings to the hybrid phase. Each pod rolls once. Move one environment or project at a time if you like:
 
    ```bash
    openriti-migrate promote --phase hybrid --environment development --wait
    openriti-migrate promote --phase hybrid --wait
    ```
 
-   Like any rollout, a component with a single replica can drop a few requests while its pod is replaced. Scale such components up first if that matters.
+   Like any rollout, a component without a readiness probe, or with a single replica, can drop a few requests while its pods are replaced. Add a readiness probe or scale such components up first if that matters.
 
-   Bindings with alert rules need an observability plane upgraded to 1.4 first: the alert rules move to the openriti.dev group in this phase. The openriti.dev rule takes over the backend alert of the openchoreo.dev rule, which stays `Terminating` until step 8 so that nothing deletes the backend alert.
+   The alert rules move to the openriti.dev group in this phase. The openriti.dev rule takes over the backend alert of the openchoreo.dev rule, which stays `Terminating` until step 11 so that nothing deletes the backend alert.
 
-7. Move bindings to the new phase. Workloads are recreated around their running pods:
+10. Move bindings to the new phase. Workloads are recreated around their running pods:
 
-   ```bash
-   openriti-migrate promote --phase new --wait
-   ```
+    ```bash
+    openriti-migrate promote --phase new --wait
+    ```
 
-   A binding moves to `new` only once its releases settled in `hybrid`. `promote` checks that. After a recreate, `promote` removes the ReplicaSets and ControllerRevisions the old workload kept that the new selector no longer selects and that run no pods.
+    A binding moves to `new` only once its releases settled in `hybrid`. `promote` checks that. After a recreate, `promote` removes the ReplicaSets and ControllerRevisions the old workload kept that the new selector no longer selects and that run no pods.
 
-8. Remove the openchoreo.dev objects and CRDs. Their finalizers are removed first and they are deleted with their dependents orphaned, so nothing acts on their deletion:
+11. Remove the openchoreo.dev objects and CRDs, then the old releases and namespaces:
 
-   ```bash
-   openriti-migrate cleanup --planes
-   ```
+    ```bash
+    openriti-migrate cleanup --planes --releases
+    ```
 
-   `--planes` also removes the openchoreo.dev alert rules and their CRD from the observability planes, once no binding is in the legacy phase.
+    The old chart's admission webhooks for openchoreo.dev objects are removed first, as they reject every change once the old controller manager is stopped. The objects' finalizers are removed next and they are deleted with their dependents orphaned, so nothing acts on their deletion. `--planes` also removes the openchoreo.dev alert rules and their CRD from the observability planes, once no binding is in the legacy phase. `--releases` uninstalls the releases left in the relocated namespaces and deletes those namespaces. The old control plane namespace stays while an agent outside the relocated namespaces, such as the workflow plane's, still connects to it.
 
 Every command takes `--dry-run`.
 
@@ -107,3 +152,4 @@ Every command takes `--dry-run`.
 - Manifests, GitOps repositories, scripts and CI that write `openchoreo.dev` resources keep working through the API server and `occ`, with a warning. `kubectl apply` goes to the Kubernetes API directly, so move those manifests to `openriti.dev/v1alpha1` and `openriti.dev/` keys.
 - ComponentTypes and Traits that set `openchoreo.dev/` keys keep working: the controllers render those keys by phase as they do their own.
 - Platform pods carry the `openriti.dev/plane` and `openriti.dev/plane-id` labels next to the `openchoreo.dev/` ones.
+- Scripts and dashboards that name the `openchoreo-*` namespaces or the `openchoreo-api` service move to the `openriti-*` namespaces and `openriti-api`. External hostnames, such as those of the portal and the API, do not change.

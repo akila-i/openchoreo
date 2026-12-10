@@ -161,7 +161,7 @@ Examples:
 
   # Mix of OCI and custom chart paths
   $0 --cluster openchoreo \\
-    --control-plane --cp-chart oci://cr.openchoreo.dev/openchoreo/helm-charts/openchoreo-control-plane \\
+    --control-plane --cp-chart oci://cr.openchoreo.dev/openchoreo/helm-charts/openriti-control-plane \\
     --data-plane --dp-chart /path/to/custom/data-plane
 
   # With extra images
@@ -528,7 +528,7 @@ collect_images() {
     if [[ "$INCLUDE_CONTROL_PLANE" == "true" ]]; then
         log_info "Collecting Control Plane images..." >&2
         local cp_chart
-        cp_chart=$(resolve_chart_location "openchoreo-control-plane" "$CP_CHART")
+        cp_chart=$(resolve_chart_location "openriti-control-plane" "$CP_CHART")
         local cp_images=()
         while IFS= read -r line; do
             cp_images+=("$line")
@@ -544,7 +544,7 @@ collect_images() {
     if [[ "$INCLUDE_DATA_PLANE" == "true" ]]; then
         log_info "Collecting Data Plane images..." >&2
         local dp_chart
-        dp_chart=$(resolve_chart_location "openchoreo-data-plane" "$DP_CHART")
+        dp_chart=$(resolve_chart_location "openriti-data-plane" "$DP_CHART")
         local dp_images=()
         while IFS= read -r line; do
             dp_images+=("$line")
@@ -559,7 +559,7 @@ collect_images() {
     if [[ "$INCLUDE_WORKFLOW_PLANE" == "true" ]]; then
         log_info "Collecting Workflow Plane images..." >&2
         local wp_chart
-        wp_chart=$(resolve_chart_location "openchoreo-workflow-plane" "$WP_CHART")
+        wp_chart=$(resolve_chart_location "openriti-workflow-plane" "$WP_CHART")
         local wp_images=()
         while IFS= read -r line; do
             wp_images+=("$line")
@@ -587,7 +587,7 @@ collect_images() {
     if [[ "$INCLUDE_OBSERVABILITY_PLANE" == "true" ]]; then
         log_info "Collecting Observability Plane images..." >&2
         local op_chart
-        op_chart=$(resolve_chart_location "openchoreo-observability-plane" "$OP_CHART")
+        op_chart=$(resolve_chart_location "openriti-observability-plane" "$OP_CHART")
         local op_images=()
         while IFS= read -r line; do
             op_images+=("$line")

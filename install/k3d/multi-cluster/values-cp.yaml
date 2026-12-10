@@ -1,6 +1,6 @@
 # Helm values for OpenChoreo Control Plane in k3d multi-cluster setup
 
-openchoreoApi:
+openritiApi:
   http:
     hostnames:
     - api.openchoreo.localhost
@@ -52,8 +52,8 @@ clusterGateway:
     issuerRef:
       name: cluster-gateway-server-issuer
     dnsNames:
-      - cluster-gateway.openchoreo-control-plane.svc
-      - cluster-gateway.openchoreo-control-plane.svc.cluster.local
+      - cluster-gateway.openriti-control-plane.svc
+      - cluster-gateway.openriti-control-plane.svc.cluster.local
       - cluster-gateway.openchoreo.localhost
 
 gateway:

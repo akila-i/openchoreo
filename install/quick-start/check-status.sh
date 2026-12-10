@@ -90,22 +90,22 @@ get_component_config() {
         "openbao") echo "openbao:app.kubernetes.io/name=openbao,component=server" ;;
         "thunder") echo "$THUNDER_NS:app.kubernetes.io/name=thunderid" ;;
         # Control Plane
-        "controller_manager") echo "$CONTROL_PLANE_NS:app.kubernetes.io/name=openchoreo-control-plane,app.kubernetes.io/component=controller-manager" ;;
-        "api_server") echo "$CONTROL_PLANE_NS:app.kubernetes.io/name=openchoreo-control-plane,app.kubernetes.io/component=api-server" ;;
-        "backstage") echo "$CONTROL_PLANE_NS:app.kubernetes.io/name=openchoreo-control-plane,app.kubernetes.io/component=backstage" ;;
-        "cluster_gateway") echo "$CONTROL_PLANE_NS:app.kubernetes.io/name=openchoreo-control-plane,app.kubernetes.io/component=cluster-gateway" ;;
+        "controller_manager") echo "$CONTROL_PLANE_NS:app.kubernetes.io/name=openriti-control-plane,app.kubernetes.io/component=controller-manager" ;;
+        "api_server") echo "$CONTROL_PLANE_NS:app.kubernetes.io/name=openriti-control-plane,app.kubernetes.io/component=api-server" ;;
+        "backstage") echo "$CONTROL_PLANE_NS:app.kubernetes.io/name=openriti-control-plane,app.kubernetes.io/component=backstage" ;;
+        "cluster_gateway") echo "$CONTROL_PLANE_NS:app.kubernetes.io/name=openriti-control-plane,app.kubernetes.io/component=cluster-gateway" ;;
         # Data Plane
-        "cluster_agent_dp") echo "$DATA_PLANE_NS:app.kubernetes.io/name=openchoreo-data-plane,app.kubernetes.io/component=cluster-agent" ;;
+        "cluster_agent_dp") echo "$DATA_PLANE_NS:app.kubernetes.io/name=openriti-data-plane,app.kubernetes.io/component=cluster-agent" ;;
         "gateway_proxy") echo "$DATA_PLANE_NS:gateway.networking.k8s.io/gateway-name=gateway-default" ;;
         # Workflow Plane
-        "cluster_agent_wp") echo "$WORKFLOW_PLANE_NS:app.kubernetes.io/name=openchoreo-workflow-plane,app.kubernetes.io/component=cluster-agent" ;;
+        "cluster_agent_wp") echo "$WORKFLOW_PLANE_NS:app.kubernetes.io/name=openriti-workflow-plane,app.kubernetes.io/component=cluster-agent" ;;
         "argo_workflow_controller") echo "$WORKFLOW_PLANE_NS:app.kubernetes.io/name=argo-workflows-workflow-controller" ;;
         "registry") echo "$WORKFLOW_PLANE_NS:app=docker-registry" ;;
         # Observability Plane
-        "obs_controller_manager") echo "$OBSERVABILITY_NS:app.kubernetes.io/name=openchoreo-observability-plane,app.kubernetes.io/component=controller-manager" ;;
-        "cluster_agent_op") echo "$OBSERVABILITY_NS:app.kubernetes.io/name=openchoreo-observability-plane,app.kubernetes.io/component=cluster-agent" ;;
+        "obs_controller_manager") echo "$OBSERVABILITY_NS:app.kubernetes.io/name=openriti-observability-plane,app.kubernetes.io/component=controller-manager" ;;
+        "cluster_agent_op") echo "$OBSERVABILITY_NS:app.kubernetes.io/name=openriti-observability-plane,app.kubernetes.io/component=cluster-agent" ;;
         "opensearch") echo "$OBSERVABILITY_NS:app.kubernetes.io/name=opensearch" ;;
-        "observer") echo "$OBSERVABILITY_NS:app.kubernetes.io/name=openchoreo-observability-plane,app.kubernetes.io/component=observer" ;;
+        "observer") echo "$OBSERVABILITY_NS:app.kubernetes.io/name=openriti-observability-plane,app.kubernetes.io/component=observer" ;;
         *) echo "unknown:unknown" ;;
     esac
 }

@@ -203,7 +203,7 @@ func registerTools(s *mcpsdk.Server, handler *MCPHandler) {
 		Name: "query_platform_logs",
 		Description: "Query platform logs: everything one observability plane collects, addressed by raw " +
 			"Kubernetes coordinates. That covers OpenChoreo's own components - the control plane " +
-			"(controller-manager, openchoreo-api, cluster-gateway), the data plane agents and gateways, " +
+			"(controller-manager, openriti-api, cluster-gateway), the data plane agents and gateways, " +
 			"and the workflow and observability plane infrastructure - and also the third-party " +
 			"infrastructure deployed alongside them and the workloads running on the planes it watches. " +
 			"Entries come back with no ownership check, so this reads user workload logs too: treat the " +
@@ -216,7 +216,7 @@ func registerTools(s *mcpsdk.Server, handler *MCPHandler) {
 			"cluster_instance": arrayProperty(
 				"Clusters the logs were collected from, as named on each cluster's logs collector (e.g. ['cluster1'])"),
 			"kubernetes_namespace": arrayProperty(
-				"Kubernetes namespaces of the pods (e.g. ['openchoreo-control-plane']). " +
+				"Kubernetes namespaces of the pods (e.g. ['openriti-control-plane']). " +
 					"This is a Kubernetes namespace, not the OpenChoreo namespace other tools take"),
 			"pod_name":       arrayProperty("Pod names (e.g. ['controller-manager-7f58b689b5-pwsb5'])"),
 			"container_name": arrayProperty("Container names within the pods (e.g. ['manager'])"),

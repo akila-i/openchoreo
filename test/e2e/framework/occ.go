@@ -19,7 +19,7 @@ import (
 type OCCRunner struct {
 	BinaryPath string   // Path to compiled occ binary
 	HomeDir    string   // Isolated $HOME directory for occ config files
-	APIServer  string   // Base URL of the openchoreo-api (e.g., "http://localhost:12345")
+	APIServer  string   // Base URL of the openriti-api (e.g., "http://localhost:12345")
 	Env        []string // Additional environment variables (KEY=VALUE format)
 }
 

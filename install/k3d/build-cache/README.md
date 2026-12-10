@@ -11,7 +11,7 @@ This guide configures two independent cache paths:
 
 By the end, your workflow plane will have:
 
-- A Zot registry running inside the `openchoreo-workflow-plane` namespace
+- A Zot registry running inside the `openriti-workflow-plane` namespace
 - Transparent image mirroring through Podman `registries.conf`
 - Layer caching for Podman Dockerfile builds
 - Layer caching for Pack CLI buildpack builds
@@ -48,7 +48,7 @@ helm repo update project-zot
 
 ```bash
 helm install build-cache project-zot/zot \
-  -n openchoreo-workflow-plane --create-namespace \
+  -n openriti-workflow-plane --create-namespace \
   -f https://raw.githubusercontent.com/openchoreo/openchoreo/refs/heads/main/install/k3d/build-cache/values-zot.yaml
 ```
 
@@ -57,7 +57,7 @@ To customize the image tag, storage size, storage class, retention policies, or 
 The registry listens inside the cluster at:
 
 ```text
-build-cache.openchoreo-workflow-plane.svc.cluster.local:5100
+build-cache.openriti-workflow-plane.svc.cluster.local:5100
 ```
 
 :::note
@@ -75,13 +75,13 @@ For Docker Hub, use `onDemand: true` only. Avoid polled mirroring because Docker
 ### 1.3 Verify Zot
 
 ```bash
-kubectl -n openchoreo-workflow-plane rollout status statefulset/build-cache
+kubectl -n openriti-workflow-plane rollout status statefulset/build-cache
 ```
 
 Port-forward the registry and check the OCI registry API:
 
 ```bash
-kubectl -n openchoreo-workflow-plane port-forward svc/build-cache 5100:5100 &
+kubectl -n openriti-workflow-plane port-forward svc/build-cache 5100:5100 &
 sleep 2
 curl -v http://localhost:5100/v2/
 kill %1
@@ -153,31 +153,31 @@ This step does three things:
 CACHE_DESC="Build cache configuration. mirror.enabled controls upstream image pull-through caching via a mounted registries.conf. layers.mode controls layer cache behavior: disabled, reuse, or rebuild."
 
 REGISTRIES_CONF='[[registry]]
-location = "build-cache.openchoreo-workflow-plane.svc.cluster.local:5100"
+location = "build-cache.openriti-workflow-plane.svc.cluster.local:5100"
 insecure = true
 
 [[registry]]
 location = "docker.io"
 [[registry.mirror]]
-location = "build-cache.openchoreo-workflow-plane.svc.cluster.local:5100/mirror/docker.io"
+location = "build-cache.openriti-workflow-plane.svc.cluster.local:5100/mirror/docker.io"
 insecure = true
 
 [[registry]]
 location = "gcr.io"
 [[registry.mirror]]
-location = "build-cache.openchoreo-workflow-plane.svc.cluster.local:5100/mirror/gcr.io"
+location = "build-cache.openriti-workflow-plane.svc.cluster.local:5100/mirror/gcr.io"
 insecure = true
 
 [[registry]]
 location = "ghcr.io"
 [[registry.mirror]]
-location = "build-cache.openchoreo-workflow-plane.svc.cluster.local:5100/mirror/ghcr.io"
+location = "build-cache.openriti-workflow-plane.svc.cluster.local:5100/mirror/ghcr.io"
 insecure = true
 
 [[registry]]
 location = "quay.io"
 [[registry.mirror]]
-location = "build-cache.openchoreo-workflow-plane.svc.cluster.local:5100/mirror/quay.io"
+location = "build-cache.openriti-workflow-plane.svc.cluster.local:5100/mirror/quay.io"
 insecure = true'
 
 for workflow in dockerfile-builder paketo-buildpacks-builder gcp-buildpacks-builder ballerina-buildpack-builder; do
@@ -229,7 +229,7 @@ for workflow in dockerfile-builder paketo-buildpacks-builder gcp-buildpacks-buil
       .spec.runTemplate.spec.arguments.parameters |=
         [.[] | select(.name != "build-cache" and .name != "cache-layers-mode")] +
         [
-          {"name": "build-cache", "value": "build-cache.openchoreo-workflow-plane.svc.cluster.local:5100"},
+          {"name": "build-cache", "value": "build-cache.openriti-workflow-plane.svc.cluster.local:5100"},
           {"name": "cache-layers-mode", "value": "${parameters.cache.layers.mode}"}
         ] |
 
@@ -351,13 +351,13 @@ parameters:
 ### 5.2 Remove Zot
 
 ```bash
-helm uninstall build-cache -n openchoreo-workflow-plane
+helm uninstall build-cache -n openriti-workflow-plane
 ```
 
 Helm leaves the StatefulSet PVC behind by design. Delete it if you want to reclaim storage:
 
 ```bash
-kubectl delete pvc build-cache-pvc-build-cache-0 -n openchoreo-workflow-plane
+kubectl delete pvc build-cache-pvc-build-cache-0 -n openriti-workflow-plane
 ```
 
 Builds continue to work normally after Zot is removed. The `optional: true` ConfigMap mount means build pods start without the mirror configuration, and the cache probe falls back when Zot is unreachable.
@@ -447,7 +447,7 @@ Mirroring uses a mounted `registries.conf` ConfigMap with `[[registry.mirror]]` 
 location = "docker.io"
 
 [[registry.mirror]]
-location = "build-cache.openchoreo-workflow-plane.svc.cluster.local:5100/mirror/docker.io"
+location = "build-cache.openriti-workflow-plane.svc.cluster.local:5100/mirror/docker.io"
 insecure = true
 ```
 
@@ -504,7 +504,7 @@ volumeMounts:
 
 ```yaml
 - name: build-cache
-  default: "build-cache.openchoreo-workflow-plane.svc.cluster.local:5100"
+  default: "build-cache.openriti-workflow-plane.svc.cluster.local:5100"
 - name: cache-layers-mode
   default: "reuse"
 ```

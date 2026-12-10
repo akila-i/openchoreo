@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=values.schema.json
+
+# @schema.root
+# title: OpenRiti CRDs
+# description: Helm values for the OpenRiti CRD chart. Install it before the plane charts, in every cluster that runs a control plane or an observability plane. The CRDs are kept when the release is uninstalled.
+# @schema.root
+
+# @schema
+# type: object
+# description: CRDs the control plane serves
+# additionalProperties: false
+# @schema
+controlPlane:
+  # @schema
+  # type: boolean
+  # description: Install the control plane CRDs. Disable in a cluster that runs no control plane.
+  # default: true
+  # @schema
+  enabled: true
+
+# @schema
+# type: object
+# description: CRDs an observability plane serves
+# additionalProperties: false
+# @schema
+observabilityPlane:
+  # @schema
+  # type: boolean
+  # description: Install the observability plane CRDs. Disable in a cluster that runs no observability plane.
+  # default: true
+  # @schema
+  enabled: true

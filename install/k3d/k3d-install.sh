@@ -24,12 +24,12 @@ EVENTS_OTEL_COLLECTOR_VERSION="0.0.0-latest-dev"
 
 # -- config --
 CLUSTER_NAME="${CLUSTER_NAME:-openchoreo}"
-HELM_REPO="${OPENCHOREO_HELM_REPO:-oci://cr.openchoreo.dev/openchoreo/helm-charts}"
+HELM_REPO="${OPENCHOREO_HELM_REPO:-oci://ghcr.io/openriti/helm-charts}"
 MODULES_HELM_REPO="${OPENCHOREO_MODULES_HELM_REPO:-oci://cr.openchoreo.dev/openchoreo/helm-charts}"
-CONTROL_PLANE_NS="openchoreo-control-plane"
-DATA_PLANE_NS="openchoreo-data-plane"
-WORKFLOW_PLANE_NS="openchoreo-workflow-plane"
-OBSERVABILITY_NS="openchoreo-observability-plane"
+CONTROL_PLANE_NS="openriti-control-plane"
+DATA_PLANE_NS="openriti-data-plane"
+WORKFLOW_PLANE_NS="openriti-workflow-plane"
+OBSERVABILITY_NS="openriti-observability-plane"
 THUNDER_NS="thunder"
 OPENBAO_NS="openbao"
 
@@ -293,9 +293,9 @@ EOF
     local audit_args=()
     if [[ "$WITH_OBSERVABILITY" == "true" ]]; then
         audit_args=(
-            --set openchoreoApi.config.audit.enabled=true
-            --set openchoreoApi.config.audit.observabilityPlaneRef.kind=ClusterObservabilityPlane
-            --set openchoreoApi.config.audit.observabilityPlaneRef.name=default
+            --set openritiApi.config.audit.enabled=true
+            --set openritiApi.config.audit.observabilityPlaneRef.kind=ClusterObservabilityPlane
+            --set openritiApi.config.audit.observabilityPlaneRef.name=default
         )
     fi
     # The chart already drops the portal's webhook endpoint when the portal is
@@ -307,8 +307,14 @@ EOF
             --set eventForwarder.enabled=false
         )
     fi
+    step "Installing the OpenRiti CRDs"
     # shellcheck disable=SC2046
-    $HELM upgrade --install openchoreo-control-plane "$HELM_REPO/openchoreo-control-plane" \
+    $HELM upgrade --install openriti-crds "$HELM_REPO/openriti-crds" \
+        $(chart_version_args) \
+        --namespace "$CONTROL_PLANE_NS" --create-namespace
+
+    # shellcheck disable=SC2046
+    $HELM upgrade --install openriti-control-plane "$HELM_REPO/openriti-control-plane" \
         $(chart_version_args) \
         --namespace "$CONTROL_PLANE_NS" --create-namespace \
         --values "$(asset install/k3d/single-cluster/values-cp.yaml)" \
@@ -357,7 +363,7 @@ install_data_plane() {
     step "Installing the data plane"
     copy_gateway_ca "$DATA_PLANE_NS"
     # shellcheck disable=SC2046
-    $HELM upgrade --install openchoreo-data-plane "$HELM_REPO/openchoreo-data-plane" \
+    $HELM upgrade --install openriti-data-plane "$HELM_REPO/openriti-data-plane" \
         $(chart_version_args) \
         --namespace "$DATA_PLANE_NS" --create-namespace \
         --values "$(asset install/k3d/single-cluster/values-dp.yaml)"
@@ -385,7 +391,7 @@ $(echo "$ca" | sed 's/^/        /')
           listenerName: http
           port: 19080
         name: gateway-default
-        namespace: openchoreo-data-plane
+        namespace: openriti-data-plane
 EOF
 }
 
@@ -400,7 +406,7 @@ install_workflow_plane() {
         --values "$(asset install/k3d/single-cluster/values-registry.yaml)"
 
     # shellcheck disable=SC2046
-    $HELM upgrade --install openchoreo-workflow-plane "$HELM_REPO/openchoreo-workflow-plane" \
+    $HELM upgrade --install openriti-workflow-plane "$HELM_REPO/openriti-workflow-plane" \
         $(chart_version_args) \
         --namespace "$WORKFLOW_PLANE_NS" \
         --values "$(asset install/k3d/single-cluster/values-wp.yaml)"
@@ -498,7 +504,7 @@ EOF
         "[ -s /etc/machine-id ] || cat /proc/sys/kernel/random/uuid | tr -d '-' > /etc/machine-id"
 
     # shellcheck disable=SC2046
-    $HELM upgrade --install openchoreo-observability-plane "$HELM_REPO/openchoreo-observability-plane" \
+    $HELM upgrade --install openriti-observability-plane "$HELM_REPO/openriti-observability-plane" \
         $(chart_version_args) \
         --namespace "$OBSERVABILITY_NS" \
         --values "$(asset install/k3d/single-cluster/values-op.yaml)" \
@@ -512,6 +518,9 @@ EOF
         --set openSearchSetup.openSearchSecretName="opensearch-admin-credentials" \
         --set adapter.openSearchSecretName="opensearch-admin-credentials" \
         --set auditLogs.enabled=true \
+        --set-json "auditLogs.producers=[{\"container\":\"api-server\",\"namespace\":\"$CONTROL_PLANE_NS\",\"producer\":\"openchoreo-api\"},{\"container\":\"observer\",\"namespace\":\"$OBSERVABILITY_NS\",\"producer\":\"observer\"}]" \
+        --set adapter.observerUrl="http://observer-internal.$OBSERVABILITY_NS:8081" \
+        --set openSearchSetup.alertingWebhookUrl="http://observer-internal.$OBSERVABILITY_NS:8081/api/v1alpha1/alerts/webhook" \
         --set fluentBitCustomizations.clusterInstance="$CLUSTER_NAME"
     $HELM upgrade --install observability-traces-opensearch \
         "$MODULES_HELM_REPO/observability-tracing-opensearch" \

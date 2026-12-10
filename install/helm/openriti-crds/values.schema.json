@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "properties": {
+    "controlPlane": {
+      "additionalProperties": false,
+      "description": "CRDs the control plane serves",
+      "properties": {
+        "enabled": {
+          "default": true,
+          "description": "Install the control plane CRDs. Disable in a cluster that runs no control plane.",
+          "title": "enabled",
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "title": "controlPlane",
+      "type": "object"
+    },
+    "global": {
+      "description": "Global values are values that can be accessed from any chart or subchart by exactly the same name.",
+      "required": [],
+      "title": "global",
+      "type": "object"
+    },
+    "observabilityPlane": {
+      "additionalProperties": false,
+      "description": "CRDs an observability plane serves",
+      "properties": {
+        "enabled": {
+          "default": true,
+          "description": "Install the observability plane CRDs. Disable in a cluster that runs no observability plane.",
+          "title": "enabled",
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "title": "observabilityPlane",
+      "type": "object"
+    }
+  },
+  "required": [],
+  "type": "object"
+}

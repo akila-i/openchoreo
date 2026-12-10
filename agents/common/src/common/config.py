@@ -20,7 +20,7 @@ class CommonSettings(BaseSettings):
     jwt_insecure_allow_unverified: bool = False
 
     openchoreo_api_url: str = (
-        "http://openchoreo-api.openchoreo-control-plane.svc.cluster.local:8080"
+        "http://openriti-api.openriti-control-plane.svc.cluster.local:8080"
     )
     authz_timeout_seconds: int = 30
     auth_config_path: str = "auth-config.yaml"

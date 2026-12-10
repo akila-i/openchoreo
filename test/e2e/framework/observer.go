@@ -14,13 +14,13 @@ import (
 // Observer gateway coordinates inside the e2e cluster. Set by `_e2e.install-op`
 // in make/e2e.mk — keep these values in sync.
 const (
-	ObserverNamespace = "openchoreo-observability-plane"
+	ObserverNamespace = "openriti-observability-plane"
 	ObserverService   = "gateway-default"
 	observerURL       = "http://observer.e2e-op.local:21080"
 
 	// Thunder OAuth2 client_credentials path used to mint a bearer token for
 	// the observer's JWT-protected query routes. service_mcp_client carries
-	// the `admin` ClusterAuthzRoleBinding (install/helm/openchoreo-control-plane/
+	// the `admin` ClusterAuthzRoleBinding (install/helm/openriti-control-plane/
 	// values.yaml `mcp-tryout-client-binding`) so it can call logs:view /
 	// metrics:view / traces:view — the canonical "view everything" service
 	// account in the in-cluster IdP, and the right shape for an e2e test

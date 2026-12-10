@@ -4,7 +4,7 @@
 # Multi-cluster e2e variant of generate-workload-e2e.yaml.
 #
 # The single-cluster e2e template uses host.k3d.internal:28080 for the CP
-# gateway (OAuth + openchoreo-api). The multi-cluster e2e setup exposes the
+# gateway (OAuth + openriti-api). The multi-cluster e2e setup exposes the
 # CP cluster's kgateway on host port 38080 (see config-cp.yaml), so this
 # variant points OAuth and API endpoints at host.k3d.internal:38080 with the
 # appropriate Host headers for e2e-mc-cp.local routing.

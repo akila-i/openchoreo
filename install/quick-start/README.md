@@ -27,7 +27,7 @@ docker run -it --rm \
   --privileged \
   --network=host \
   -v /var/run/docker.sock:/var/run/docker.sock \
-  cr.openchoreo.dev/openchoreo/quick-start:latest
+  ghcr.io/openriti/quick-start:latest
 ```
 
 **Important:** The `--privileged` flag is required for k3d to run properly inside the container (Docker-in-Docker with containerd). This is especially necessary when using Colima or other container runtimes with cgroup v2.
@@ -135,7 +135,7 @@ docker run -it --rm \
   --privileged \
   --network=host \
   -v /var/run/docker.sock:/var/run/docker.sock \
-  cr.openchoreo.dev/openchoreo/quick-start:latest
+  ghcr.io/openriti/quick-start:latest
 ```
 
 If the cluster is already broken, delete it and recreate:
@@ -154,8 +154,8 @@ In single-cluster setups, the cluster agent should start automatically after Hel
 If the agent pod is stuck, check the Helm job logs:
 
 ```bash
-kubectl get jobs -n openchoreo-data-plane
-kubectl logs job/<job-name> -n openchoreo-data-plane
+kubectl get jobs -n openriti-data-plane
+kubectl logs job/<job-name> -n openriti-data-plane
 ```
 
 ## Cleaning Up

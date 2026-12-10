@@ -24,7 +24,7 @@ class Settings(CommonSettings):
 
     observability_mcp_server_url: str = "http://observer:8080/mcp"
     opencost_mcp_server_url: str = (
-        "http://opencost.openchoreo-observability-plane.svc.cluster.local:8081"
+        "http://opencost.openriti-observability-plane.svc.cluster.local:8081"
     )
 
 

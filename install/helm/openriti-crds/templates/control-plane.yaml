@@ -1,0 +1,6 @@
+{{- if .Values.controlPlane.enabled }}
+{{- range $path, $_ := .Files.Glob "files/control-plane/*.yaml" }}
+---
+{{ $.Files.Get $path }}
+{{- end }}
+{{- end }}

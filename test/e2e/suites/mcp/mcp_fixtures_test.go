@@ -31,7 +31,7 @@ func mustYAMLDocs(objects ...any) string {
 }
 
 // cpNamespaceYAML renders a control-plane namespace (labelled so the
-// openchoreo-api recognises it as a CP namespace). Used by the authorization
+// openriti-api recognises it as a CP namespace). Used by the authorization
 // cases that need additional namespaces beyond the suite's primary mcpNs.
 func cpNamespaceYAML(ns string) string {
 	return fmt.Sprintf(`apiVersion: v1

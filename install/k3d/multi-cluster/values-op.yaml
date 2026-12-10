@@ -43,7 +43,7 @@ tls:
     - "*.observability.openchoreo.localhost"
 
 rca:
-  openchoreoApiUrl: "http://api.openchoreo.localhost:8080"
+  openritiApiUrl: "http://api.openchoreo.localhost:8080"
   cors:
     allowedOrigins:
     - "http://openchoreo.localhost:8080"

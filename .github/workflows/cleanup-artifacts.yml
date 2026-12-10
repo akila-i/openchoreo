@@ -29,7 +29,7 @@ jobs:
           - cluster-agent
           - remote-agent
           - remote-agent-router
-          - openchoreo-api
+          - openriti-api
           - observer
           - event-forwarder
           - openchoreo-cli
@@ -107,10 +107,11 @@ jobs:
     strategy:
       matrix:
         chart:
-          - openchoreo-control-plane
-          - openchoreo-data-plane
-          - openchoreo-workflow-plane
-          - openchoreo-observability-plane
+          - openriti-crds
+          - openriti-control-plane
+          - openriti-data-plane
+          - openriti-workflow-plane
+          - openriti-observability-plane
     steps:
       - name: Calculate cutoff date
         id: cutoff

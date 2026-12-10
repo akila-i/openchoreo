@@ -19,19 +19,23 @@ import (
 const longHelp = `openriti-migrate moves an OpenChoreo 1.3 installation to OpenRiti.
 
 The control plane resources move from the openchoreo.dev API group to openriti.dev, and the
-labels, annotations and finalizers from openchoreo.dev/ keys to openriti.dev/ keys. User
-workloads keep running throughout.
+labels, annotations and finalizers from openchoreo.dev/ keys to openriti.dev/ keys. The planes
+move from the openchoreo-* namespaces to openriti-* ones, installed from the OpenRiti charts.
+User workloads keep running throughout.
 
   1. freeze     stop the controller manager and the API server, make openchoreo.dev read-only
-  2. copy       copy every openchoreo.dev object to openriti.dev (apply the OpenRiti CRDs first)
-                then upgrade the charts: the OpenRiti controllers take over in the legacy phase,
-                and render the planes exactly as OpenChoreo did
-  3. verify     check the copies, and how the releases settled
-  4. promote    move bindings to the hybrid phase (pods roll once), then to the new phase
+  2. copy       copy every openchoreo.dev object to openriti.dev (install openriti-crds first)
+  3. verify     check the copies
+  4. relocate   move a plane's namespace, then install its OpenRiti chart there: the control
+                plane first, whose controllers take over in the legacy phase and render the
+                planes exactly as OpenChoreo did, then each data and observability plane,
+                followed by register
+  5. gateways   cut the routes over to the new gateways
+  6. promote    move bindings to the hybrid phase (pods roll once), then to the new phase
                 (workloads are recreated around their running pods)
-  5. cleanup    remove the openchoreo.dev objects and CRDs
+  7. cleanup    remove the openchoreo.dev objects and CRDs, and the old namespaces
 
-unfreeze undoes freeze, to go back to OpenChoreo before the charts are upgraded.`
+unfreeze undoes freeze, to go back to OpenChoreo before the control plane is relocated.`
 
 func main() {
 	opts := migrate.Options{Out: os.Stdout}
@@ -55,6 +59,7 @@ func main() {
 			"planes not listed are reached through the control plane's kubeconfig")
 	flags.BoolVar(&opts.DryRun, "dry-run", false, "print what would change, change nothing")
 	flags.DurationVar(&opts.Timeout, "timeout", 10*time.Minute, "how long to wait for pods and rollouts")
+	flags.StringVar(&opts.Helm, "helm", "helm", "helm binary, for the releases relocate and cleanup move")
 
 	connect := func() (*migrate.Migrator, error) {
 		opts.Planes = map[string]migrate.PlaneTarget{}
@@ -170,6 +175,90 @@ Project bindings move first.`,
 	pf.BoolVar(&promoteOpts.Force, "force", false, "skip the checks on the current phase and on settled releases")
 	_ = promote.MarkFlagRequired("phase")
 
+	relocateOpts := migrate.RelocateOptions{Charts: map[string]string{}}
+	var charts []string
+	relocate := &cobra.Command{
+		Use:   "relocate " + strings.Join(migrate.Planes, "|"),
+		Short: "Move a plane's namespace to its OpenRiti one",
+		Long: `Move a plane's namespace to its OpenRiti one, side by side with the old one.
+
+The new namespace gets the inputs the operator created in the old one: Secrets, ConfigMaps and
+ExternalSecrets that no chart, controller or cert-manager manages. A data or observability
+plane also gets the CA of the new control plane's cluster gateway. Every volume claim moves
+with its volume. The other releases of the namespace, such as kgateway or the observability
+modules, are installed again in the new one from the same chart and version, with their
+values renamed; a release of CRDs only is adopted instead. An observability plane's workloads
+are stopped first.
+
+The values of the plane release, renamed for the OpenRiti chart, are written to a file:
+install the chart in the new namespace with them. Then register a data or observability
+plane's new agent.`,
+		Args:      cobra.ExactArgs(1),
+		ValidArgs: migrate.Planes,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			relocateOpts.Plane = args[0]
+			for _, c := range charts {
+				name, ref, ok := strings.Cut(c, "=")
+				if !ok || name == "" || ref == "" {
+					return fmt.Errorf("--chart %q: want NAME=REF", c)
+				}
+				relocateOpts.Charts[name] = ref
+			}
+			m, err := connect()
+			if err != nil {
+				return err
+			}
+			return m.Relocate(cmd.Context(), relocateOpts)
+		},
+	}
+	rf := relocate.Flags()
+	rf.StringVar(&relocateOpts.From, "from", "", "the plane's namespace (default openchoreo-PLANE)")
+	rf.StringVar(&relocateOpts.To, "to", "", "the plane's new namespace (default openriti-PLANE)")
+	rf.StringVar(&relocateOpts.Release, "release", "", "release name of the OpenRiti plane chart (default openriti-PLANE)")
+	rf.StringVar(&relocateOpts.ValuesOut, "values-out", "",
+		"file to write the plane chart's values to (default RELEASE-values.yaml)")
+	rf.StringArrayVar(&charts, "chart", nil, "reference of a chart the namespace's releases use, as NAME=REF")
+	rf.BoolVar(&relocateOpts.Force, "force", false, "relocate although the control plane is not frozen")
+
+	var agentNamespace string
+	register := &cobra.Command{
+		Use:   "register KIND/[NAMESPACE/]NAME --agent-namespace NS",
+		Short: "Trust a plane's new cluster agent, and stop the old one",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			m, err := connect()
+			if err != nil {
+				return err
+			}
+			return m.Register(cmd.Context(), args[0], agentNamespace)
+		},
+	}
+	register.Flags().StringVar(&agentNamespace, "agent-namespace", "", "namespace of the plane's new cluster agent")
+	_ = register.MarkFlagRequired("agent-namespace")
+
+	var gatewaysOpts migrate.GatewaysOptions
+	gateways := &cobra.Command{
+		Use:   "gateways",
+		Short: "Cut the routes over from the old plane gateways to the relocated ones",
+		Long: `Cut the routes over from the gateways of the old plane namespaces to the relocated ones.
+
+The controller manager is paused, every route attached to an old gateway is attached to the new
+one too, and once the new gateways accept them the old gateways are deleted. The routes are
+then detached from the old gateways, the planes and environments are pointed at the new ones,
+and the controller manager resumes.
+
+Where a new gateway gets a new address, as on clouds, run with --prepare first: it stops while
+both gateways serve the routes, so that DNS can be repointed; then run again to finish.`,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			m, err := connect()
+			if err != nil {
+				return err
+			}
+			return m.Gateways(cmd.Context(), gatewaysOpts)
+		},
+	}
+	gateways.Flags().BoolVar(&gatewaysOpts.Prepare, "prepare", false, "stop while both gateways serve the routes")
+
 	var cleanupOpts migrate.CleanupOptions
 	cleanup := &cobra.Command{
 		Use:   "cleanup",
@@ -185,8 +274,16 @@ Project bindings move first.`,
 	cleanup.Flags().BoolVar(&cleanupOpts.Planes, "planes", false,
 		"also remove the openchoreo.dev alert rules and their CRD from the observability planes")
 	cleanup.Flags().BoolVar(&cleanupOpts.Force, "force", false, "remove the old objects although some have no copy")
+	cleanup.Flags().BoolVar(&cleanupOpts.Releases, "releases", false,
+		"also uninstall the releases of the relocated namespaces and delete the namespaces; needs --planes")
+	cleanup.PreRunE = func(*cobra.Command, []string) error {
+		if cleanupOpts.Releases && !cleanupOpts.Planes {
+			return fmt.Errorf("--releases needs --planes, so that no openchoreo.dev alert rule holds up a namespace's deletion")
+		}
+		return nil
+	}
 
-	root.AddCommand(preflight, freeze, unfreeze, copyCmd, verify, promote, cleanup)
+	root.AddCommand(preflight, freeze, unfreeze, copyCmd, verify, relocate, register, gateways, promote, cleanup)
 	if err := root.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(1)

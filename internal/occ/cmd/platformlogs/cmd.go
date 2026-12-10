@@ -20,7 +20,7 @@ const shortDesc = "Query platform logs collected by this observability plane"
 // it reads holds every container the plane's collector sees, not only OpenChoreo's own.
 const longDesc = `Query logs by raw Kubernetes coordinates from everything the named observability
 plane collects. That is OpenChoreo's own components - the control plane's controller-manager,
-openchoreo-api and cluster-gateway, the data plane agents and gateways, the workflow and
+openriti-api and cluster-gateway, the data plane agents and gateways, the workflow and
 observability plane infrastructure - and also the third-party infrastructure deployed
 alongside them, and the workloads running on the planes it watches.
 
@@ -47,7 +47,7 @@ const clusterPlaneExample = `  # Control plane components over the last 10 minut
   occ clusterobservabilityplane logs default --selector openriti.dev/plane=controlplane --since 10m
 
   # A single container, followed
-  occ cop logs default --pod-namespace openchoreo-control-plane --container manager -f
+  occ cop logs default --pod-namespace openriti-control-plane --container manager -f
 
   # Errors from two clusters, as JSON
   occ cop logs default --cluster clusterX,clusterY --level ERROR -o json
@@ -133,7 +133,7 @@ func addLogsFlags(cmd *cobra.Command) {
 	cmd.Flags().StringSlice("cluster", nil,
 		"Clusters the entries were collected from, as named on each cluster's logs collector (comma-separated)")
 	cmd.Flags().StringSlice("pod-namespace", nil,
-		"Kubernetes namespaces of the pods, e.g. openchoreo-control-plane (comma-separated)")
+		"Kubernetes namespaces of the pods, e.g. openriti-control-plane (comma-separated)")
 	cmd.Flags().StringSlice("pod", nil, "Pod names (comma-separated)")
 	// No short alias: `-c` denotes --component elsewhere in the CLI.
 	cmd.Flags().StringSlice("container", nil, "Container names within the pods (comma-separated)")

@@ -39,13 +39,15 @@ dev-deploy: ## Deploy the OpenChoreo developer version to a k3d cluster configur
 	@$(MAKE) helm-package
 	helm upgrade --install cilium $(HELM_CHARTS_OUTPUT_DIR)/cilium-$(HELM_CHART_VERSION).tgz \
 		--namespace "$(KUBE_DEV_DEPLOY_NAMESPACE)" --create-namespace --timeout 30m
-	helm upgrade --install openchoreo-control-plane $(HELM_CHARTS_OUTPUT_DIR)/openchoreo-control-plane-$(HELM_CHART_VERSION).tgz \
+	helm upgrade --install openriti-crds $(HELM_CHARTS_OUTPUT_DIR)/openriti-crds-$(HELM_CHART_VERSION).tgz \
+		--namespace "$(KUBE_DEV_DEPLOY_NAMESPACE)" --create-namespace
+	helm upgrade --install openriti-control-plane $(HELM_CHARTS_OUTPUT_DIR)/openriti-control-plane-$(HELM_CHART_VERSION).tgz \
     	--namespace "$(KUBE_DEV_DEPLOY_NAMESPACE)" --create-namespace --timeout 30m
-	helm upgrade --install openchoreo-data-plane $(HELM_CHARTS_OUTPUT_DIR)/openchoreo-data-plane-$(HELM_CHART_VERSION).tgz \
+	helm upgrade --install openriti-data-plane $(HELM_CHARTS_OUTPUT_DIR)/openriti-data-plane-$(HELM_CHART_VERSION).tgz \
 		--namespace "$(KUBE_DEV_DEPLOY_NAMESPACE)" --create-namespace --timeout 30m --set certmanager.enabled=false
 
 .PHONY: dev-undeploy
 dev-undeploy: ## Undeploy the OpenChoreo developer version from a k3d cluster configured in ~/.kube/config
 	helm uninstall cilium --namespace "$(KUBE_DEV_DEPLOY_NAMESPACE)"
-	helm uninstall openchoreo-control-plane --namespace "$(KUBE_DEV_DEPLOY_NAMESPACE)"
-	helm uninstall openchoreo-data-plane --namespace "$(KUBE_DEV_DEPLOY_NAMESPACE)"
+	helm uninstall openriti-control-plane --namespace "$(KUBE_DEV_DEPLOY_NAMESPACE)"
+	helm uninstall openriti-data-plane --namespace "$(KUBE_DEV_DEPLOY_NAMESPACE)"

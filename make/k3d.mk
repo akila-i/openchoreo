@@ -6,14 +6,14 @@ K3D_CLUSTER_NAME ?= openchoreo
 OPENCHOREO_IMAGE_TAG := latest-dev
 
 # Namespaces for each plane
-K3D_CP_NAMESPACE := openchoreo-control-plane
-K3D_DP_NAMESPACE := openchoreo-data-plane
-K3D_WP_NAMESPACE := openchoreo-workflow-plane
-K3D_OP_NAMESPACE := openchoreo-observability-plane
+K3D_CP_NAMESPACE := openriti-control-plane
+K3D_DP_NAMESPACE := openriti-data-plane
+K3D_WP_NAMESPACE := openriti-workflow-plane
+K3D_OP_NAMESPACE := openriti-observability-plane
 
 # Components that can be built locally. k3d.build/k3d.load iterate this, so a new
 # component only has to be added here.
-K3D_BUILD_COMPONENTS := controller openchoreo-api observer cluster-gateway cluster-agent \
+K3D_BUILD_COMPONENTS := controller openriti-api observer cluster-gateway cluster-agent \
 	remote-agent remote-agent-router
 
 # Local builds are also tagged with the chart default prefix so imported images
@@ -54,9 +54,9 @@ k3d.build: ## Build all OpenChoreo components with latest-dev tag
 k3d.build.controller: ## Build controller image
 	@$(MAKE) docker.build.controller TAG=$(OPENCHOREO_IMAGE_TAG)
 
-.PHONY: k3d.build.openchoreo-api
-k3d.build.openchoreo-api: ## Build openchoreo-api image
-	@$(MAKE) docker.build.openchoreo-api TAG=$(OPENCHOREO_IMAGE_TAG)
+.PHONY: k3d.build.openriti-api
+k3d.build.openriti-api: ## Build openriti-api image
+	@$(MAKE) docker.build.openriti-api TAG=$(OPENCHOREO_IMAGE_TAG)
 
 .PHONY: k3d.build.observer
 k3d.build.observer: ## Build observer image
@@ -85,12 +85,12 @@ k3d.load.controller: ## Import controller image into k3d
 	$(call k3d_import,controller)
 	@$(call log_success, Controller image loaded!)
 
-.PHONY: k3d.load.openchoreo-api
-k3d.load.openchoreo-api: ## Import openchoreo-api image into k3d
+.PHONY: k3d.load.openriti-api
+k3d.load.openriti-api: ## Import openriti-api image into k3d
 	$(call k3d_check_cluster)
-	@$(call log_info, Loading openchoreo-api image...)
-	$(call k3d_import,openchoreo-api)
-	@$(call log_success, openchoreo-api image loaded!)
+	@$(call log_info, Loading openriti-api image...)
+	$(call k3d_import,openriti-api)
+	@$(call log_success, openriti-api image loaded!)
 
 .PHONY: k3d.load.observer
 k3d.load.observer: ## Import observer image into k3d
@@ -126,25 +126,25 @@ k3d.uninstall: ## Uninstall all planes
 .PHONY: k3d.uninstall.control-plane
 k3d.uninstall.control-plane: ## Uninstall Control Plane
 	@$(call log_info, Uninstalling Control Plane...)
-	@helm uninstall openchoreo-control-plane --namespace $(K3D_CP_NAMESPACE) --kube-context k3d-$(K3D_CLUSTER_NAME) || true
+	@helm uninstall openriti-control-plane --namespace $(K3D_CP_NAMESPACE) --kube-context k3d-$(K3D_CLUSTER_NAME) || true
 	@$(call log_success, Control Plane uninstalled!)
 
 .PHONY: k3d.uninstall.data-plane
 k3d.uninstall.data-plane: ## Uninstall Data Plane
 	@$(call log_info, Uninstalling Data Plane...)
-	@helm uninstall openchoreo-data-plane --namespace $(K3D_DP_NAMESPACE) --kube-context k3d-$(K3D_CLUSTER_NAME) || true
+	@helm uninstall openriti-data-plane --namespace $(K3D_DP_NAMESPACE) --kube-context k3d-$(K3D_CLUSTER_NAME) || true
 	@$(call log_success, Data Plane uninstalled!)
 
 .PHONY: k3d.uninstall.workflow-plane
 k3d.uninstall.workflow-plane: ## Uninstall Workflow Plane
 	@$(call log_info, Uninstalling Workflow Plane...)
-	@helm uninstall openchoreo-workflow-plane --namespace $(K3D_WP_NAMESPACE) --kube-context k3d-$(K3D_CLUSTER_NAME) || true
+	@helm uninstall openriti-workflow-plane --namespace $(K3D_WP_NAMESPACE) --kube-context k3d-$(K3D_CLUSTER_NAME) || true
 	@$(call log_success, Workflow Plane uninstalled!)
 
 .PHONY: k3d.uninstall.observability-plane
 k3d.uninstall.observability-plane: ## Uninstall Observability Plane
 	@$(call log_info, Uninstalling Observability Plane...)
-	@helm uninstall openchoreo-observability-plane --namespace $(K3D_OP_NAMESPACE) --kube-context k3d-$(K3D_CLUSTER_NAME) || true
+	@helm uninstall openriti-observability-plane --namespace $(K3D_OP_NAMESPACE) --kube-context k3d-$(K3D_CLUSTER_NAME) || true
 	@$(call log_success, Observability Plane uninstalled!)
 
 # Update Targets (Component Updates - rebuild, load, restart)
@@ -155,25 +155,25 @@ k3d.update: ## Rebuild, load, and restart all components
 	@$(MAKE) k3d.load
 	@$(call log_info, Performing rollout restarts...)
 	@kubectl rollout restart deployment/controller-manager -n $(K3D_CP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) || true
-	@kubectl rollout restart deployment/openchoreo-api -n $(K3D_CP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) || true
+	@kubectl rollout restart deployment/openriti-api -n $(K3D_CP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) || true
 	@kubectl rollout restart deployment/cluster-gateway -n $(K3D_CP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) || true
 	@kubectl rollout restart deployment/observer -n $(K3D_OP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) || true
 	@for ns in $(K3D_DP_NAMESPACE) $(K3D_WP_NAMESPACE) $(K3D_OP_NAMESPACE); do \
 		dep=$$(kubectl get deployment -n $$ns --context k3d-$(K3D_CLUSTER_NAME) -l app=cluster-agent -o name 2>/dev/null); \
 		if [ -n "$$dep" ]; then kubectl rollout restart $$dep -n $$ns --context k3d-$(K3D_CLUSTER_NAME) || true; fi; \
 	done
-	@dep=$$(kubectl get deployment -n $(K3D_DP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) -l app=openchoreo-remote-agent-router -o name 2>/dev/null); \
+	@dep=$$(kubectl get deployment -n $(K3D_DP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) -l app=openriti-remote-agent-router -o name 2>/dev/null); \
 	if [ -n "$$dep" ]; then kubectl rollout restart $$dep -n $(K3D_DP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) || true; fi
 	@$(call log_info, Waiting for rollouts to complete...)
 	@kubectl rollout status deployment/controller-manager -n $(K3D_CP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) --timeout=300s || true
-	@kubectl rollout status deployment/openchoreo-api -n $(K3D_CP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) --timeout=300s || true
+	@kubectl rollout status deployment/openriti-api -n $(K3D_CP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) --timeout=300s || true
 	@kubectl rollout status deployment/cluster-gateway -n $(K3D_CP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) --timeout=300s || true
 	@kubectl rollout status deployment/observer -n $(K3D_OP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) --timeout=300s || true
 	@for ns in $(K3D_DP_NAMESPACE) $(K3D_WP_NAMESPACE) $(K3D_OP_NAMESPACE); do \
 		dep=$$(kubectl get deployment -n $$ns --context k3d-$(K3D_CLUSTER_NAME) -l app=cluster-agent -o name 2>/dev/null); \
 		if [ -n "$$dep" ]; then kubectl rollout status $$dep -n $$ns --context k3d-$(K3D_CLUSTER_NAME) --timeout=300s || true; fi; \
 	done
-	@dep=$$(kubectl get deployment -n $(K3D_DP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) -l app=openchoreo-remote-agent-router -o name 2>/dev/null); \
+	@dep=$$(kubectl get deployment -n $(K3D_DP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) -l app=openriti-remote-agent-router -o name 2>/dev/null); \
 	if [ -n "$$dep" ]; then kubectl rollout status $$dep -n $(K3D_DP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) --timeout=300s || true; fi
 	@$(call log_success, All components updated!)
 
@@ -186,14 +186,14 @@ k3d.update.controller: ## Update controller: build, load, restart
 	@kubectl rollout status deployment/controller-manager -n $(K3D_CP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) --timeout=300s
 	@$(call log_success, Controller updated!)
 
-.PHONY: k3d.update.openchoreo-api
-k3d.update.openchoreo-api: ## Update openchoreo-api: build, load, restart
-	@$(call log_info, Updating openchoreo-api...)
-	@$(MAKE) k3d.build.openchoreo-api
-	@$(MAKE) k3d.load.openchoreo-api
-	@kubectl rollout restart deployment/openchoreo-api -n $(K3D_CP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME)
-	@kubectl rollout status deployment/openchoreo-api -n $(K3D_CP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) --timeout=300s
-	@$(call log_success, openchoreo-api updated!)
+.PHONY: k3d.update.openriti-api
+k3d.update.openriti-api: ## Update openchoreo-api: build, load, restart
+	@$(call log_info, Updating openriti-api...)
+	@$(MAKE) k3d.build.openriti-api
+	@$(MAKE) k3d.load.openriti-api
+	@kubectl rollout restart deployment/openriti-api -n $(K3D_CP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME)
+	@kubectl rollout status deployment/openriti-api -n $(K3D_CP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) --timeout=300s
+	@$(call log_success, openriti-api updated!)
 
 .PHONY: k3d.update.observer
 k3d.update.observer: ## Update observer: build, load, restart
@@ -227,7 +227,7 @@ k3d.update.cluster-agent: ## Update cluster-agent: build, load, restart across a
 	done
 	@$(call log_success, Cluster-agent updated across all planes!)
 
-# The remote-agent is provisioned on demand by openchoreo-api per project+env namespace
+# The remote-agent is provisioned on demand by openriti-api per project+env namespace
 # (not a statically-deployed component), so k3d only needs its image built + imported;
 # there is no long-lived Deployment to roll out.
 .PHONY: k3d.build.remote-agent
@@ -261,7 +261,7 @@ k3d.load.remote-agent-router: ## Import remote-connect SNI router image into k3d
 k3d.update.remote-agent-router: ## Update remote-connect SNI router: build, load, restart
 	@$(MAKE) k3d.build.remote-agent-router
 	@$(MAKE) k3d.load.remote-agent-router
-	@dep=$$(kubectl get deployment -n $(K3D_DP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) -l app=openchoreo-remote-agent-router -o name 2>/dev/null); \
+	@dep=$$(kubectl get deployment -n $(K3D_DP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) -l app=openriti-remote-agent-router -o name 2>/dev/null); \
 	if [ -n "$$dep" ]; then \
 		kubectl rollout restart $$dep -n $(K3D_DP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME); \
 		kubectl rollout status $$dep -n $(K3D_DP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME) --timeout=300s; \
@@ -291,9 +291,9 @@ k3d.status: ## Check status of all planes
 k3d.logs.controller: ## Tail controller logs
 	@kubectl logs -f deployment/controller-manager -n $(K3D_CP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME)
 
-.PHONY: k3d.logs.openchoreo-api
-k3d.logs.openchoreo-api: ## Tail openchoreo-api logs
-	@kubectl logs -f deployment/openchoreo-api -n $(K3D_CP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME)
+.PHONY: k3d.logs.openriti-api
+k3d.logs.openriti-api: ## Tail openriti-api logs
+	@kubectl logs -f deployment/openriti-api -n $(K3D_CP_NAMESPACE) --context k3d-$(K3D_CLUSTER_NAME)
 
 .PHONY: k3d.logs.observer
 k3d.logs.observer: ## Tail observer logs

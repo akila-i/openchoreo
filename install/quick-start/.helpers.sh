@@ -461,7 +461,7 @@ install_helm_chart() {
 
     # Determine chart reference based on dev mode and chart type
     # Third-party charts (containing "/") are used as-is (e.g., "twuni/docker-registry")
-    # OpenChoreo charts are prefixed with HELM_REPO (e.g., "openchoreo-control-plane")
+    # OpenChoreo charts are prefixed with HELM_REPO (e.g., "openriti-control-plane")
     local chart_ref
     local is_third_party=false
     if [[ "$chart_name" == *"/"* ]]; then
@@ -814,7 +814,7 @@ $(echo "$agent_ca" | sed 's/^/        /')
           listenerName: http
           port: 19080
         name: gateway-default
-        namespace: openchoreo-data-plane
+        namespace: openriti-data-plane
 DPEOF
 
     log_success "ClusterDataPlane resource created"
@@ -952,9 +952,9 @@ install_control_plane() {
     local audit_args=()
     if [[ "$ENABLE_OBSERVABILITY" == "true" ]]; then
         audit_args=(
-            "--set" "openchoreoApi.config.audit.enabled=true"
-            "--set" "openchoreoApi.config.audit.observabilityPlaneRef.kind=ClusterObservabilityPlane"
-            "--set" "openchoreoApi.config.audit.observabilityPlaneRef.name=default"
+            "--set" "openritiApi.config.audit.enabled=true"
+            "--set" "openritiApi.config.audit.observabilityPlaneRef.kind=ClusterObservabilityPlane"
+            "--set" "openritiApi.config.audit.observabilityPlaneRef.name=default"
         )
     fi
     local portal_args=()
@@ -967,12 +967,14 @@ install_control_plane() {
             portal_args+=("--set" "$cp_portal_value")
         done
     fi
+    install_helm_chart "openriti-crds" "openriti-crds" "$CONTROL_PLANE_NS" "true" "false" "false" "300"
+
     # Disable --wait for control plane to avoid deadlock with webhook cert hooks
     # But keep monitoring enabled to track pod status
-    install_helm_chart "openchoreo-control-plane" "openchoreo-control-plane" "$CONTROL_PLANE_NS" "true" "false" "true" "1800" \
+    install_helm_chart "openriti-control-plane" "openriti-control-plane" "$CONTROL_PLANE_NS" "true" "false" "true" "1800" \
         "--values" "$SCRIPT_DIR/.values-cp.yaml" \
         "--set-string" "controllerManager.image.tag=$OPENCHOREO_VERSION" \
-        "--set-string" "openchoreoApi.image.tag=$OPENCHOREO_VERSION" \
+        "--set-string" "openritiApi.image.tag=$OPENCHOREO_VERSION" \
         ${portal_args[@]+"${portal_args[@]}"} \
         ${audit_args[@]+"${audit_args[@]}"}
 
@@ -1030,7 +1032,7 @@ extract_cluster_gateway_ca() {
 # Install OpenChoreo Data Plane
 install_data_plane() {
     log_info "Installing OpenChoreo Data Plane..."
-    install_helm_chart "openchoreo-data-plane" "openchoreo-data-plane" "$DATA_PLANE_NS" "true" "true" "true" "1800" \
+    install_helm_chart "openriti-data-plane" "openriti-data-plane" "$DATA_PLANE_NS" "true" "true" "true" "1800" \
         "--values" "$SCRIPT_DIR/.values-dp.yaml"
 }
 
@@ -1061,7 +1063,7 @@ install_registry() {
 # Install OpenChoreo Cluster Workflow Plane (optional)
 install_workflow_plane() {
     log_info "Installing OpenChoreo Cluster Workflow Plane..."
-    install_helm_chart "openchoreo-workflow-plane" "openchoreo-workflow-plane" "$WORKFLOW_PLANE_NS" "true" "true" "true" "1800" \
+    install_helm_chart "openriti-workflow-plane" "openriti-workflow-plane" "$WORKFLOW_PLANE_NS" "true" "true" "true" "1800" \
         "--values" "$SCRIPT_DIR/.values-wp.yaml"
 }
 
@@ -1175,7 +1177,7 @@ install_observability_plane() {
     log_info "Generating machine-id for observability..."
     docker exec "k3d-${CLUSTER_NAME}-server-0" sh -c "cat /proc/sys/kernel/random/uuid | tr -d '-' > /etc/machine-id"
 
-    install_helm_chart "openchoreo-observability-plane" "openchoreo-observability-plane" "$OBSERVABILITY_NS" "true" "true" "true" "1800" \
+    install_helm_chart "openriti-observability-plane" "openriti-observability-plane" "$OBSERVABILITY_NS" "true" "true" "true" "1800" \
         "--values" "$SCRIPT_DIR/.values-op.yaml" \
         "--set-string" "observer.image.tag=$OPENCHOREO_VERSION" \
         "--set" "observer.audit.enabled=true"

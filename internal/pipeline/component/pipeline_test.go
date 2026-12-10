@@ -2144,7 +2144,8 @@ func computeTestHash(content []map[string]any) string {
 
 // TestDPResourceHashDefaultCoversAllResources checks that without referenced-config rollout the
 // hash keeps the earlier behavior: every dataplane resource except the workload counts, and the
-// restart-on-change annotation and the previous render are ignored.
+// restart-on-change annotation is ignored. The previous value is kept only while the resources
+// are the same apart from the gateways their routes attach to.
 func TestDPResourceHashDefaultCoversAllResources(t *testing.T) {
 	render := func(previous []map[string]any, resources ...map[string]any) string {
 		t.Helper()
@@ -2188,13 +2189,59 @@ func TestDPResourceHashDefaultCoversAllResources(t *testing.T) {
 		render(nil, hashTestDeployment(envFromConfigMapPodSpec()), withRestartOnChange(hashTestConfigMap("info"), "yes"))
 	})
 
-	t.Run("the previous value is not kept", func(t *testing.T) {
-		previousWorkload := withPodTemplateHash(hashTestDeployment(envFromConfigMapPodSpec()), legacyHash)
-		previous := []map[string]any{previousWorkload, hashTestConfigMap("info")}
-		if got := render(previous, hashTestDeployment(envFromConfigMapPodSpec()), hashTestConfigMap("info")); got == "" || got == legacyHash {
-			t.Errorf("hash = %q, want a computed value", got)
+	route := func(gatewayNamespace string, port int64) map[string]any {
+		return map[string]any{
+			"apiVersion": "gateway.networking.k8s.io/v1",
+			"kind":       "HTTPRoute",
+			"metadata":   map[string]any{"name": "app"},
+			"spec": map[string]any{
+				"parentRefs": []any{map[string]any{"name": "gateway-default", "namespace": gatewayNamespace}},
+				"rules": []any{map[string]any{
+					"backendRefs": []any{map[string]any{"name": "app", "port": port}},
+				}},
+			},
+		}
+	}
+	previousRender := func(resources ...map[string]any) []map[string]any {
+		workload := withPodTemplateHash(hashTestDeployment(map[string]any{}), legacyHash)
+		return append([]map[string]any{workload}, resources...)
+	}
+
+	t.Run("the previous value is kept when only the route parents changed", func(t *testing.T) {
+		previous := previousRender(service(80), route("old-gateways", 80))
+		if got := render(previous, hashTestDeployment(map[string]any{}), service(80), route("new-gateways", 80)); got != legacyHash {
+			t.Errorf("hash = %q, want the previous value %q", got, legacyHash)
 		}
 	})
+
+	t.Run("the previous value is not kept when anything else changed", func(t *testing.T) {
+		previous := previousRender(service(80), route("old-gateways", 80))
+		for name, resources := range map[string][]map[string]any{
+			"route rules":   {service(80), route("new-gateways", 8080)},
+			"service":       {service(8080), route("new-gateways", 80)},
+			"route added":   {service(80), route("old-gateways", 80), withName(route("new-gateways", 80), "app-internal")},
+			"route removed": {service(80)},
+			"service only":  {service(80), withName(service(80), "app-internal"), route("old-gateways", 80)},
+		} {
+			got := render(previous, append([]map[string]any{hashTestDeployment(map[string]any{})}, resources...)...)
+			if got == "" || got == legacyHash {
+				t.Errorf("%s: hash = %q, want a computed value", name, got)
+			}
+		}
+	})
+
+	t.Run("a previous workload without a hash is not kept", func(t *testing.T) {
+		previous := []map[string]any{hashTestDeployment(map[string]any{}), service(80)}
+		if got := render(previous, hashTestDeployment(map[string]any{}), service(80)); got == "" {
+			t.Error("expected a computed hash")
+		}
+	})
+}
+
+// withName sets the name of a resource and returns it.
+func withName(resource map[string]any, name string) map[string]any {
+	resource["metadata"] = map[string]any{"name": name}
+	return resource
 }
 
 func TestPodTemplateConfigRefs(t *testing.T) {

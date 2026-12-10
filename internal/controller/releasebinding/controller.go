@@ -576,18 +576,33 @@ func (r *Reconciler) reconcileRelease(ctx context.Context, releaseBinding *openc
 		return ctrl.Result{}, fmt.Errorf("failed to resolve resource dependencies: %w", err)
 	}
 
-	// With referenced-config rollout, the pipeline keeps the pods' dp-resource-hash from the
-	// existing dataplane Release while the configuration they use is unchanged. Only Deployments
-	// and StatefulSets carry the hash.
+	// Per-component network policies, injected into the dataplane resources after rendering.
+	// The provider is determined by the "openriti.dev/networkpolicyprovider" annotation on the DataPlane CR.
+	// Ingress follows the workload endpoints' own visibility. An Endpoint routing
+	// to the component ships its own policy with its routes, in its own release.
+	componentNetpols := networkpolicy.MakeComponentPolicies(networkpolicy.ComponentPolicyParams{
+		Namespace:     metadataContext.Namespace,
+		CPNamespace:   metadataContext.ComponentNamespace,
+		Environment:   metadataContext.EnvironmentName,
+		ComponentName: releaseline.ComponentLineName(metadataContext.ComponentName, metadataContext.ReleaseLineName),
+		PodSelectors:  metadataContext.PodSelectors,
+		Endpoints:     snapshotWorkload.Spec.Endpoints,
+		Provider:      networkpolicy.ProviderFromAnnotations(dataPlaneResult.ToDataPlane().Annotations),
+	})
+
+	// The pipeline keeps the pods' dp-resource-hash from the existing dataplane Release while
+	// what it covers is unchanged. Only Deployments and StatefulSets carry the hash. The
+	// injected network policies are not rendered by the pipeline, so they are left out.
 	var previousDataPlaneResources []map[string]any
 	wt := WorkloadType(snapshotComponentType.Spec.WorkloadType)
-	if r.ReferencedConfigRollout && (wt == WorkloadTypeDeployment || wt == WorkloadTypeStatefulSet) {
+	if wt == WorkloadTypeDeployment || wt == WorkloadTypeStatefulSet {
 		previousDataPlaneResources, err = r.previousDataPlaneResources(ctx, releaseBinding,
 			makeDataPlaneReleaseName(componentRelease, releaseBinding))
 		if err != nil {
 			logger.Error(err, "Failed to get the existing dataplane Release")
 			return ctrl.Result{}, err
 		}
+		previousDataPlaneResources = withoutResources(previousDataPlaneResources, componentNetpols)
 	}
 
 	// Prepare RenderInput
@@ -642,19 +657,6 @@ func (r *Reconciler) reconcileRelease(ctx context.Context, releaseBinding *openc
 		}
 	}
 
-	// Inject per-component network policies into dataplane resources.
-	// The provider is determined by the "openriti.dev/networkpolicyprovider" annotation on the DataPlane CR.
-	// Ingress follows the workload endpoints' own visibility. An Endpoint routing
-	// to the component ships its own policy with its routes, in its own release.
-	componentNetpols := networkpolicy.MakeComponentPolicies(networkpolicy.ComponentPolicyParams{
-		Namespace:     metadataContext.Namespace,
-		CPNamespace:   metadataContext.ComponentNamespace,
-		Environment:   metadataContext.EnvironmentName,
-		ComponentName: releaseline.ComponentLineName(metadataContext.ComponentName, metadataContext.ReleaseLineName),
-		PodSelectors:  metadataContext.PodSelectors,
-		Endpoints:     snapshotWorkload.Spec.Endpoints,
-		Provider:      networkpolicy.ProviderFromAnnotations(dataPlaneResult.ToDataPlane().Annotations),
-	})
 	dataPlaneResources = append(dataPlaneResources, componentNetpols...)
 
 	// Convert filtered dataplane resources to Release format
@@ -1186,6 +1188,26 @@ func makeObservabilityReleaseName(componentRelease *openchoreov1alpha1.Component
 func releaseName(componentRelease *openchoreov1alpha1.ComponentRelease, environment string) string {
 	owner := componentRelease.Spec.Owner
 	return releaseline.RenderedReleaseName(owner.ComponentName, owner.ReleaseLine, environment)
+}
+
+// withoutResources returns the resources that are not in excluded, matched by apiVersion, kind,
+// namespace and name.
+func withoutResources(resources, excluded []map[string]any) []map[string]any {
+	key := func(resource map[string]any) string {
+		u := unstructured.Unstructured{Object: resource}
+		return strings.Join([]string{u.GetAPIVersion(), u.GetKind(), u.GetNamespace(), u.GetName()}, "/")
+	}
+	skip := make(map[string]bool, len(excluded))
+	for _, resource := range excluded {
+		skip[key(resource)] = true
+	}
+	kept := make([]map[string]any, 0, len(resources))
+	for _, resource := range resources {
+		if !skip[key(resource)] {
+			kept = append(kept, resource)
+		}
+	}
+	return kept
 }
 
 // previousDataPlaneResources returns the resources of the existing dataplane Release of the

@@ -36,11 +36,11 @@ K8S_VERSION="1.33"
 CPUS="4"; CP_MEMORY="6G"; WORKER_MEMORY="8G"
 USE_EXISTING=false       # --use-existing: install into the current kiac cluster, don't create one
 
-CONTROL_PLANE_NS="openchoreo-control-plane"
-DATA_PLANE_NS="openchoreo-data-plane"
+CONTROL_PLANE_NS="openriti-control-plane"
+DATA_PLANE_NS="openriti-data-plane"
 THUNDER_NS="thunder"
 OPENBAO_NS="openbao"
-HELM_REPO="${OPENCHOREO_HELM_REPO:-oci://cr.openchoreo.dev/openchoreo/helm-charts}"
+HELM_REPO="${OPENCHOREO_HELM_REPO:-oci://ghcr.io/openriti/helm-charts}"
 LB_IP=""
 WITH_PORTAL=true
 
@@ -245,13 +245,17 @@ EOF
     $K wait -n "$CONTROL_PLANE_NS" --for=condition=Ready externalsecret/backstage-secrets --timeout=120s || true
   fi
 
+  step "OpenRiti CRDs ${CV}"
+  H upgrade --install openriti-crds "${HELM_REPO}/openriti-crds" \
+    --version "$CV" -n "$CONTROL_PLANE_NS" --create-namespace
+
   step "Control plane chart ${CV}"
   # The event forwarder's only default subscriber is the portal Service.
   local portal_args=()
   if [[ "$WITH_PORTAL" != "true" ]]; then
     portal_args=(--set backstage.enabled=false --set eventForwarder.enabled=false)
   fi
-  H upgrade --install openchoreo-control-plane "${HELM_REPO}/openchoreo-control-plane" \
+  H upgrade --install openriti-control-plane "${HELM_REPO}/openriti-control-plane" \
     --version "$CV" -n "$CONTROL_PLANE_NS" --create-namespace \
     --values "${RAW}/install/k3d/single-cluster/values-cp.yaml" --timeout 600s \
     ${portal_args[@]+"${portal_args[@]}"}
@@ -276,7 +280,7 @@ install_data_plane() {
   local ca; ca=$($K get configmap cluster-gateway-ca -n "$CONTROL_PLANE_NS" -o jsonpath='{.data.ca\.crt}')
   $K create configmap cluster-gateway-ca --from-literal=ca.crt="$ca" \
     -n "$DATA_PLANE_NS" --dry-run=client -o yaml | $K apply -f -
-  H upgrade --install openchoreo-data-plane "${HELM_REPO}/openchoreo-data-plane" \
+  H upgrade --install openriti-data-plane "${HELM_REPO}/openriti-data-plane" \
     --version "$CV" -n "$DATA_PLANE_NS" --create-namespace \
     --values "${RAW}/install/k3d/single-cluster/values-dp.yaml" --timeout 600s
 

@@ -17,7 +17,7 @@ import (
 )
 
 // chartFilePath is the checked-in artifact this command generates.
-const chartFilePath = "../../install/helm/openchoreo-control-plane/files/resource-tree-builtin-rules.yaml"
+const chartFilePath = "../../install/helm/openriti-control-plane/files/resource-tree-builtin-rules.yaml"
 
 func mustRender(t *testing.T) []byte {
 	t.Helper()

@@ -2,7 +2,7 @@
 # Uses *.e2e-cp.local domain, HTTP only
 # Backstage UI is not needed — e2e tests use kubectl/Go client
 
-openchoreoApi:
+openritiApi:
   http:
     hostnames:
     - api.e2e-cp.local

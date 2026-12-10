@@ -21,7 +21,7 @@ spec:
     ingress:
       external:
         name: gateway-default
-        namespace: openchoreo-data-plane
+        namespace: openriti-data-plane
         http:
           port: 39080
           host: e2e-mc-dp.local
@@ -30,7 +30,7 @@ spec:
           host: e2e-mc-dp.local
       internal:
         name: gateway-internal
-        namespace: openchoreo-data-plane
+        namespace: openriti-data-plane
         http:
           port: 18080
           host: e2e-mc-dp-internal.local

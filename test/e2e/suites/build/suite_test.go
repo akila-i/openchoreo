@@ -69,7 +69,7 @@ var _ = BeforeSuite(func() {
 		"cluster not accessible with context %s:\n%s", kubeContext, output)
 
 	By("verifying workflow plane is present")
-	_, err = framework.Kubectl(wpCtx(), "get", "namespace", "openchoreo-workflow-plane")
+	_, err = framework.Kubectl(wpCtx(), "get", "namespace", "openriti-workflow-plane")
 	Expect(err).NotTo(HaveOccurred(),
 		"workflow plane not installed; run make e2e.setup with E2E_WITH_BUILD=true or make e2e.multi")
 

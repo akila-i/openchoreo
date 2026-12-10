@@ -66,7 +66,7 @@ const (
 func NewHTTPServer(
 	logger *slog.Logger, toolsets *tools.Toolsets, pdp authzcore.PDP, auditOpts mcpaudit.MiddlewareOptions,
 ) (http.Handler, error) {
-	server := mcpserver.NewServer("openchoreo-api")
+	server := mcpserver.NewServer("openriti-api")
 	perms, toolToToolsets := toolsets.Register(server)
 
 	auditMw, err := mcpaudit.NewMiddleware(auditOpts)

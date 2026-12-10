@@ -49,8 +49,11 @@ const (
 	kindExternalSecret = "ExternalSecret"
 )
 
-// externalSecretsGroup is the API group of External Secrets Operator resources.
-const externalSecretsGroup = "external-secrets.io"
+// API groups of the resources the hash treats specially.
+const (
+	externalSecretsGroup = "external-secrets.io"
+	gatewayAPIGroup      = "gateway.networking.k8s.io"
+)
 
 // Option is a function that configures a Pipeline.
 type Option func(*Pipeline)
@@ -571,13 +574,10 @@ func (p *Pipeline) addDPResourceHashAnnotation(resources []renderer.RenderedReso
 			return err
 		}
 	} else {
-		nonWorkloadResources := make([]map[string]any, 0, len(dataPlaneResources))
-		for _, resource := range dataPlaneResources {
-			if kind, _ := resource["kind"].(string); !isMainWorkloadKind(kind, workloadType) {
-				nonWorkloadResources = append(nonWorkloadResources, resource)
-			}
+		var err error
+		if resourceHash, err = nonWorkloadHash(dataPlaneResources, input.PreviousDataPlaneResources, workloadType); err != nil {
+			return err
 		}
-		resourceHash = hashResources(nonWorkloadResources)
 	}
 
 	// If no resource is hashed, there is nothing to annotate
@@ -623,6 +623,60 @@ func referencedConfigHash(workload map[string]any, resources, previousResources 
 		}
 	}
 	return resourceHash, nil
+}
+
+// nonWorkloadHash returns the dp-resource-hash value that covers every dataplane resource except
+// the workload. When the previous render differs from this one only in the gateways its routes
+// attach to, the previous value is kept, so moving a gateway does not restart the pods.
+func nonWorkloadHash(resources, previousResources []map[string]any, workloadType string) (string, error) {
+	current := nonWorkloadResources(resources, workloadType)
+	resourceHash := hashResources(current)
+
+	previousWorkload := findMainWorkload(previousResources, workloadType)
+	if previousWorkload == nil {
+		return resourceHash, nil
+	}
+	previousHash, ok := podTemplateAnnotation(previousWorkload, labels.AnnotationKeyDPResourceHash)
+	if !ok || previousHash == resourceHash {
+		return resourceHash, nil
+	}
+	currentCopy, err := jsonCopy(current)
+	if err != nil {
+		return "", fmt.Errorf("failed to copy the dataplane resources: %w", err)
+	}
+	previousCopy, err := jsonCopy(nonWorkloadResources(previousResources, workloadType))
+	if err != nil {
+		return "", fmt.Errorf("failed to copy the previous dataplane resources: %w", err)
+	}
+	if hashResources(withoutRouteParents(currentCopy)) == hashResources(withoutRouteParents(previousCopy)) {
+		return previousHash, nil
+	}
+	return resourceHash, nil
+}
+
+// nonWorkloadResources returns the resources that are not the main workload.
+func nonWorkloadResources(resources []map[string]any, workloadType string) []map[string]any {
+	selected := make([]map[string]any, 0, len(resources))
+	for _, resource := range resources {
+		if kind, _ := resource["kind"].(string); !isMainWorkloadKind(kind, workloadType) {
+			selected = append(selected, resource)
+		}
+	}
+	return selected
+}
+
+// withoutRouteParents removes the parentRefs of Gateway API routes, in place.
+func withoutRouteParents(resources []map[string]any) []map[string]any {
+	for _, resource := range resources {
+		apiVersion, _ := resource["apiVersion"].(string)
+		if !strings.HasPrefix(apiVersion, gatewayAPIGroup+"/") {
+			continue
+		}
+		if spec := nestedMap(resource, "spec"); spec != nil {
+			delete(spec, "parentRefs")
+		}
+	}
+	return resources
 }
 
 // findMainWorkload returns the first resource whose kind is the main workload kind for the

@@ -1,6 +1,6 @@
 # Helm values for OpenChoreo Control Plane in quick-start container
 
-openchoreoApi:
+openritiApi:
   http:
     hostnames:
     - api.openchoreo.localhost
@@ -63,7 +63,7 @@ openchoreoApi:
                     kind: ClusterAuthzRole
               entitlement:
                 claim: client_id
-                value: openchoreo-finops-agent
+                value: openriti-finops-agent
               effect: allow
             - name: rca-agent-binding
               kind: ClusterAuthzRoleBinding
@@ -74,7 +74,7 @@ openchoreoApi:
                     kind: ClusterAuthzRole
               entitlement:
                 claim: client_id
-                value: openchoreo-rca-agent
+                value: openriti-rca-agent
               effect: allow
             - name: workload-publisher-binding
               kind: ClusterAuthzRoleBinding

@@ -103,7 +103,7 @@ const (
 	// LabelKeyControlPlaneNamespace identifies a namespace as an OpenChoreo control plane namespace
 	// that groups user resources (Projects, Components, Environments, etc.)
 	// This label distinguishes control plane namespaces from:
-	// - System namespaces (openchoreo-control-plane, openchoreo-data-plane, kube-system, etc.)
+	// - System namespaces (openriti-control-plane, openriti-data-plane, kube-system, etc.)
 	// - User-created namespaces unrelated to OpenChoreo
 	// - Data plane runtime namespaces (e.g., dp-*)
 	LabelKeyControlPlaneNamespace = "openriti.dev/control-plane"
@@ -159,7 +159,7 @@ const (
 	// the controller falls back to the first route match path (the prefix-routing convention).
 	AnnotationKeyEndpointBasePath = "openriti.dev/endpoint-base-path"
 
-	LabelValueManagedBy = "openchoreo-control-plane"
+	LabelValueManagedBy = "openriti-control-plane"
 	// LabelValueOpenChoreoAPI marks resources created or managed by the openchoreo-api.
 	LabelValueOpenChoreoAPI = "openchoreo-api"
 	// LabelValueTrue is the standard "true" value for boolean labels

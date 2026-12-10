@@ -67,13 +67,13 @@ newline-fix: ## Add missing trailing newlines to all Git-tracked text files
 	echo "✓ Fixed $$fixed_count files"
 
 CHART_IMAGE_PREFIX := $(OPENCHOREO_PUBLIC_REGISTRY)
-LEGACY_CHART_IMAGE_PREFIX := ghcr.io/openchoreo
+LEGACY_CHART_IMAGE_PREFIXES := -e ghcr.io/openchoreo/ -e cr.openchoreo.dev/openchoreo/
 
 .PHONY: chart-image-registry-check
-chart-image-registry-check: ## Check that Helm chart image defaults use cr.openchoreo.dev instead of ghcr.io/openchoreo
-	@matches=$$(grep -rnF "$(LEGACY_CHART_IMAGE_PREFIX)/" $(PROJECT_DIR)/install/helm || true); \
+chart-image-registry-check: ## Check that Helm chart image defaults use the OpenRiti registry, not an OpenChoreo one
+	@matches=$$(grep -rnF $(LEGACY_CHART_IMAGE_PREFIXES) $(PROJECT_DIR)/install/helm || true); \
 	if [ -n "$$matches" ]; then \
-		echo "Chart image defaults must use $(CHART_IMAGE_PREFIX)/<image>, not $(LEGACY_CHART_IMAGE_PREFIX)/<image>:"; \
+		echo "Chart image defaults must use $(CHART_IMAGE_PREFIX)/<image>, not an OpenChoreo registry:"; \
 		echo "$$matches"; \
 		exit 1; \
 	else \

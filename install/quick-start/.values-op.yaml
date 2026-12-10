@@ -1,5 +1,5 @@
 # Helm values for OpenChoreo Observability Plane in quick-start container. This file overrides the default
-# values of the openchoreo-observability-plane Helm chart to suit the quick-start k3d environment.
+# values of the openriti-observability-plane Helm chart to suit the quick-start k3d environment.
 
 global:
   installationMode: quickStart

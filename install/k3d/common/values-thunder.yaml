@@ -7,7 +7,7 @@ httproute:
   enabled: true
   parentRefs:
     - name: gateway-default
-      namespace: openchoreo-control-plane
+      namespace: openriti-control-plane
   hostnames:
     - thunder.openchoreo.localhost
 
@@ -261,8 +261,8 @@ bootstrap:
       inboundAuthConfig:
         - type: oauth2
           config:
-            clientId: openchoreo-rca-agent
-            clientSecret: openchoreo-rca-agent-secret
+            clientId: openriti-rca-agent
+            clientSecret: openriti-rca-agent-secret
             grantTypes:
               - client_credentials
             tokenEndpointAuthMethod: client_secret_post
@@ -507,8 +507,8 @@ bootstrap:
       inboundAuthConfig:
         - type: oauth2
           config:
-            clientId: openchoreo-finops-agent
-            clientSecret: openchoreo-finops-agent-secret
+            clientId: openriti-finops-agent
+            clientSecret: openriti-finops-agent-secret
             grantTypes:
               - client_credentials
             tokenEndpointAuthMethod: client_secret_post

@@ -62,7 +62,7 @@ if [[ "$CLEAN_MODE" == "true" ]]; then
 fi
 
 # Check if Workflow Plane is installed
-if ! kubectl get namespace openchoreo-workflow-plane &>/dev/null; then
+if ! kubectl get namespace openriti-workflow-plane &>/dev/null; then
     log_error "Workflow Plane is not installed!"
     log_info "The Workflow Plane is required to build container images from source code."
     log_info "Please reinstall with: ./install.sh --with-build"
