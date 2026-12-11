@@ -36,6 +36,10 @@ const (
 	// ControllerName is the name of the controller managing RenderedRelease resources
 	ControllerName = "renderedrelease-controller"
 
+	// DisableFlag is the controller manager flag that leaves this controller out, so that
+	// releases are rendered but not applied.
+	DisableFlag = "disable-renderedrelease-controller"
+
 	targetPlaneDataPlane          = "dataplane"
 	targetPlaneObservabilityPlane = "observabilityplane"
 

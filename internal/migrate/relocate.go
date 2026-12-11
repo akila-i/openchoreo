@@ -350,16 +350,7 @@ func (m *Migrator) restartGatewayProxies(ctx context.Context) error {
 		}
 	}
 	for i := range proxies.Items {
-		d := &proxies.Items[i]
-		what := "gateway proxy " + d.Namespace + "/" + d.Name + " to roll out"
-		if err := m.wait(ctx, what, func(ctx context.Context) (bool, error) {
-			if err := m.cp.Get(ctx, client.ObjectKeyFromObject(d), d); err != nil {
-				return false, err
-			}
-			s := d.Status
-			return s.ObservedGeneration >= d.Generation && s.UpdatedReplicas == ptr.Deref(d.Spec.Replicas, 1) &&
-				s.Replicas == s.UpdatedReplicas && s.AvailableReplicas == s.UpdatedReplicas, nil
-		}); err != nil {
+		if err := m.waitRolledOut(ctx, &proxies.Items[i]); err != nil {
 			return err
 		}
 	}

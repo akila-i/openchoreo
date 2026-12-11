@@ -132,6 +132,7 @@ func setupControlPlaneControllers(
 	secretRemoteKeys observabilityalertsnotificationchannel.RemoteKeyFormat,
 	referencedConfigRollout bool,
 	rrIntervals renderedReleaseIntervals,
+	disableRenderedRelease bool,
 ) error {
 	// Create gateway client for plane lifecycle notifications
 	var gwClient *gatewayClient.Client
@@ -297,6 +298,10 @@ func setupControlPlaneControllers(
 	}
 
 	for _, r := range reconcilers {
+		if _, ok := r.(*renderedrelease.Reconciler); ok && disableRenderedRelease {
+			setupLog.Info("RenderedRelease controller disabled: releases are rendered but not applied")
+			continue
+		}
 		if err := r.SetupWithManager(mgr); err != nil {
 			return err
 		}
@@ -352,6 +357,7 @@ func main() {
 	var secretRemoteKeySeparator string
 	var referencedConfigRollout bool
 	var rrIntervals renderedReleaseIntervals
+	var disableRenderedRelease bool
 	var tlsOpts []func(*tls.Config)
 	// Environment defaults are resolved before the flags are declared, so a malformed value
 	// is reported after flag.Parse rather than silently replaced by the built-in default.
@@ -421,6 +427,9 @@ func main() {
 		"How long a RenderedRelease with transitioning resources waits before its next check, unless the "+
 			"release sets spec.progressingInterval. 20% jitter is added. Must be greater than 0. Defaults to "+
 			"the RENDEREDRELEASE_PROGRESSING_INTERVAL environment variable when set.")
+	flag.BoolVar(&disableRenderedRelease, renderedrelease.DisableFlag, false,
+		"Leave out the RenderedRelease controller, so that releases are rendered but not applied to the planes. "+
+			"openriti-migrate sets it while it moves the gateways.")
 	opts := zap.Options{
 		Development: true,
 	}
@@ -576,7 +585,7 @@ func main() {
 		}, celCostLimit, renderTimeout, observabilityalertsnotificationchannel.RemoteKeyFormat{
 			Prefix:    secretRemoteKeyPrefix,
 			Separator: secretRemoteKeySeparator,
-		}, referencedConfigRollout, rrIntervals)
+		}, referencedConfigRollout, rrIntervals, disableRenderedRelease)
 		if err != nil {
 			setupLog.Error(err, "unable to setup control plane controllers")
 			os.Exit(1)

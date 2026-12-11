@@ -18,12 +18,20 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	openchoreov1alpha1 "github.com/openchoreo/openchoreo/api/v1alpha1"
+	"github.com/openchoreo/openchoreo/internal/controller/renderedrelease"
 )
 
-const gatewayGroup = "gateway.networking.k8s.io"
+const (
+	gatewayGroup = "gateway.networking.k8s.io"
+	// managerContainer is the container of the controller manager Deployment.
+	managerContainer = "manager"
+)
+
+var disableRenderedReleaseArg = "--" + renderedrelease.DisableFlag
 
 var (
 	gatewayGVK = schema.GroupVersionKind{Group: gatewayGroup, Version: "v1", Kind: gatewayKind}
@@ -115,9 +123,12 @@ type gatewayMove struct {
 }
 
 // Gateways cuts the routes over from the gateways of the relocated namespaces to the new
-// ones. The controller is paused while routes name both gateways, so that it does not
-// re-render them; once the old gateways are gone, the plane resources name the new ones and
-// the controller resumes.
+// ones. The controller manager is paused while routes name both gateways, so that it does not
+// re-render them. Once the old gateways are gone, the plane resources name the new ones and
+// the controller manager starts without the RenderedRelease controller: the bindings render
+// their releases for the new gateways before any release is applied, since applying one that
+// still names an old gateway would detach its routes from the new one. The RenderedRelease
+// controller then applies them, which detaches their routes from the old gateways.
 func (m *Migrator) Gateways(ctx context.Context, opts GatewaysOptions) error {
 	moved, err := m.relocatedNamespaces(ctx)
 	if err != nil {
@@ -127,28 +138,9 @@ func (m *Migrator) Gateways(ctx context.Context, opts GatewaysOptions) error {
 	if newCP == "" {
 		return fmt.Errorf("relocate the control plane first")
 	}
-	var moves []gatewayMove
-	for from, to := range moved {
-		olds, err := m.gatewayNames(ctx, from)
-		if err != nil {
-			return err
-		}
-		news, err := m.gatewayNames(ctx, to)
-		if err != nil {
-			return err
-		}
-		for _, name := range olds {
-			if !slices.Contains(news, name) {
-				m.printf("gateway %s/%s has no counterpart in %s, left alone", from, name, to)
-			}
-		}
-		for _, name := range news {
-			moves = append(moves, gatewayMove{name: name, from: from, to: to})
-		}
-	}
-	sort.Slice(moves, func(i, j int) bool { return moves[i].from+moves[i].name < moves[j].from+moves[j].name })
-	for _, mv := range moves {
-		m.printf("gateway %s/%s moves to %s/%s", mv.from, mv.name, mv.to, mv.name)
+	moves, err := m.gatewayMoves(ctx, moved)
+	if err != nil {
+		return err
 	}
 	if m.opts.DryRun {
 		return nil
@@ -187,6 +179,43 @@ func (m *Migrator) Gateways(ctx context.Context, opts GatewaysOptions) error {
 		return nil
 	}
 
+	if err := m.retireOldGateways(ctx, moves); err != nil {
+		return err
+	}
+	return m.applyRerendered(ctx, controller, routes, moves, moved)
+}
+
+// gatewayMoves lists the gateways of the relocated namespaces that have a counterpart in
+// the new namespace.
+func (m *Migrator) gatewayMoves(ctx context.Context, moved map[string]string) ([]gatewayMove, error) {
+	var moves []gatewayMove
+	for from, to := range moved {
+		olds, err := m.gatewayNames(ctx, from)
+		if err != nil {
+			return nil, err
+		}
+		news, err := m.gatewayNames(ctx, to)
+		if err != nil {
+			return nil, err
+		}
+		for _, name := range olds {
+			if !slices.Contains(news, name) {
+				m.printf("gateway %s/%s has no counterpart in %s, left alone", from, name, to)
+			}
+		}
+		for _, name := range news {
+			moves = append(moves, gatewayMove{name: name, from: from, to: to})
+		}
+	}
+	sort.Slice(moves, func(i, j int) bool { return moves[i].from+moves[i].name < moves[j].from+moves[j].name })
+	for _, mv := range moves {
+		m.printf("gateway %s/%s moves to %s/%s", mv.from, mv.name, mv.to, mv.name)
+	}
+	return moves, nil
+}
+
+// retireOldGateways deletes the old gateways and waits until the new ones take over.
+func (m *Migrator) retireOldGateways(ctx context.Context, moves []gatewayMove) error {
 	for _, mv := range moves {
 		gw := &unstructured.Unstructured{}
 		gw.SetGroupVersionKind(gatewayGVK)
@@ -202,7 +231,22 @@ func (m *Migrator) Gateways(ctx context.Context, opts GatewaysOptions) error {
 			return err
 		}
 	}
+	return nil
+}
+
+// applyRerendered points the planes at the new gateways and restarts the paused controller
+// manager, first without the RenderedRelease controller until every release is rendered for
+// the new gateways, then with it. Routes that no release applies are detached here.
+func (m *Migrator) applyRerendered(ctx context.Context, controller *appsv1.Deployment, routes []*unstructured.Unstructured,
+	moves []gatewayMove, moved map[string]string) error {
+	released, err := m.releaseRoutes(ctx)
+	if err != nil {
+		return err
+	}
 	for _, r := range routes {
+		if released[routeKey(r)] {
+			continue
+		}
 		if err := m.dropOldParents(ctx, r, moves); err != nil {
 			return err
 		}
@@ -210,10 +254,172 @@ func (m *Migrator) Gateways(ctx context.Context, opts GatewaysOptions) error {
 	if err := m.repointPlanes(ctx, moved); err != nil {
 		return err
 	}
-	if err := m.cp.Get(ctx, client.ObjectKeyFromObject(controller), controller); err != nil {
+
+	if err := m.setManagerArg(ctx, controller, disableRenderedReleaseArg, true); err != nil {
 		return err
 	}
-	return m.scaleBack(ctx, controller, &controller.Spec.Replicas)
+	if err := m.scaleBack(ctx, controller, &controller.Spec.Replicas); err != nil {
+		return err
+	}
+	if err := m.waitRolledOut(ctx, controller); err != nil {
+		return err
+	}
+	if err := m.waitReleasesRendered(ctx, moves); err != nil {
+		return err
+	}
+	if err := m.setManagerArg(ctx, controller, disableRenderedReleaseArg, false); err != nil {
+		return err
+	}
+	if err := m.waitRolledOut(ctx, controller); err != nil {
+		return err
+	}
+	return m.waitRoutesDetached(ctx, routes, released, moves)
+}
+
+// setManagerArg adds an argument to the controller manager container, or removes it.
+func (m *Migrator) setManagerArg(ctx context.Context, d *appsv1.Deployment, arg string, present bool) error {
+	if err := m.cp.Get(ctx, client.ObjectKeyFromObject(d), d); err != nil {
+		return err
+	}
+	i := slices.IndexFunc(d.Spec.Template.Spec.Containers, func(c corev1.Container) bool { return c.Name == managerContainer })
+	if i < 0 {
+		return fmt.Errorf("%s/%s has no %s container", d.Namespace, d.Name, managerContainer)
+	}
+	patch := client.MergeFrom(d.DeepCopy())
+	c := &d.Spec.Template.Spec.Containers[i]
+	args, changed := withArg(c.Args, arg, present)
+	if !changed {
+		return nil
+	}
+	if present {
+		m.printf("starting %s/%s with %s", d.Namespace, d.Name, arg)
+	} else {
+		m.printf("restarting %s/%s without %s", d.Namespace, d.Name, arg)
+	}
+	c.Args = args
+	return m.cp.Patch(ctx, d, patch, client.FieldOwner(FieldManager))
+}
+
+// withArg returns args with arg present or absent, and whether that changed them.
+func withArg(args []string, arg string, present bool) ([]string, bool) {
+	if slices.Contains(args, arg) == present {
+		return args, false
+	}
+	if present {
+		return append(slices.Clone(args), arg), true
+	}
+	return slices.DeleteFunc(slices.Clone(args), func(a string) bool { return a == arg }), true
+}
+
+// waitRolledOut waits until every replica of a Deployment runs its current template.
+func (m *Migrator) waitRolledOut(ctx context.Context, d *appsv1.Deployment) error {
+	what := "deployment " + d.Namespace + "/" + d.Name + " to roll out"
+	return m.wait(ctx, what, func(ctx context.Context) (bool, error) {
+		if err := m.cp.Get(ctx, client.ObjectKeyFromObject(d), d); err != nil {
+			return false, err
+		}
+		s := d.Status
+		return s.ObservedGeneration >= d.Generation && s.UpdatedReplicas == ptr.Deref(d.Spec.Replicas, 1) &&
+			s.Replicas == s.UpdatedReplicas && s.AvailableReplicas == s.UpdatedReplicas, nil
+	})
+}
+
+// releaseRoutes returns the routes the RenderedReleases apply, by routeKey.
+func (m *Migrator) releaseRoutes(ctx context.Context) (map[string]bool, error) {
+	releases := &openchoreov1alpha1.RenderedReleaseList{}
+	if err := m.cp.List(ctx, releases); err != nil {
+		return nil, fmt.Errorf("list RenderedReleases: %w", err)
+	}
+	out := map[string]bool{}
+	for i := range releases.Items {
+		for _, r := range renderedRoutes(&releases.Items[i]) {
+			out[routeKey(r)] = true
+		}
+	}
+	return out, nil
+}
+
+// waitReleasesRendered waits until no RenderedRelease has a route to a moving gateway.
+func (m *Migrator) waitReleasesRendered(ctx context.Context, moves []gatewayMove) error {
+	var stale []string
+	err := m.wait(ctx, "the releases to be rendered for the new gateways", func(ctx context.Context) (bool, error) {
+		releases := &openchoreov1alpha1.RenderedReleaseList{}
+		if err := m.cp.List(ctx, releases); err != nil {
+			return false, fmt.Errorf("list RenderedReleases: %w", err)
+		}
+		stale = stale[:0]
+		for i := range releases.Items {
+			rr := &releases.Items[i]
+			if slices.ContainsFunc(renderedRoutes(rr), func(r *unstructured.Unstructured) bool { return namesMove(r, moves) }) {
+				stale = append(stale, objectKey(rr))
+			}
+		}
+		return len(stale) == 0, nil
+	})
+	if err != nil && len(stale) > 0 {
+		return fmt.Errorf("%w: RenderedReleases %s still route to the old gateways, as their bindings failed to "+
+			"render or their templates name the gateway namespace; the RenderedRelease controller stays "+
+			"disabled until they are fixed and gateways runs again", err, strings.Join(stale, ", "))
+	}
+	return err
+}
+
+// waitRoutesDetached waits until the RenderedRelease controller has applied the re-rendered
+// routes, which name the new gateways only.
+func (m *Migrator) waitRoutesDetached(ctx context.Context, routes []*unstructured.Unstructured, released map[string]bool,
+	moves []gatewayMove) error {
+	for _, r := range routes {
+		if !released[routeKey(r)] {
+			continue
+		}
+		what := fmt.Sprintf("%s %s/%s to be detached from the old gateways", r.GetKind(), r.GetNamespace(), r.GetName())
+		if err := m.wait(ctx, what, func(ctx context.Context) (bool, error) {
+			cur := &unstructured.Unstructured{}
+			cur.SetGroupVersionKind(r.GroupVersionKind())
+			if err := m.cp.Get(ctx, client.ObjectKeyFromObject(r), cur); err != nil {
+				return apierrors.IsNotFound(err), client.IgnoreNotFound(err)
+			}
+			return !namesMove(cur, moves), nil
+		}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// renderedRoutes returns the routes among the resources of a release.
+func renderedRoutes(rr *openchoreov1alpha1.RenderedRelease) []*unstructured.Unstructured {
+	var out []*unstructured.Unstructured
+	for _, res := range rr.Spec.Resources {
+		if res.Object == nil {
+			continue
+		}
+		obj := &unstructured.Unstructured{}
+		if err := obj.UnmarshalJSON(res.Object.Raw); err != nil {
+			continue
+		}
+		if isRoute(obj.GroupVersionKind()) {
+			out = append(out, obj)
+		}
+	}
+	return out
+}
+
+func isRoute(gvk schema.GroupVersionKind) bool {
+	return slices.ContainsFunc(routeGVKs, func(r schema.GroupVersionKind) bool { return r.Group == gvk.Group && r.Kind == gvk.Kind })
+}
+
+func routeKey(r *unstructured.Unstructured) string {
+	return r.GetKind() + "/" + r.GetNamespace() + "/" + r.GetName()
+}
+
+// namesMove reports whether a route has a parent that is a moving gateway.
+func namesMove(r *unstructured.Unstructured, moves []gatewayMove) bool {
+	refs, _, _ := unstructured.NestedSlice(r.Object, "spec", "parentRefs")
+	return slices.ContainsFunc(refs, func(ref any) bool {
+		rm, _ := ref.(map[string]any)
+		return slices.ContainsFunc(moves, func(mv gatewayMove) bool { return mv.matches(r.GetNamespace(), rm) })
+	})
 }
 
 func (m *Migrator) gatewayNames(ctx context.Context, ns string) ([]string, error) {
@@ -267,13 +473,7 @@ func (m *Migrator) routesOf(ctx context.Context, moves []gatewayMove, moved map[
 			if skip[r.GetNamespace()] {
 				continue
 			}
-			refs, _, _ := unstructured.NestedSlice(r.Object, "spec", "parentRefs")
-			if slices.ContainsFunc(refs, func(ref any) bool {
-				return slices.ContainsFunc(moves, func(mv gatewayMove) bool {
-					rm, _ := ref.(map[string]any)
-					return mv.matches(r.GetNamespace(), rm)
-				})
-			}) {
+			if namesMove(r, moves) {
 				r.SetGroupVersionKind(gvk)
 				out = append(out, r)
 			}
@@ -317,7 +517,7 @@ func (m *Migrator) addParents(ctx context.Context, r *unstructured.Unstructured,
 	return m.patchParents(ctx, r, out)
 }
 
-// dropOldParents detaches a route from the deleted gateways.
+// dropOldParents detaches a route that no RenderedRelease applies from the deleted gateways.
 func (m *Migrator) dropOldParents(ctx context.Context, r *unstructured.Unstructured, moves []gatewayMove) error {
 	if err := m.cp.Get(ctx, client.ObjectKeyFromObject(r), r); err != nil {
 		return client.IgnoreNotFound(err)
