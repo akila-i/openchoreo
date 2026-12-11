@@ -24,7 +24,8 @@ move from the openchoreo-* namespaces to openriti-* ones, installed from the Ope
 User workloads keep running throughout.
 
   1. freeze     stop the controller manager and the API server, make openchoreo.dev read-only
-  2. copy       copy every openchoreo.dev object to openriti.dev (install openriti-crds first)
+  2. copy       copy every openchoreo.dev object to openriti.dev (apply the CRDs of the
+                OpenRiti control plane chart first)
   3. verify     check the copies
   4. relocate   move a plane's namespace, then install its OpenRiti chart there: the control
                 plane first, whose controllers take over in the legacy phase and render the

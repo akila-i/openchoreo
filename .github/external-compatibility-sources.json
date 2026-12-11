@@ -212,7 +212,7 @@
       "affected_files": [
         "config/crd/bases/*.yaml",
         "install/helm/**/templates/*.yaml",
-        "install/helm/openriti-crds/files/*/*.yaml"
+        "install/helm/**/crds/*.yaml"
       ],
       "action": "Plan Kubernetes target-version upgrade and run rendered manifest compatibility checks before the 1.37 support window closes."
     },
@@ -226,7 +226,7 @@
       "affected_files": [
         "config/crd/bases/*.yaml",
         "install/helm/**/templates/*.yaml",
-        "install/helm/openriti-crds/files/*/*.yaml"
+        "install/helm/**/crds/*.yaml"
       ],
       "action": "Use this as a reference page during Kubernetes upgrade planning or if rendered manifests start using deprecated API versions."
     },

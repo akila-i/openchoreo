@@ -18,9 +18,6 @@ type Generator struct {
 	chartDir         string // Path to helm chart directory
 	controllerSubDir string // Subdirectory for controller resources (e.g., "controller" or "generated/controller")
 	chartName        string // Chart name from Chart.yaml
-	crdDir           string // Directory to copy the CRDs to; empty skips them
-	crdKeep          bool   // Annotate the CRDs with helm.sh/resource-policy: keep
-	crdsOnly         bool   // Copy the CRDs only
 }
 
 // Chart represents the structure of Chart.yaml
@@ -47,13 +44,8 @@ func (g *Generator) Run() error {
 	}
 
 	// Step 1: Copy CRDs
-	if g.crdDir != "" {
-		if err := g.copyCRDs(); err != nil {
-			return fmt.Errorf("failed to copy CRDs: %w", err)
-		}
-	}
-	if g.crdsOnly {
-		return nil
+	if err := g.copyCRDs(); err != nil {
+		return fmt.Errorf("failed to copy CRDs: %w", err)
 	}
 
 	// Step 2: Generate RBAC resources

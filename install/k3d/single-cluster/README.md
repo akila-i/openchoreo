@@ -131,16 +131,6 @@ kubectl exec -n openbao openbao-0 -- sh -c '
 '
 ```
 
-### Install the CRDs
-
-The OpenRiti CRDs ship in a chart of their own, so that `helm upgrade` updates them.
-
-```bash
-helm upgrade --install openriti-crds install/helm/openriti-crds \
-  --namespace openriti-control-plane \
-  --create-namespace
-```
-
 ### Install Control Plane
 
 ```bash

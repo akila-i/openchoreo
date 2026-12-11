@@ -123,18 +123,6 @@ kubectl --context k3d-openchoreo-cp create secret generic backstage-secrets \
   --from-literal=github-oauth-client-secret="placeholder-not-in-use"
 ```
 
-### Install the CRDs
-
-The OpenRiti CRDs ship in a chart of their own, so that `helm upgrade` updates them. The control plane cluster needs all of them but the alert rule CRD, which belongs to the observability plane.
-
-```bash
-helm upgrade --install openriti-crds install/helm/openriti-crds \
-  --kube-context k3d-openchoreo-cp \
-  --namespace openriti-control-plane \
-  --create-namespace \
-  --set observabilityPlane.enabled=false
-```
-
 ### Install Control Plane
 
 ```bash
@@ -542,16 +530,6 @@ kubectl --context k3d-openchoreo-op wait -n openriti-observability-plane \
 ```
 
 ### Install Observability Plane
-
-The observability plane cluster needs the alert rule CRD only:
-
-```bash
-helm upgrade --install openriti-crds install/helm/openriti-crds \
-  --kube-context k3d-openchoreo-op \
-  --namespace openriti-observability-plane \
-  --create-namespace \
-  --set controlPlane.enabled=false
-```
 
 ```bash
 helm upgrade --install openriti-observability-plane install/helm/openriti-observability-plane \

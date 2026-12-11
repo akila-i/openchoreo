@@ -11,12 +11,12 @@ import (
 	"path/filepath"
 )
 
-// copyCRDs copies CRD manifests from config/crd/bases to the CRD directory
+// copyCRDs copies CRD manifests from config/crd/bases to helm chart crds directory
 func (g *Generator) copyCRDs() error {
 	log.Println("Copying CRDs...")
 
 	srcDir := filepath.Join(g.configDir, "crd", "bases")
-	dstDir := g.crdDir
+	dstDir := filepath.Join(g.chartDir, "crds")
 
 	// Ensure destination directory exists
 	if err := ensureDir(dstDir); err != nil {
@@ -57,27 +57,5 @@ func (g *Generator) copyCRDFile(src, dst string) error {
 	// Remove leading --- if present
 	content = bytes.TrimPrefix(content, []byte("---\n"))
 
-	if g.crdKeep {
-		content, err = keepOnUninstall(content)
-		if err != nil {
-			return err
-		}
-	}
-
 	return os.WriteFile(dst, content, 0644) //nolint:gosec // Generated Helm chart files need to be readable
-}
-
-// keepOnUninstall annotates a CRD so that helm uninstall leaves it, and the resources it serves, in place.
-func keepOnUninstall(content []byte) ([]byte, error) {
-	const keep = "    helm.sh/resource-policy: keep\n"
-	switch {
-	case bytes.Contains(content, []byte("\nmetadata:\n  annotations:\n")):
-		return bytes.Replace(content, []byte("\nmetadata:\n  annotations:\n"),
-			[]byte("\nmetadata:\n  annotations:\n"+keep), 1), nil
-	case bytes.Contains(content, []byte("\nmetadata:\n")):
-		return bytes.Replace(content, []byte("\nmetadata:\n"),
-			[]byte("\nmetadata:\n  annotations:\n"+keep), 1), nil
-	default:
-		return nil, fmt.Errorf("no metadata block")
-	}
 }

@@ -245,10 +245,6 @@ EOF
     $K wait -n "$CONTROL_PLANE_NS" --for=condition=Ready externalsecret/backstage-secrets --timeout=120s || true
   fi
 
-  step "OpenRiti CRDs ${CV}"
-  H upgrade --install openriti-crds "${HELM_REPO}/openriti-crds" \
-    --version "$CV" -n "$CONTROL_PLANE_NS" --create-namespace
-
   step "Control plane chart ${CV}"
   # The event forwarder's only default subscriber is the portal Service.
   local portal_args=()

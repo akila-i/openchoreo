@@ -307,12 +307,6 @@ EOF
             --set eventForwarder.enabled=false
         )
     fi
-    step "Installing the OpenRiti CRDs"
-    # shellcheck disable=SC2046
-    $HELM upgrade --install openriti-crds "$HELM_REPO/openriti-crds" \
-        $(chart_version_args) \
-        --namespace "$CONTROL_PLANE_NS" --create-namespace
-
     # shellcheck disable=SC2046
     $HELM upgrade --install openriti-control-plane "$HELM_REPO/openriti-control-plane" \
         $(chart_version_args) \

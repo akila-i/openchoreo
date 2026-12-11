@@ -1,6 +1,6 @@
 # Migrating from OpenChoreo to OpenRiti
 
-OpenRiti 1.4 moves the control plane resources from the `openchoreo.dev` API group to `openriti.dev`, and every `openchoreo.dev/` label, annotation and finalizer key to `openriti.dev/`. The charts are renamed too: `openriti-crds`, `openriti-control-plane`, `openriti-data-plane`, `openriti-observability-plane` and `openriti-workflow-plane`. They install into `openriti-*` namespaces, with images from `ghcr.io/openriti` and internal names such as `openriti-api`. The Go module and binary names stay as they are.
+OpenRiti 1.4 moves the control plane resources from the `openchoreo.dev` API group to `openriti.dev`, and every `openchoreo.dev/` label, annotation and finalizer key to `openriti.dev/`. The charts are renamed too: `openriti-control-plane`, `openriti-data-plane`, `openriti-observability-plane` and `openriti-workflow-plane`. They install into `openriti-*` namespaces, with images from `ghcr.io/openriti` and internal names such as `openriti-api`. The Go module and binary names stay as they are.
 
 This guide moves a running OpenChoreo 1.3 installation to OpenRiti without restarting user workloads, except for one rolling restart of each pod in the hybrid phase. The planes move to their new namespaces side by side with the old ones, which are removed at the end.
 
@@ -43,14 +43,16 @@ The old gateways keep serving until `openriti-migrate gateways` cuts the routes 
 
 ## Steps
 
-1. Install the OpenRiti CRDs next to the OpenChoreo ones:
+1. Apply the CRDs of the OpenRiti control plane chart next to the OpenChoreo ones, as for an upgrade:
 
    ```bash
-   helm install openriti-crds oci://ghcr.io/openriti/helm-charts/openriti-crds \
-     --namespace openriti-control-plane --create-namespace
+   helm pull oci://ghcr.io/openriti/helm-charts/openriti-control-plane \
+     --version <version> --untar --untardir ./charts
+   kubectl apply --server-side --force-conflicts \
+     -f ./charts/openriti-control-plane/crds/
    ```
 
-   On a cluster with only an observability plane, install it with `--set controlPlane.enabled=false`, and add `--set observabilityPlane.enabled=false` on a control plane cluster without one.
+   `copy` needs them before the chart can be installed. When step 5 installs the chart, Helm finds them in place and leaves them as they are. The observability plane chart installs its CRD itself in step 7, so a cluster with only an observability plane needs nothing here.
 
 2. Check what will be copied:
 

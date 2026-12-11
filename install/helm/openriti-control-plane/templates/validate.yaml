@@ -1,3 +1,2 @@
-{{- include "openriti-control-plane.validateCRDs" . -}}
 {{- include "openriti-control-plane.validateHostnames" . -}}
 {{- include "openriti-control-plane.validateGatewayLabels" . -}}

@@ -39,8 +39,6 @@ dev-deploy: ## Deploy the OpenChoreo developer version to a k3d cluster configur
 	@$(MAKE) helm-package
 	helm upgrade --install cilium $(HELM_CHARTS_OUTPUT_DIR)/cilium-$(HELM_CHART_VERSION).tgz \
 		--namespace "$(KUBE_DEV_DEPLOY_NAMESPACE)" --create-namespace --timeout 30m
-	helm upgrade --install openriti-crds $(HELM_CHARTS_OUTPUT_DIR)/openriti-crds-$(HELM_CHART_VERSION).tgz \
-		--namespace "$(KUBE_DEV_DEPLOY_NAMESPACE)" --create-namespace
 	helm upgrade --install openriti-control-plane $(HELM_CHARTS_OUTPUT_DIR)/openriti-control-plane-$(HELM_CHART_VERSION).tgz \
     	--namespace "$(KUBE_DEV_DEPLOY_NAMESPACE)" --create-namespace --timeout 30m
 	helm upgrade --install openriti-data-plane $(HELM_CHARTS_OUTPUT_DIR)/openriti-data-plane-$(HELM_CHART_VERSION).tgz \

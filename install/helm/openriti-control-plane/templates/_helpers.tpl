@@ -381,15 +381,3 @@ Parameters:
 {{- end -}}
 {{- printf "%s:%s" $repo (.image.tag | default .context.Chart.AppVersion) -}}
 {{- end }}
-
-{{/*
-Fail when the cluster lacks the OpenRiti CRDs, which the openriti-crds chart installs.
-lookup finds nothing without a cluster, as with helm template, so the check is skipped there.
-*/}}
-{{- define "openriti-control-plane.validateCRDs" -}}
-{{- if lookup "v1" "Namespace" "" "kube-system" -}}
-{{- if not (lookup "apiextensions.k8s.io/v1" "CustomResourceDefinition" "" "components.openriti.dev") -}}
-  {{- fail (printf "The OpenRiti CRDs are not installed: CustomResourceDefinition components.openriti.dev is missing. Install the openriti-crds chart first, in the same version: helm install openriti-crds oci://ghcr.io/openriti/helm-charts/openriti-crds --version %s --namespace %s --create-namespace." .Chart.Version .Release.Namespace) -}}
-{{- end -}}
-{{- end -}}
-{{- end }}

@@ -967,8 +967,6 @@ install_control_plane() {
             portal_args+=("--set" "$cp_portal_value")
         done
     fi
-    install_helm_chart "openriti-crds" "openriti-crds" "$CONTROL_PLANE_NS" "true" "false" "false" "300"
-
     # Disable --wait for control plane to avoid deadlock with webhook cert hooks
     # But keep monitoring enabled to track pod status
     install_helm_chart "openriti-control-plane" "openriti-control-plane" "$CONTROL_PLANE_NS" "true" "false" "true" "1800" \

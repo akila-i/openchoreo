@@ -15,7 +15,7 @@ MODULES_HELM_OCI_REGISTRY ?= oci://ghcr.io/openchoreo/helm-charts
 HELM_CONTROLLER_IMAGE := $(IMAGE_REPO_PREFIX)/controller
 HELM_CONTROLLER_IMAGE_PULL_POLICY ?= Always
 
-# CRDs an observability plane serves, installed by openriti-crds when observabilityPlane.enabled
+# Define the CRDs to be applied only to the observability plane chart
 OBSERVABILITY_PLANE_CRDS := \
 	observabilityalertrules
 
@@ -33,30 +33,31 @@ helm-generate.%: yq helm-schema ## Generate helm chart for the specified chart n
 	$(eval CHART_PATH := $(HELM_CHARTS_DIR)/$(CHART_NAME))
 	@$(call log_info, Generating helm chart '$(CHART_NAME)')
 	@case ${CHART_NAME} in \
-	"openriti-crds") \
-		$(call log_info, Generating CRDs for the crds chart); \
-		$(MAKE) manifests; \
-		rm -f $(CHART_PATH)/files/*/*.yaml; \
-		$(KUBEBUILDER_HELM_GEN) -config-dir $(PROJECT_DIR)/config -chart-dir $(CHART_PATH) -crds-only -crd-keep -crd-dir $(CHART_PATH)/files/control-plane || exit 1; \
-		mkdir -p $(CHART_PATH)/files/observability-plane; \
-		for crd in $(OBSERVABILITY_PLANE_CRDS); do \
-			$(call log_info, Moving $$crd CRD to the observability plane CRDs); \
-			mv $(CHART_PATH)/files/control-plane/openriti.dev_$$crd.yaml $(CHART_PATH)/files/observability-plane/ || exit 1; \
-		done; \
-		;; \
 	"openriti-control-plane") \
 		$(call log_info, Generating resources for control-plane chart); \
 		$(MAKE) manifests; \
 		$(call log_info, Running helm-gen for openriti-control-plane chart); \
 		$(KUBEBUILDER_HELM_GEN) -config-dir $(PROJECT_DIR)/config -chart-dir $(CHART_PATH) -controller-subdir controller-manager; \
-		$(call log_info, Removing ObservabilityPlane related RBAC from control-plane chart); \
+		$(call log_info, Removing ObservabilityPlane related CRDs and RBAC from control-plane chart); \
 		for crd in $(OBSERVABILITY_PLANE_CRDS); do \
+			$(call log_info, Removing $$crd CRD from control-plane chart); \
+			rm -f $(CHART_PATH)/crds/openriti.dev_$$crd.yaml; \
 			$(call log_info, Removing $$crd RBAC from control-plane chart); \
 			sed -i.bak "/$$crd/d" $(CHART_PATH)/templates/controller-manager/controller-manager-role.yaml && \
 			rm -f $(CHART_PATH)/templates/controller-manager/controller-manager-role.yaml.bak; \
 		done; \
 		$(call log_info, Generating built-in resource tree rules for control-plane chart); \
 		go run $(PROJECT_DIR)/hack/resource-tree-builtin-rules -output $(CHART_PATH)/files/resource-tree-builtin-rules.yaml || exit 1; \
+		;; \
+	"openriti-observability-plane") \
+		$(call log_info, Generating CRDs for observability plane chart); \
+		: "TODO: Automate this in future."; \
+		: " Manually copy the CRDs from config/crd/bases to the observability plane chart for now"; \
+		for crd in $(OBSERVABILITY_PLANE_CRDS); do \
+		  $(call log_info, Copying $$crd CRD from config/crd/bases to observability plane chart); \
+		  cp $(PROJECT_DIR)/config/crd/bases/openriti.dev_$$crd.yaml $(CHART_PATH)/crds/openriti.dev_$$crd.yaml; \
+		  $(call log_warning, Please add $$crd RBAC to the observability plane chart manually); \
+		done; \
 		;; \
 	esac
 	helm dependency update $(CHART_PATH)

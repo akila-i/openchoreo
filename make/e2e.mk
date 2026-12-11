@@ -135,14 +135,12 @@ endif
 # Helm chart references: local chart dirs or OCI registry
 ifeq ($(E2E_HELM_SOURCE),oci)
   E2E_HELM_DEP_UPDATE :=
-  E2E_CRDS_CHART := $(HELM_OCI_REGISTRY)/openriti-crds --version $(HELM_CHART_VERSION)
   E2E_CP_CHART := $(HELM_OCI_REGISTRY)/openriti-control-plane --version $(HELM_CHART_VERSION)
   E2E_DP_CHART := $(HELM_OCI_REGISTRY)/openriti-data-plane --version $(HELM_CHART_VERSION)
   E2E_WP_CHART := $(HELM_OCI_REGISTRY)/openriti-workflow-plane --version $(HELM_CHART_VERSION)
   E2E_OP_CHART := $(HELM_OCI_REGISTRY)/openriti-observability-plane --version $(HELM_CHART_VERSION)
 else
   E2E_HELM_DEP_UPDATE := --dependency-update
-  E2E_CRDS_CHART := $(HELM_CHARTS_DIR)/openriti-crds
   E2E_CP_CHART := $(HELM_CHARTS_DIR)/openriti-control-plane
   E2E_DP_CHART := $(HELM_CHARTS_DIR)/openriti-data-plane
   E2E_WP_CHART := $(HELM_CHARTS_DIR)/openriti-workflow-plane
@@ -601,7 +599,6 @@ _e2e.install-cp:
 	@$(call log_info, Installing Control Plane)
 	@if [ "$(E2E_WITH_UI)" = "true" ] || [ "$(E2E_WITH_EXT_IDP)" = "true" ]; then $(MAKE) _e2e.prepare-backstage-secret; fi
 	$(call e2e_pull_secret,$(E2E_KUBECTL),$(E2E_CP_NS))
-	$(E2E_HELM) upgrade --install openriti-crds $(E2E_CRDS_CHART) --namespace $(E2E_CP_NS) --create-namespace
 	$(E2E_HELM) upgrade --install openriti-control-plane $(E2E_CP_CHART) \
 		$(E2E_HELM_DEP_UPDATE) \
 		$(E2E_IMAGE_REGISTRY_VALUES) \
@@ -1047,8 +1044,6 @@ _e2e.mc.install-thunder:
 _e2e.mc.install-cp:
 	$(call e2e_pull_secret,$(E2E_MC_CP_KUBECTL),$(E2E_CP_NS))
 	@$(call log_info, Installing Control Plane)
-	$(E2E_MC_CP_HELM) upgrade --install openriti-crds $(E2E_CRDS_CHART) --namespace $(E2E_CP_NS) --create-namespace \
-		--set observabilityPlane.enabled=false
 	$(E2E_MC_CP_HELM) upgrade --install openriti-control-plane $(E2E_CP_CHART) \
 		$(E2E_HELM_DEP_UPDATE) \
 		$(E2E_IMAGE_REGISTRY_VALUES) \
@@ -1186,8 +1181,6 @@ _e2e.mc.install-op:
 		--for=condition=Ready externalsecret/openobserve-admin-credentials --timeout=60s
 	$(call e2e_pull_secret,$(E2E_MC_OP_KUBECTL),$(E2E_OP_NS))
 	@$(call log_info, Installing Observability Plane)
-	$(E2E_MC_OP_HELM) upgrade --install openriti-crds $(E2E_CRDS_CHART) --namespace $(E2E_OP_NS) --create-namespace \
-		--set controlPlane.enabled=false
 	$(E2E_MC_OP_HELM) upgrade --install openriti-observability-plane $(E2E_OP_CHART) \
 		$(E2E_HELM_DEP_UPDATE) \
 		$(E2E_IMAGE_REGISTRY_VALUES) \
