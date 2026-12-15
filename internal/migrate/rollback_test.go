@@ -150,9 +150,6 @@ func TestRollbackRefuses(t *testing.T) {
 	bootstrapped.SetLabels(map[string]string{labelBootstrap: "true"})
 	env := &openchoreov1alpha1.Environment{ObjectMeta: metav1.ObjectMeta{Name: "development", Namespace: "default"}}
 	env.Spec.DataPlaneRef = &openchoreov1alpha1.DataPlaneRef{Kind: "ClusterDataPlane", Name: "default"}
-	env.Spec.Gateway.Ingress = &openchoreov1alpha1.GatewayNetworkSpec{External: &openchoreov1alpha1.GatewayEndpointSpec{
-		Name: gatewayNm, Namespace: newDP,
-	}}
 	relocatedDP := &corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: newDP, Annotations: map[string]string{annotationRelocatedFrom: oldDP}}}
 
 	// A release its binding has not rendered in legacy yet, and one whose objects were never applied.
@@ -176,7 +173,6 @@ func TestRollbackRefuses(t *testing.T) {
 	err := m.Rollback(ctx, RollbackOptions{})
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "ReleaseBinding default/api-dev is in phase hybrid; move it back with promote --phase legacy")
-	assert.Contains(t, err.Error(), "environment default/development routes through openriti-data-plane/gateway-default")
 	assert.Contains(t, err.Error(), "Project default/new-project was created through OpenRiti")
 	assert.NotContains(t, err.Error(), "worker", "objects the chart created are only a warning")
 	assert.Contains(t, err.Error(), "RenderedRelease default/api-dev is rendered in phase hybrid, not legacy")
@@ -240,13 +236,6 @@ func TestMoveBack(t *testing.T) {
 		Original: map[string]any{"openSearch": map[string]any{"replicas": float64(1)}},
 	}})
 	require.NoError(t, err)
-	gw := &unstructured.Unstructured{}
-	gw.SetGroupVersionKind(gatewayGVK)
-	gw.SetNamespace(from)
-	gw.SetName(gatewayNm)
-	gwJSON, err := json.Marshal(gw.Object)
-	require.NoError(t, err)
-
 	original := &corev1.PersistentVolumeClaim{
 		ObjectMeta: metav1.ObjectMeta{Namespace: from, Name: "data-opensearch-0", Labels: map[string]string{"app": "opensearch"}},
 		Spec: corev1.PersistentVolumeClaimSpec{
@@ -279,7 +268,6 @@ func TestMoveBack(t *testing.T) {
 		WithObjects(
 			pv, carried, service, observer,
 			&corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Namespace: from, Name: rollbackConfigMap}, Data: map[string]string{"releases": string(moves)}},
-			&corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Namespace: from, Name: gatewaysConfigMap}, Data: map[string]string{gatewayNm: string(gwJSON)}},
 		).
 		WithInterceptorFuncs(interceptor.Funcs{
 			Patch: func(ctx context.Context, c client.WithWatch, obj client.Object, patch client.Patch, opts ...client.PatchOption) error {
@@ -296,14 +284,6 @@ func TestMoveBack(t *testing.T) {
 					return c.Status().Update(ctx, claim)
 				}
 				return nil
-			},
-			Create: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.CreateOption) error {
-				// kgateway programs the gateway.
-				if u, ok := obj.(*unstructured.Unstructured); ok && u.GetKind() == gatewayKind {
-					_ = unstructured.SetNestedSlice(u.Object, []any{map[string]any{"type": "Programmed", "status": "True"}}, "status", "conditions")
-					_ = unstructured.SetNestedSlice(u.Object, []any{map[string]any{"value": "10.0.0.1"}}, "status", "addresses")
-				}
-				return c.Create(ctx, obj, opts...)
 			},
 		}).Build()
 	m := testMigrator(c)
@@ -343,13 +323,8 @@ func TestMoveBack(t *testing.T) {
 	require.NoError(t, c.Get(ctx, client.ObjectKeyFromObject(observer), gotObserver))
 	assert.Equal(t, int32(2), ptr.Deref(gotObserver.Spec.Replicas, 0))
 
-	restored := &unstructured.Unstructured{}
-	restored.SetGroupVersionKind(gatewayGVK)
-	require.NoError(t, c.Get(ctx, client.ObjectKey{Namespace: from, Name: gatewayNm}, restored), "the deleted gateway is created again")
-	for _, name := range []string{rollbackConfigMap, gatewaysConfigMap} {
-		err := c.Get(ctx, client.ObjectKey{Namespace: from, Name: name}, &corev1.ConfigMap{})
-		assert.True(t, apierrors.IsNotFound(err), "the %s record is removed", name)
-	}
+	err = c.Get(ctx, client.ObjectKey{Namespace: from, Name: rollbackConfigMap}, &corev1.ConfigMap{})
+	assert.True(t, apierrors.IsNotFound(err), "the rollback record is removed")
 }
 
 func TestRestoredOwnerRefs(t *testing.T) {

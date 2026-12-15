@@ -1,4 +1,4 @@
-{{- if and .Values.gateway.enabled .Values.finOpsAgent.enabled .Values.finOpsAgent.http.enabled }}
+{{- if and (include "openriti-observability-plane.routesEnabled" .) .Values.finOpsAgent.enabled .Values.finOpsAgent.http.enabled }}
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -6,7 +6,8 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   parentRefs:
-  - name: gateway-default
+  - name: {{ include "openriti-observability-plane.gatewayParentName" . }}
+    namespace: {{ include "openriti-observability-plane.gatewayParentNamespace" . }}
   {{- with .Values.finOpsAgent.http.hostnames }}
   hostnames:
     {{- range . }}

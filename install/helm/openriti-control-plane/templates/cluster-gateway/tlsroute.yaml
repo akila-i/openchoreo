@@ -1,4 +1,4 @@
-{{- if and .Values.clusterGateway.tlsRoute.enabled .Values.gateway.enabled }}
+{{- if and .Values.clusterGateway.tlsRoute.enabled (include "openriti-control-plane.routesEnabled" .) }}
 ---
 # TLSRoute for TLS passthrough
 # Required for end-to-end mTLS with cluster agents
@@ -12,8 +12,8 @@ metadata:
     app.kubernetes.io/component: cluster-gateway
 spec:
   parentRefs:
-    - name: gateway-default
-      namespace: {{ .Release.Namespace }}
+    - name: {{ include "openriti-control-plane.gatewayParentName" . }}
+      namespace: {{ include "openriti-control-plane.gatewayParentNamespace" . }}
       sectionName: tls-passthrough
   hostnames:
     {{- range .Values.clusterGateway.tlsRoute.hosts }}

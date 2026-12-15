@@ -22,7 +22,9 @@ const longHelp = `openriti-migrate moves an OpenChoreo 1.3 installation to OpenR
 The control plane resources move from the openchoreo.dev API group to openriti.dev, and the
 labels, annotations and finalizers from openchoreo.dev/ keys to openriti.dev/ keys. The planes
 move from the openchoreo-* namespaces to openriti-* ones, installed from the OpenRiti charts.
-User workloads keep running throughout.
+The gateways stay in the openchoreo-* namespaces, with the OpenChoreo releases that manage
+them, and the OpenRiti charts route through them; a later release moves them. User workloads
+keep running throughout.
 
 Part 1 switches the control plane, once for the whole installation. OpenRiti then renders the
 planes as OpenChoreo did, so no pod changes, and rollback goes back to OpenChoreo.
@@ -33,7 +35,6 @@ planes as OpenChoreo did, so no pod changes, and rollback goes back to OpenChore
                        OpenRiti control plane chart first), and check the copies
   relocate, register   move a plane's namespace and install its OpenRiti chart there: the
                        control plane first, then each data and observability plane
-  gateways --platform  move the routes of the API, the portal and the observer
 
 Part 2 rolls the change out to the workloads, one environment, project or component at a
 time if you like. Each step can be undone for the same scope.
@@ -41,20 +42,18 @@ time if you like. Each step can be undone for the same scope.
   promote              move bindings to the hybrid phase (pods roll once), then to the new
                        phase (workloads are recreated around their running pods); back with
                        --phase hybrid or legacy
-  gateways --environment
-                       move an environment's routes to the new gateways; back with --revert
   verify               check how the bindings' releases settled
 
 Part 3 finishes the migration; there is no way back after it.
 
-  gateways             move every route left, and delete the old gateways
-  cleanup              remove the openchoreo.dev objects and CRDs, and the old namespaces
+  cleanup              remove the openchoreo.dev objects and CRDs, and the old namespaces that
+                       hold no gateways
   promote --phase native
                        once global.legacyLabelKeys is off on every plane chart, drop the
                        openchoreo.dev keys from the planes; each pod rolls once more
 
-rollback goes back to OpenChoreo while every binding is in the legacy phase and no environment
-routes through a new gateway. unfreeze undoes freeze alone, before anything is relocated.`
+rollback goes back to OpenChoreo while every binding is in the legacy phase. unfreeze undoes
+freeze alone, before anything is relocated.`
 
 func main() {
 	opts := migrate.Options{Out: os.Stdout}
@@ -215,9 +214,14 @@ modules, are installed again in the new one from the same chart and version, wit
 values renamed; a release of CRDs only is adopted instead. An observability plane's workloads
 are stopped first.
 
+The gateways stay in the old namespace, with the old plane release that manages them. Their
+pods get the openriti.dev keys of their openchoreo.dev labels, and the routes the old plane
+release created there are detached from them, as the OpenRiti chart replaces them.
+
 The values of the plane release, renamed for the OpenRiti chart, are written to a file:
-install the chart in the new namespace with them. Then register a data or observability
-plane's new agent.`,
+install the chart in the new namespace with them. They turn off the chart's own gateway and
+route its API, portal and observer through the old one. Then register a data or
+observability plane's new agent.`,
 		Args:      cobra.ExactArgs(1),
 		ValidArgs: migrate.Planes,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -261,46 +265,6 @@ plane's new agent.`,
 	register.Flags().StringVar(&agentNamespace, "agent-namespace", "", "namespace of the plane's new cluster agent")
 	_ = register.MarkFlagRequired("agent-namespace")
 
-	var gatewaysOpts migrate.GatewaysOptions
-	gateways := &cobra.Command{
-		Use:   "gateways [--platform | --environment ENV -n NAMESPACE [--revert]] [--prepare]",
-		Short: "Move routes from the gateways of the old plane namespaces to the relocated ones",
-		Long: `Move routes from the gateways of the old plane namespaces to the relocated ones.
-
-  --platform        the gateways of the control plane and observability planes, which serve
-                    the API, the portal and the observer; no environment routes through them
-  --environment E   the routes of one environment; the old gateways keep serving the others.
-                    The environment gets gateway settings of its own that name the new
-                    gateways. --revert moves it back
-  (neither)         every route left; the old gateways are deleted, and the data planes and
-                    environments point at the new ones
-
-The releases whose routes move are held: nothing is applied to them while their routes are
-attached to both gateways and their bindings render them again for the new ones. Lifting the
-hold applies them, which detaches their routes from the old gateways.
-
-An environment moves alone only where the new gateways serve at addresses of their own, as
-with cloud load balancers. On a single node they get an address once the old gateways free
-the ports, so move every environment at once.
-
-Where a new gateway gets a new address, run with --prepare first: it stops while both
-gateways serve the routes, so that DNS can move; then run again to finish.`,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			m, err := connect()
-			if err != nil {
-				return err
-			}
-			return m.Gateways(cmd.Context(), gatewaysOpts)
-		},
-	}
-	gf := gateways.Flags()
-	gf.BoolVar(&gatewaysOpts.Prepare, "prepare", false, "stop while both gateways serve the routes")
-	gf.BoolVar(&gatewaysOpts.Platform, "platform", false,
-		"only the gateways of the control plane and observability planes")
-	gf.StringVar(&gatewaysOpts.Environment, "environment", "", "only the routes of this environment")
-	gf.StringVarP(&gatewaysOpts.Namespace, "namespace", "n", "", "control plane namespace of the environment")
-	gf.BoolVar(&gatewaysOpts.Revert, "revert", false, "move the environment back to the old gateways")
-
 	var cleanupOpts migrate.CleanupOptions
 	cleanup := &cobra.Command{
 		Use:   "cleanup",
@@ -317,7 +281,8 @@ gateways serve the routes, so that DNS can move; then run again to finish.`,
 		"also remove the openchoreo.dev alert rules and their CRD from the observability planes")
 	cleanup.Flags().BoolVar(&cleanupOpts.Force, "force", false, "remove the old objects although some have no copy")
 	cleanup.Flags().BoolVar(&cleanupOpts.Releases, "releases", false,
-		"also uninstall the releases of the relocated namespaces and delete the namespaces; needs --planes")
+		"also uninstall the releases of the relocated namespaces that hold no gateways, and delete those "+
+			"namespaces; needs --planes")
 	addScopeFlags(cleanup.Flags(), &cleanupOpts.Scope)
 	cleanup.PreRunE = func(*cobra.Command, []string) error {
 		if cleanupOpts.Releases && !cleanupOpts.Planes {
@@ -332,15 +297,15 @@ gateways serve the routes, so that DNS can move; then run again to finish.`,
 		Short: "Go back to OpenChoreo while every binding is in the legacy phase",
 		Long: `Go back to OpenChoreo after the control plane switched to OpenRiti.
 
-It needs every binding in the legacy phase, with its releases applied there, and every
-environment on the old gateways: move them back with promote --phase legacy --wait and
-gateways --environment E --revert first. The planes then hold what OpenChoreo applied.
+It needs every binding in the legacy phase, with its releases applied there: move them back
+with promote --phase legacy --wait first. The planes then hold what OpenChoreo applied.
 
 The OpenRiti control plane is stopped. Each relocated namespace moves back, the control plane
 last: the releases of the new namespace are uninstalled, the volumes go back to their claims,
 the releases relocate moved out are installed again from the same chart, version and values,
-and the node ports, the gateways and the stopped workloads are restored. The openriti.dev
-copies are removed, and the OpenChoreo control plane is unfrozen.
+and the node ports and the stopped workloads are restored. The routes of the old releases are
+attached to their gateways again, the openriti.dev copies are removed, and the OpenChoreo
+control plane is unfrozen.
 
 Objects created through OpenRiti since the switch have no OpenChoreo counterpart: rollback
 stops on them, or deletes them with --force. It also stops on a release not yet applied in the
@@ -357,7 +322,7 @@ are lost.`,
 	rollback.Flags().BoolVar(&rollbackOpts.Force, "force", false,
 		"delete the objects created through OpenRiti since the switch, and roll back over releases not applied in legacy")
 
-	root.AddCommand(preflight, freeze, unfreeze, copyCmd, verify, relocate, register, gateways, promote, rollback, cleanup)
+	root.AddCommand(preflight, freeze, unfreeze, copyCmd, verify, relocate, register, promote, rollback, cleanup)
 	if err := root.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(1)

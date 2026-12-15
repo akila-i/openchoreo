@@ -3242,6 +3242,27 @@
           "title": "infrastructure",
           "type": "object"
         },
+        "parentRef": {
+          "additionalProperties": false,
+          "description": "The Gateway the chart's own routes attach to, when it is not gateway-default in the\nrelease namespace. Set namespace, with enabled: false, to route through a Gateway the\nchart does not manage, such as the one an OpenChoreo release created: openriti-migrate\nrelocate writes this. The routes render while enabled is true or namespace is set.",
+          "properties": {
+            "name": {
+              "default": "",
+              "description": "Name of the Gateway. Empty means gateway-default.",
+              "title": "name",
+              "type": "string"
+            },
+            "namespace": {
+              "default": "",
+              "description": "Namespace of the Gateway. Empty means the release namespace.",
+              "title": "namespace",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "title": "parentRef",
+          "type": "object"
+        },
         "tls": {
           "additionalProperties": false,
           "description": "TLS configuration for the HTTPS listener",

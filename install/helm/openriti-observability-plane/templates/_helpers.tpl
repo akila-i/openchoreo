@@ -265,3 +265,23 @@ Parameters:
 {{- end -}}
 {{- printf "%s:%s" $repo (.image.tag | default .context.Chart.AppVersion) -}}
 {{- end }}
+
+{{/*
+Whether the chart renders its routes: on the gateway it creates, or on the Gateway
+gateway.parentRef names, such as one an earlier release created in another namespace.
+*/}}
+{{- define "openriti-observability-plane.routesEnabled" -}}
+{{- if or .Values.gateway.enabled .Values.gateway.parentRef.namespace -}}true{{- end -}}
+{{- end }}
+
+{{/*
+The Gateway the chart's routes attach to: gateway.parentRef, else the gateway-default the
+chart creates in the release namespace.
+*/}}
+{{- define "openriti-observability-plane.gatewayParentName" -}}
+{{- .Values.gateway.parentRef.name | default "gateway-default" -}}
+{{- end }}
+
+{{- define "openriti-observability-plane.gatewayParentNamespace" -}}
+{{- .Values.gateway.parentRef.namespace | default .Release.Namespace -}}
+{{- end }}

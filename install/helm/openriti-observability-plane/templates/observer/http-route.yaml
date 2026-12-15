@@ -1,4 +1,4 @@
-{{- if and .Values.gateway.enabled .Values.observer.http.enabled }}
+{{- if and (include "openriti-observability-plane.routesEnabled" .) .Values.observer.http.enabled }}
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -6,8 +6,8 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   parentRefs:
-  - name: gateway-default
-    namespace: {{ .Release.Namespace }}
+  - name: {{ include "openriti-observability-plane.gatewayParentName" . }}
+    namespace: {{ include "openriti-observability-plane.gatewayParentNamespace" . }}
   {{- with .Values.observer.http.hostnames }}
   hostnames:
     {{- range . }}

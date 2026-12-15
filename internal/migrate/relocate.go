@@ -32,8 +32,6 @@ import (
 const (
 	// annotationRelocatedFrom marks a plane namespace with the namespace it replaces.
 	annotationRelocatedFrom = "openriti.dev/relocated-from"
-	// annotationRelocatedPlane marks a plane namespace with the plane relocated to it.
-	annotationRelocatedPlane = "openriti.dev/relocated-plane"
 	// annotationService records the type, node ports and external traffic policy of a Service
 	// whose node ports were released.
 	annotationService = "openriti.dev/migrate-service"
@@ -57,12 +55,13 @@ const (
 
 const (
 	planeControl       = "control-plane"
+	planeData          = "data-plane"
 	planeObservability = "observability-plane"
 	gatewayKind        = "Gateway"
 )
 
 // Planes are the planes Relocate moves.
-var Planes = []string{planeControl, "data-plane", planeObservability}
+var Planes = []string{planeControl, planeData, planeObservability}
 
 const modulesRepo = "oci://cr.openchoreo.dev/openchoreo/helm-charts"
 
@@ -167,7 +166,7 @@ func (m *Migrator) Relocate(ctx context.Context, opts RelocateOptions) error {
 		return err
 	}
 	if rl.plane != nil {
-		if err := m.writePlaneValues(ctx, helm, *rl.plane, rl.moves, opts.ValuesOut); err != nil {
+		if err := m.writePlaneValues(ctx, helm, *rl.plane, rl.moves, opts, opts.ValuesOut); err != nil {
 			return err
 		}
 	}
@@ -271,7 +270,7 @@ func (m *Migrator) printRelocation(rl *relocation) {
 // prepareRelocation creates the new namespace with its inputs, stops what must not run while
 // volumes move, and keeps the volumes.
 func (m *Migrator) prepareRelocation(ctx context.Context, rl *relocation) error {
-	if err := m.ensureNamespace(ctx, rl.opts.From, rl.opts.To, rl.opts.Plane); err != nil {
+	if err := m.ensureNamespace(ctx, rl.opts.From, rl.opts.To); err != nil {
 		return err
 	}
 	if err := m.copyInputs(ctx, rl.opts.From, rl.opts.To); err != nil {
@@ -287,6 +286,14 @@ func (m *Migrator) prepareRelocation(ctx context.Context, rl *relocation) error 
 	}
 	if err := m.stopWorkloads(ctx, rl.opts.From, rl.opts.Plane == planeObservability, rl.claims); err != nil {
 		return err
+	}
+	if err := m.labelGateways(ctx, rl.opts.From); err != nil {
+		return err
+	}
+	if rl.plane != nil {
+		if err := m.detachReleaseRoutes(ctx, rl.opts.From, rl.plane.Name); err != nil {
+			return err
+		}
 	}
 	for _, c := range rl.claims {
 		if err := m.retainVolume(ctx, c.Spec.VolumeName); err != nil {
@@ -352,6 +359,9 @@ func (m *Migrator) moveReleases(ctx context.Context, helm helmCLI, rl *relocatio
 		if err := m.restartGatewayProxies(ctx, nil); err != nil {
 			return err
 		}
+	}
+	if err := m.reportUnroutedReleases(ctx, rl.opts.From, rl.opts.To); err != nil {
+		return err
 	}
 	err := m.cp.Delete(ctx, &corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Namespace: rl.opts.To, Name: planConfigMap}})
 	return client.IgnoreNotFound(err)
@@ -437,7 +447,7 @@ func (m *Migrator) relocatedNamespaces(ctx context.Context) (map[string]string, 
 	return out, nil
 }
 
-func (m *Migrator) ensureNamespace(ctx context.Context, from, to, plane string) error {
+func (m *Migrator) ensureNamespace(ctx context.Context, from, to string) error {
 	old := &corev1.Namespace{}
 	if err := m.cp.Get(ctx, client.ObjectKey{Name: from}, old); err != nil {
 		return fmt.Errorf("namespace %s: %w", from, err)
@@ -451,7 +461,7 @@ func (m *Migrator) ensureNamespace(ctx context.Context, from, to, plane string) 
 				ns.Labels[k] = v
 			}
 		}
-		ns.Annotations = map[string]string{annotationRelocatedFrom: from, annotationRelocatedPlane: plane}
+		ns.Annotations = map[string]string{annotationRelocatedFrom: from}
 		m.printf("creating namespace %s", to)
 		return m.cp.Create(ctx, ns, client.FieldOwner(FieldManager))
 	}
@@ -466,7 +476,6 @@ func (m *Migrator) ensureNamespace(ctx context.Context, from, to, plane string) 
 		ns.Annotations = map[string]string{}
 	}
 	ns.Annotations[annotationRelocatedFrom] = from
-	ns.Annotations[annotationRelocatedPlane] = plane
 	if ns.Labels == nil {
 		ns.Labels = map[string]string{}
 	}
@@ -1007,7 +1016,8 @@ func (m *Migrator) adoptRelease(ctx context.Context, helm helmCLI, mv moduleMove
 
 // writePlaneValues writes the values the plane release was installed with, renamed for the
 // OpenRiti chart, with the chart writing the openchoreo.dev label keys as well.
-func (m *Migrator) writePlaneValues(ctx context.Context, helm helmCLI, plane helmRelease, moves map[string]string, path string) error {
+func (m *Migrator) writePlaneValues(ctx context.Context, helm helmCLI, plane helmRelease, moves map[string]string,
+	opts RelocateOptions, path string) error {
 	user, err := helm.values(ctx, plane, false)
 	if err != nil {
 		return err
@@ -1017,6 +1027,9 @@ func (m *Migrator) writePlaneValues(ctx context.Context, helm helmCLI, plane hel
 		values = map[string]any{}
 	}
 	setPath(values, []string{"global", "legacyLabelKeys"}, true)
+	if err := m.gatewayValues(ctx, values, opts.Plane, opts.From); err != nil {
+		return err
+	}
 	data, err := yaml.Marshal(values)
 	if err != nil {
 		return err
@@ -1026,6 +1039,66 @@ func (m *Migrator) writePlaneValues(ctx context.Context, helm helmCLI, plane hel
 		return err
 	}
 	m.printf("wrote the values of release %s to %s", plane.Name, path)
+	return nil
+}
+
+// gatewayValues makes the OpenRiti plane chart route through the gateway the old plane release
+// created, which stays in the old namespace, instead of creating one of its own.
+func (m *Migrator) gatewayValues(ctx context.Context, values map[string]any, plane, from string) error {
+	gw := &unstructured.Unstructured{}
+	gw.SetGroupVersionKind(gatewayGVK)
+	err := m.cp.Get(ctx, client.ObjectKey{Namespace: from, Name: gatewayName}, gw)
+	if apierrors.IsNotFound(err) || apimeta.IsNoMatchError(err) {
+		m.printf("%s holds no %s gateway: the chart creates its own, and routes through it", from, gatewayName)
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("gateway %s/%s: %w", from, gatewayName, err)
+	}
+	setPath(values, []string{"gateway", "enabled"}, false)
+	if plane != planeData {
+		// The data plane chart has no routes of its own; the data planes and environments
+		// name the gateway their workloads route through.
+		setPath(values, []string{"gateway", "parentRef"}, map[string]any{"name": gatewayName, "namespace": from})
+	}
+	return nil
+}
+
+// reportUnroutedReleases lists the routes in the new namespace that name a Gateway there,
+// which holds none: a release installed again there with its values renamed routes through
+// the new namespace, but the gateways stay in the old one.
+func (m *Migrator) reportUnroutedReleases(ctx context.Context, from, to string) error {
+	gateways, err := m.gatewaysIn(ctx, to)
+	if err != nil {
+		return err
+	}
+	present := map[string]bool{}
+	for i := range gateways {
+		present[gateways[i].GetName()] = true
+	}
+	for _, gvk := range routeGVKs {
+		list := &unstructured.UnstructuredList{}
+		list.SetGroupVersionKind(gvk.GroupVersion().WithKind(gvk.Kind + "List"))
+		if err := m.cp.List(ctx, list, client.InNamespace(to)); err != nil {
+			if apimeta.IsNoMatchError(err) {
+				continue
+			}
+			return fmt.Errorf("list %s in %s: %w", gvk.Kind, to, err)
+		}
+		for i := range list.Items {
+			r := &list.Items[i]
+			refs, _, _ := unstructured.NestedSlice(r.Object, "spec", "parentRefs")
+			for _, ref := range refs {
+				rm, _ := ref.(map[string]any)
+				name, _ := rm["name"].(string)
+				if namesGatewayIn(ref, to) && !present[name] {
+					m.printf("warning: %s %s/%s routes through gateway %s/%s, which does not exist; the gateways stay in %s: "+
+						"set the gateway namespace of release %s to %s", gvk.Kind, to, r.GetName(), to, name, from,
+						r.GetAnnotations()[helmReleaseName], from)
+				}
+			}
+		}
+	}
 	return nil
 }
 

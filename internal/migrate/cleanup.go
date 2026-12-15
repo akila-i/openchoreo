@@ -99,9 +99,9 @@ func (m *Migrator) Cleanup(ctx context.Context, opts CleanupOptions) error {
 	return nil
 }
 
-// forgetRollback removes what relocate and gateways recorded for rollback, which cleanup ends
-// the chance of: the parentRefs of routes, the claims of carried volumes, and the releases and
-// gateways moved out of the old plane namespaces.
+// forgetRollback removes what relocate recorded for rollback, which cleanup ends the chance of:
+// the parentRefs of the old releases' routes, the claims of carried volumes, and the releases
+// moved out of the old plane namespaces.
 func (m *Migrator) forgetRollback(ctx context.Context) error {
 	if err := m.forgetParentRefs(ctx); err != nil {
 		return err
@@ -129,22 +129,22 @@ func (m *Migrator) forgetRollback(ctx context.Context) error {
 		return err
 	}
 	for from := range moved {
-		for _, name := range []string{rollbackConfigMap, gatewaysConfigMap} {
-			if m.opts.DryRun {
-				continue
-			}
-			cm := &corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Namespace: from, Name: name}}
-			if err := client.IgnoreNotFound(m.cp.Delete(ctx, cm)); err != nil {
-				return err
-			}
+		if m.opts.DryRun {
+			continue
+		}
+		cm := &corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Namespace: from, Name: rollbackConfigMap}}
+		if err := client.IgnoreNotFound(m.cp.Delete(ctx, cm)); err != nil {
+			return err
 		}
 	}
 	return nil
 }
 
-// cleanupRelocated uninstalls the releases of the relocated namespaces and deletes them. The
-// old control plane namespace stays while an agent outside the relocated namespaces, such as
-// the workflow plane's, still connects to its cluster gateway.
+// cleanupRelocated uninstalls the releases of the relocated namespaces and deletes them. A
+// namespace that holds gateways stays with its releases, which manage them, until a later
+// release moves the gateways. The old control plane namespace also stays while an agent
+// outside the relocated namespaces, such as the workflow plane's, still connects to its
+// cluster gateway.
 func (m *Migrator) cleanupRelocated(ctx context.Context) error {
 	moved, err := m.relocatedNamespaces(ctx)
 	if err != nil {
@@ -162,6 +162,19 @@ func (m *Migrator) cleanupRelocated(ctx context.Context) error {
 	})
 	helm := m.helm()
 	for _, from := range froms {
+		gateways, err := m.gatewaysIn(ctx, from)
+		if err != nil {
+			return err
+		}
+		if len(gateways) > 0 {
+			names := make([]string, len(gateways))
+			for i := range gateways {
+				names[i] = gateways[i].GetName()
+			}
+			m.printf("kept %s and its releases: they manage the gateways %s, which the routes still use",
+				from, strings.Join(names, ", "))
+			continue
+		}
 		if from == m.opts.ControlPlaneNamespace {
 			left, err := m.agentsOutside(ctx, moved)
 			if err != nil {

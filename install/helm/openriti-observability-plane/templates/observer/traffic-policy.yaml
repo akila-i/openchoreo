@@ -1,4 +1,4 @@
-{{- if and .Values.gateway.enabled (eq (.Values.gateway.gatewayClassName | default "kgateway") "kgateway") }}
+{{- if and (include "openriti-observability-plane.routesEnabled" .) (eq (.Values.gateway.gatewayClassName | default "kgateway") "kgateway") }}
 apiVersion: gateway.kgateway.dev/v1alpha1
 kind: TrafficPolicy
 metadata:

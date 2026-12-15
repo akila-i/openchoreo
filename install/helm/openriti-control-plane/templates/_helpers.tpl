@@ -330,10 +330,10 @@ Validate that placeholder .invalid hostnames have been replaced with real domain
 */}}
 {{- define "openriti-control-plane.validateHostnames" -}}
 {{- $errors := list -}}
-{{- if and .Values.gateway.enabled .Values.openritiApi.enabled .Values.openritiApi.http.enabled (contains ".invalid" (join "," .Values.openritiApi.http.hostnames)) -}}
+{{- if and (include "openriti-control-plane.routesEnabled" .) .Values.openritiApi.enabled .Values.openritiApi.http.enabled (contains ".invalid" (join "," .Values.openritiApi.http.hostnames)) -}}
   {{- $errors = append $errors "openritiApi.http.hostnames contains placeholder domain (.invalid)" -}}
 {{- end -}}
-{{- if and .Values.gateway.enabled .Values.backstage.enabled .Values.backstage.http.enabled (contains ".invalid" (join "," .Values.backstage.http.hostnames)) -}}
+{{- if and (include "openriti-control-plane.routesEnabled" .) .Values.backstage.enabled .Values.backstage.http.enabled (contains ".invalid" (join "," .Values.backstage.http.hostnames)) -}}
   {{- $errors = append $errors "backstage.http.hostnames contains placeholder domain (.invalid)" -}}
 {{- end -}}
 {{- if and .Values.backstage.enabled (contains ".invalid" .Values.backstage.baseUrl) -}}
@@ -382,4 +382,24 @@ Parameters:
 {{- $repo = printf "%s/%s" . $repo -}}
 {{- end -}}
 {{- printf "%s:%s" $repo (.image.tag | default .context.Chart.AppVersion) -}}
+{{- end }}
+
+{{/*
+Whether the chart renders its routes: on the gateway it creates, or on the Gateway
+gateway.parentRef names, such as one an earlier release created in another namespace.
+*/}}
+{{- define "openriti-control-plane.routesEnabled" -}}
+{{- if or .Values.gateway.enabled .Values.gateway.parentRef.namespace -}}true{{- end -}}
+{{- end }}
+
+{{/*
+The Gateway the chart's routes attach to: gateway.parentRef, else the gateway-default the
+chart creates in the release namespace.
+*/}}
+{{- define "openriti-control-plane.gatewayParentName" -}}
+{{- .Values.gateway.parentRef.name | default "gateway-default" -}}
+{{- end }}
+
+{{- define "openriti-control-plane.gatewayParentNamespace" -}}
+{{- .Values.gateway.parentRef.namespace | default .Release.Namespace -}}
 {{- end }}

@@ -114,6 +114,15 @@ func (m *Migrator) Promote(ctx context.Context, opts PromoteOptions) error {
 		}
 		return fmt.Errorf("the controller manager runs without --%s, which phase %s needs: set global.legacyLabelKeys on every plane chart", labels.LegacyKeysFlag, opts.Phase)
 	}
+	if opts.Phase == labelphase.Native && !opts.Force {
+		problems, err := m.gatewayLabelProblems(ctx)
+		if err != nil {
+			return err
+		}
+		if len(problems) > 0 {
+			return fmt.Errorf("cannot move to phase %s:\n  %s", opts.Phase, strings.Join(problems, "\n  "))
+		}
+	}
 	bindings, err := m.selectBindings(ctx, opts.Scope)
 	if err != nil {
 		return err

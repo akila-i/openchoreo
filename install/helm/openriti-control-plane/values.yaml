@@ -4527,6 +4527,29 @@ gateway:
 
   # @schema
   # type: object
+  # additionalProperties: false
+  # description: |
+  #   The Gateway the chart's own routes attach to, when it is not gateway-default in the
+  #   release namespace. Set namespace, with enabled: false, to route through a Gateway the
+  #   chart does not manage, such as the one an OpenChoreo release created: openriti-migrate
+  #   relocate writes this. The routes render while enabled is true or namespace is set.
+  # @schema
+  parentRef:
+    # @schema
+    # type: string
+    # description: Name of the Gateway. Empty means gateway-default.
+    # default: ""
+    # @schema
+    name: ""
+    # @schema
+    # type: string
+    # description: Namespace of the Gateway. Empty means the release namespace.
+    # default: ""
+    # @schema
+    namespace: ""
+
+  # @schema
+  # type: object
   # additionalProperties: true
   # description: |
   #   Gateway infrastructure configuration passed to the generated Service.

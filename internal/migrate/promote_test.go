@@ -244,16 +244,16 @@ func TestPromoteFinishesHeldRelease(t *testing.T) {
 	assert.Empty(t, heldBy(getRelease(t, c)))
 }
 
-func TestPromoteRefusesReleaseHeldByGateways(t *testing.T) {
+func TestPromoteRefusesReleaseHeldByAnother(t *testing.T) {
 	ctx := context.Background()
 	rr := boundRelease("api-development", labelphase.Legacy, "")
-	rr.Annotations = map[string]string{renderedrelease.HoldAnnotation: holderGateways}
+	rr.Annotations = map[string]string{renderedrelease.HoldAnnotation: "another tool"}
 	c := fake.NewClientBuilder().WithScheme(Scheme()).
 		WithObjects(append(planesObjects(), releaseBinding(labelphase.Legacy), rr)...).Build()
 
 	err := testMigrator(c).Promote(ctx, PromoteOptions{Phase: labelphase.Hybrid})
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), "held by "+holderGateways)
+	assert.Contains(t, err.Error(), "held by another tool")
 	assert.Equal(t, labelphase.Legacy, labelphase.Of(getRelease(t, c)), "nothing moves")
 }
 

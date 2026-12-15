@@ -1,4 +1,4 @@
-{{- if and .Values.backstage.enabled .Values.backstage.http.enabled .Values.gateway.enabled .Values.backstage.http.hostnames -}}
+{{- if and .Values.backstage.enabled .Values.backstage.http.enabled (include "openriti-control-plane.routesEnabled" .) .Values.backstage.http.hostnames -}}
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -13,8 +13,8 @@ metadata:
   {{- end }}
 spec:
   parentRefs:
-    - name: gateway-default
-      namespace: {{ .Release.Namespace }}
+    - name: {{ include "openriti-control-plane.gatewayParentName" . }}
+      namespace: {{ include "openriti-control-plane.gatewayParentNamespace" . }}
   {{- with .Values.backstage.http.hostnames }}
   hostnames:
     {{- range . }}

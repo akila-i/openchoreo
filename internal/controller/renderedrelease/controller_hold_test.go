@@ -46,7 +46,7 @@ func TestReconcileLeavesHeldReleaseAlone(t *testing.T) {
 	require.Error(t, err, "a release that is not held goes to its plane")
 	assert.Contains(t, err.Error(), "environment")
 
-	result, err := reconcile(newRelease(map[string]string{HoldAnnotation: "openriti-migrate gateways"}))
+	result, err := reconcile(newRelease(map[string]string{HoldAnnotation: "openriti-migrate promote"}))
 	require.NoError(t, err)
 	assert.Equal(t, ctrl.Result{}, result, "a held release is not requeued: lifting the hold brings it back")
 }

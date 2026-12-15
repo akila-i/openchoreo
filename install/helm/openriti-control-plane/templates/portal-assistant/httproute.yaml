@@ -1,4 +1,4 @@
-{{- if and .Values.portalAssistant.enabled .Values.portalAssistant.http.enabled .Values.gateway.enabled }}
+{{- if and .Values.portalAssistant.enabled .Values.portalAssistant.http.enabled (include "openriti-control-plane.routesEnabled" .) }}
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -9,7 +9,8 @@ metadata:
     app.kubernetes.io/component: portal-assistant
 spec:
   parentRefs:
-  - name: gateway-default
+  - name: {{ include "openriti-control-plane.gatewayParentName" . }}
+    namespace: {{ include "openriti-control-plane.gatewayParentNamespace" . }}
   {{- with .Values.portalAssistant.http.hostnames }}
   hostnames:
     {{- range . }}

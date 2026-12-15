@@ -15,12 +15,9 @@ import (
 	"github.com/openchoreo/openchoreo/internal/controller/renderedrelease"
 )
 
-// The commands that hold releases. A hold names its command, so that one command does not
-// lift another's hold.
-const (
-	holderPromote  = "openriti-migrate promote"
-	holderGateways = "openriti-migrate gateways"
-)
+// holderPromote is the command that holds releases. A hold names its holder, so that a command
+// does not lift a hold another tool, or a later command, set.
+const holderPromote = "openriti-migrate promote"
 
 // heldBy returns the command that holds a release, or "".
 func heldBy(rr *openchoreov1alpha1.RenderedRelease) string {

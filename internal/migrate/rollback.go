@@ -37,10 +37,11 @@ type RollbackOptions struct {
 }
 
 // Rollback goes back to OpenChoreo after the control plane switched to OpenRiti, as long as
-// every binding is in the legacy phase and no environment routes through a new gateway: the
-// planes then hold what OpenChoreo applied. It stops the OpenRiti control plane, moves each
-// relocated namespace back, the control plane last, with its volumes, releases, node ports and
-// gateways, removes the openriti.dev copies, and unfreezes the OpenChoreo control plane.
+// every binding is in the legacy phase with its releases applied there: the planes then hold
+// what OpenChoreo applied. It stops the OpenRiti control plane, moves each relocated namespace
+// back, the control plane last, with its volumes, releases and node ports, reattaches the
+// routes of the old releases to their gateways, removes the openriti.dev copies, and unfreezes
+// the OpenChoreo control plane.
 func (m *Migrator) Rollback(ctx context.Context, opts RollbackOptions) error {
 	moved, err := m.relocatedNamespaces(ctx)
 	if err != nil {
@@ -122,7 +123,7 @@ func (m *Migrator) rollbackProblems(ctx context.Context, moved map[string]string
 			"or cleanup removed it")
 	}
 	for _, check := range []func(context.Context, *findings, map[string]string, bool) error{
-		m.phaseProblems, m.gatewayProblems, m.copyProblems,
+		m.phaseProblems, m.copyProblems,
 	} {
 		if err := check(ctx, &f, moved, force); err != nil {
 			return nil, nil, err
@@ -170,40 +171,6 @@ func (m *Migrator) phaseProblems(ctx context.Context, f *findings, _ map[string]
 			f.warnings = append(f.warnings, problem+"; OpenChoreo applies it again")
 		default:
 			f.problems = append(f.problems, problem+"; run promote --phase legacy --wait, or pass --force to let OpenChoreo apply it again")
-		}
-	}
-	return nil
-}
-
-// gatewayProblems finds the environments and data planes that route through new gateways.
-func (m *Migrator) gatewayProblems(ctx context.Context, f *findings, moved map[string]string, _ bool) error {
-	newNamespaces := map[string]bool{}
-	for _, to := range moved {
-		newNamespaces[to] = true
-	}
-	envs := &openchoreov1alpha1.EnvironmentList{}
-	if err := m.cp.List(ctx, envs); err != nil {
-		return err
-	}
-	for i := range envs.Items {
-		env := &envs.Items[i]
-		for _, slot := range gatewaySlots {
-			if ep := slot.get(&env.Spec.Gateway); ep != nil && newNamespaces[ep.Namespace] {
-				f.problems = append(f.problems, fmt.Sprintf("environment %s routes through %s/%s; move it back with "+
-					"gateways --environment %s -n %s --revert", objectKey(env), ep.Namespace, ep.Name, env.Name, env.Namespace))
-				break
-			}
-		}
-	}
-	planes, err := m.planeGateways(ctx)
-	if err != nil {
-		return err
-	}
-	for gw := range planes {
-		ns, _, _ := strings.Cut(gw, "/")
-		if newNamespaces[ns] && !envGateway(envs, gw) {
-			f.problems = append(f.problems, fmt.Sprintf("a data plane routes through %s: gateways deleted the old "+
-				"data-plane gateways, so the migration can no longer roll back", gw))
 		}
 	}
 	return nil
@@ -259,18 +226,6 @@ func (m *Migrator) legacyApplied(ctx context.Context, rr *openchoreov1alpha1.Ren
 	return "", nil
 }
 
-// envGateway reports whether an environment names the gateway NAMESPACE/NAME.
-func envGateway(envs *openchoreov1alpha1.EnvironmentList, gw string) bool {
-	for i := range envs.Items {
-		for _, slot := range gatewaySlots {
-			if ep := slot.get(&envs.Items[i].Spec.Gateway); ep != nil && ep.Namespace+"/"+ep.Name == gw {
-				return true
-			}
-		}
-	}
-	return false
-}
-
 // stopDeployments scales Deployments of a namespace to zero and waits for their pods to go.
 func (m *Migrator) stopDeployments(ctx context.Context, ns string, names []string) error {
 	var stopped []client.Object
@@ -292,7 +247,7 @@ func (m *Migrator) stopDeployments(ctx context.Context, ns string, names []strin
 
 // moveBack moves a relocated namespace back: it uninstalls the releases of the new namespace,
 // carries the volumes back to their claims, installs the releases the relocation moved out of
-// the old namespace, restores its node ports and gateways, and starts its workloads again.
+// the old namespace, restores its node ports, and starts its workloads again.
 // gone holds the new namespaces, whose gateway proxies are not restarted.
 func (m *Migrator) moveBack(ctx context.Context, from, to string, gone map[string]bool) error {
 	helm := m.helm()
@@ -363,9 +318,6 @@ func (m *Migrator) moveBack(ctx context.Context, from, to string, gone map[strin
 	if err := m.restoreNodePorts(ctx, from); err != nil {
 		return err
 	}
-	if err := m.restoreGateways(ctx, from); err != nil {
-		return err
-	}
 	if err := m.startWorkloads(ctx, from); err != nil {
 		return err
 	}
@@ -374,13 +326,8 @@ func (m *Migrator) moveBack(ctx context.Context, from, to string, gone map[strin
 			return err
 		}
 	}
-	for _, name := range []string{rollbackConfigMap, gatewaysConfigMap} {
-		cm := &corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Namespace: from, Name: name}}
-		if err := client.IgnoreNotFound(m.cp.Delete(ctx, cm)); err != nil {
-			return err
-		}
-	}
-	return nil
+	cm := &corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Namespace: from, Name: rollbackConfigMap}}
+	return client.IgnoreNotFound(m.cp.Delete(ctx, cm))
 }
 
 func moveIndex(moves []moduleMove, name string) int {
@@ -523,35 +470,6 @@ func (m *Migrator) restoreNodePorts(ctx context.Context, ns string) error {
 	return nil
 }
 
-// restoreGateways creates again the gateways that gateways deleted in a namespace.
-func (m *Migrator) restoreGateways(ctx context.Context, ns string) error {
-	cm := &corev1.ConfigMap{}
-	if err := m.cp.Get(ctx, client.ObjectKey{Namespace: ns, Name: gatewaysConfigMap}, cm); err != nil {
-		return client.IgnoreNotFound(err)
-	}
-	names := make([]string, 0, len(cm.Data))
-	for name := range cm.Data {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-	for _, name := range names {
-		gw := &unstructured.Unstructured{}
-		if err := json.Unmarshal([]byte(cm.Data[name]), &gw.Object); err != nil {
-			return fmt.Errorf("configmap %s/%s: %s: %w", ns, gatewaysConfigMap, name, err)
-		}
-		m.printf("creating gateway %s/%s again", ns, name)
-		if err := m.cp.Create(ctx, gw, client.FieldOwner(FieldManager)); err != nil && !apierrors.IsAlreadyExists(err) {
-			return fmt.Errorf("gateway %s/%s: %w", ns, name, err)
-		}
-	}
-	for _, name := range names {
-		if err := m.waitProgrammed(ctx, ns, name); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
 // startWorkloads scales back the Deployments and StatefulSets of a namespace that relocate or
 // register stopped. The control plane Deployments that freeze stopped are left to unfreeze.
 func (m *Migrator) startWorkloads(ctx context.Context, ns string) error {
@@ -586,7 +504,8 @@ func (m *Migrator) startWorkloads(ctx context.Context, ns string) error {
 	return nil
 }
 
-// restoreParentRefs gives the routes that no release applies the parentRefs gateways recorded.
+// restoreParentRefs gives the routes of the old plane releases back the parentRefs relocate
+// detached them from.
 func (m *Migrator) restoreParentRefs(ctx context.Context) error {
 	for _, gvk := range routeGVKs {
 		list := &unstructured.UnstructuredList{}
