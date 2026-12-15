@@ -4,6 +4,8 @@
 package helm
 
 import (
+	"bytes"
+	"os/exec"
 	"slices"
 	"strings"
 	"testing"
@@ -101,5 +103,78 @@ func TestChart_Gateway_NoGatewayNoRoutes(t *testing.T) {
 	_, routes := gatewayObjects(t, renderControlPlane(t, gatewayArgs("--set", "gateway.enabled=false")...))
 	if len(routes) > 0 {
 		t.Errorf("want no routes, got %d", len(routes))
+	}
+}
+
+// renderObservabilityPlaneNetworkPolicy renders the observability plane chart's ingress
+// NetworkPolicy with the given extra arguments.
+func renderObservabilityPlaneNetworkPolicy(t *testing.T, extra ...string) map[string]any {
+	t.Helper()
+	helm, err := exec.LookPath("helm")
+	if err != nil {
+		t.Skip("helm is not installed; skipping the rendered chart check")
+	}
+	args := append([]string{
+		"template", "openriti", observabilityPlaneChart,
+		"--namespace", "openriti-observability-plane",
+		"--kube-version", "1.31.0",
+		"--show-only", "templates/networkpolicy.yaml",
+		"--set", "observer.secretName=observer",
+		"--set", "observer.controlPlaneApiUrl=http://api.example.com",
+		"--set", "observer.extraEnvs[0].name=OBSERVER_BASE_URL",
+		"--set", "observer.extraEnvs[0].value=http://observer.example.com",
+	}, extra...)
+	var stderr bytes.Buffer
+	cmd := exec.CommandContext(t.Context(), helm, args...)
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("failed to render %s: %v\n%s", observabilityPlaneChart, err, stderr.String())
+	}
+	for _, doc := range strings.Split(string(out), "\n---") {
+		obj := map[string]any{}
+		if err := yaml.Unmarshal([]byte(doc), &obj); err != nil {
+			t.Fatalf("rendered document does not parse: %v", err)
+		}
+		if md, _ := obj["metadata"].(map[string]any); md["name"] == "observability-plane-ingress" {
+			return obj
+		}
+	}
+	t.Fatal("the chart renders no observability-plane-ingress NetworkPolicy")
+	return nil
+}
+
+// ingressPeers returns the peers of the policy's first ingress rule.
+func ingressPeers(policy map[string]any) []any {
+	spec, _ := policy["spec"].(map[string]any)
+	rules, _ := spec["ingress"].([]any)
+	rule, _ := rules[0].(map[string]any)
+	peers, _ := rule["from"].([]any)
+	return peers
+}
+
+// TestObservabilityPlane_NetworkPolicyAdmitsAnExistingGateway pins that the observability
+// plane admits the proxies of a gateway in another namespace that its routes attach to, as
+// during a migration, where the observer is otherwise unreachable through it.
+func TestObservabilityPlane_NetworkPolicyAdmitsAnExistingGateway(t *testing.T) {
+	if peers := ingressPeers(renderObservabilityPlaneNetworkPolicy(t)); len(peers) != 1 {
+		t.Errorf("with its own gateway the policy admits only the namespace's pods, got %v", peers)
+	}
+
+	peers := ingressPeers(renderObservabilityPlaneNetworkPolicy(t,
+		"--set", "gateway.enabled=false",
+		"--set", "gateway.parentRef.namespace=openchoreo-observability-plane",
+	))
+	if len(peers) != 2 {
+		t.Fatalf("want the namespace's pods and the gateway's proxies, got %v", peers)
+	}
+	gateway, _ := peers[1].(map[string]any)
+	ns, _ := gateway["namespaceSelector"].(map[string]any)
+	pods, _ := gateway["podSelector"].(map[string]any)
+	nsLabels, _ := ns["matchLabels"].(map[string]any)
+	podLabels, _ := pods["matchLabels"].(map[string]any)
+	if nsLabels["kubernetes.io/metadata.name"] != "openchoreo-observability-plane" ||
+		podLabels["gateway.networking.k8s.io/gateway-name"] != "gateway-default" {
+		t.Errorf("want the proxies of gateway-default in openchoreo-observability-plane, got %v", gateway)
 	}
 }

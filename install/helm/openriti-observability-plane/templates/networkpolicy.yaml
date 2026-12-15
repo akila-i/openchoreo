@@ -13,6 +13,17 @@ spec:
   ingress:
     - from:
         - podSelector: {}
+        {{- with .Values.gateway.parentRef.namespace }}
+        {{- if ne . $.Release.Namespace }}
+        # The routes attach to a gateway in another namespace: admit its proxies.
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ . }}
+          podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: {{ include "openriti-observability-plane.gatewayParentName" $ }}
+        {{- end }}
+        {{- end }}
     {{- with .Values.networkPolicy.additionalIngress }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
