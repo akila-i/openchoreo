@@ -43,6 +43,11 @@ const (
 	resyncJitter   = 2 * time.Minute
 	// AlertRuleCleanupFinalizer is used to ensure alert rules are deleted from the backend before the CR is removed
 	AlertRuleCleanupFinalizer = "openriti.dev/alertrule-cleanup"
+	// AnnotationKeepBackendRule marks a rule whose backend rule another rule has taken over:
+	// when it is deleted, its finalizer is removed and the backend rule is left in place.
+	// openriti-migrate sets it when a binding moves back to the legacy phase, where the
+	// openchoreo.dev rule of the same name takes the backend rule back.
+	AnnotationKeepBackendRule = "openriti.dev/keep-backend-rule"
 )
 
 // alertRuleRequest is the payload sent to the observer v1alpha1 alerting API.
@@ -523,9 +528,13 @@ func (r *Reconciler) finalize(ctx context.Context, alertRule *openchoreov1alpha1
 		return ctrl.Result{}, nil
 	}
 
-	logger.Info("Deleting alert rule from observer backend", "name", alertRule.Name, "sourceType", alertRule.Spec.Source.Type)
-
 	r.syncedGenerations.Delete(alertRule.UID)
+	if _, keep := alertRule.Annotations[AnnotationKeepBackendRule]; keep {
+		logger.Info("Another rule took over the backend alert rule; not deleting it", "name", alertRule.Name)
+		return ctrl.Result{}, r.removeFinalizer(ctx, alertRule)
+	}
+
+	logger.Info("Deleting alert rule from observer backend", "name", alertRule.Name, "sourceType", alertRule.Spec.Source.Type)
 	baseURL := getObserverInternalBaseURL()
 
 	// An adapter that identifies rules by name alone would delete another namespace's rule, so the

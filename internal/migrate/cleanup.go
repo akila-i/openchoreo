@@ -17,11 +17,14 @@ import (
 	apimeta "k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	k8slabels "k8s.io/apimachinery/pkg/labels"
+	"k8s.io/apimachinery/pkg/selection"
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	openchoreov1alpha1 "github.com/openchoreo/openchoreo/api/v1alpha1"
 	"github.com/openchoreo/openchoreo/internal/labelphase"
+	"github.com/openchoreo/openchoreo/internal/labels"
 )
 
 // CleanupOptions tunes Cleanup.
@@ -34,12 +37,22 @@ type CleanupOptions struct {
 	Force bool
 	// Releases uninstalls the releases left in the relocated namespaces and deletes them.
 	Releases bool
+	// Scope, when set, limits the cleanup to the openchoreo.dev alert rules of the selected
+	// bindings that left the legacy phase. It needs Planes, and leaves the CRDs, the control
+	// plane and the relocated namespaces for an unscoped cleanup.
+	Scope Scope
 }
 
 // Cleanup removes the openchoreo.dev objects and CRDs of the control plane once the copies
 // took over. The objects' finalizers are removed first, so that nothing acts on their
 // deletion, and they are deleted with their dependents orphaned.
 func (m *Migrator) Cleanup(ctx context.Context, opts CleanupOptions) error {
+	if !opts.Scope.IsZero() {
+		if !opts.Planes || opts.Releases {
+			return fmt.Errorf("a scoped cleanup removes only the openchoreo.dev alert rules of its bindings: pass --planes, and not --releases")
+		}
+		return m.cleanupPlanes(ctx, opts.Scope)
+	}
 	if !opts.Force {
 		if err := m.verifyCopies(ctx); err != nil {
 			return err
@@ -73,12 +86,58 @@ func (m *Migrator) Cleanup(ctx context.Context, opts CleanupOptions) error {
 		}
 	}
 	if opts.Planes {
-		if err := m.cleanupPlanes(ctx); err != nil {
+		if err := m.cleanupPlanes(ctx, Scope{}); err != nil {
 			return err
 		}
 	}
+	if err := m.forgetRollback(ctx); err != nil {
+		return err
+	}
 	if opts.Releases {
 		return m.cleanupRelocated(ctx)
+	}
+	return nil
+}
+
+// forgetRollback removes what relocate and gateways recorded for rollback, which cleanup ends
+// the chance of: the parentRefs of routes, the claims of carried volumes, and the releases and
+// gateways moved out of the old plane namespaces.
+func (m *Migrator) forgetRollback(ctx context.Context) error {
+	if err := m.forgetParentRefs(ctx); err != nil {
+		return err
+	}
+	pvs := &corev1.PersistentVolumeList{}
+	if err := m.cp.List(ctx, pvs); err != nil {
+		return err
+	}
+	body, err := json.Marshal(map[string]any{"metadata": map[string]any{
+		"annotations": map[string]any{annotationOriginalClaim: nil},
+	}})
+	if err != nil {
+		return err
+	}
+	for i := range pvs.Items {
+		if _, ok := pvs.Items[i].Annotations[annotationOriginalClaim]; !ok || m.opts.DryRun {
+			continue
+		}
+		if err := m.cp.Patch(ctx, &pvs.Items[i], client.RawPatch(types.MergePatchType, body), client.FieldOwner(FieldManager)); err != nil {
+			return fmt.Errorf("volume %s: %w", pvs.Items[i].Name, err)
+		}
+	}
+	moved, err := m.relocatedNamespaces(ctx)
+	if err != nil {
+		return err
+	}
+	for from := range moved {
+		for _, name := range []string{rollbackConfigMap, gatewaysConfigMap} {
+			if m.opts.DryRun {
+				continue
+			}
+			cm := &corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Namespace: from, Name: name}}
+			if err := client.IgnoreNotFound(m.cp.Delete(ctx, cm)); err != nil {
+				return err
+			}
+		}
 	}
 	return nil
 }
@@ -228,17 +287,21 @@ func (m *Migrator) deleteCRD(ctx context.Context, c client.Client, name string) 
 	return nil
 }
 
-// cleanupPlanes removes the openchoreo.dev ObservabilityAlertRules and their CRD from the
-// observability planes the environments use.
-func (m *Migrator) cleanupPlanes(ctx context.Context) error {
-	bindings, err := m.selectBindings(ctx, PromoteOptions{})
+// cleanupPlanes removes the openchoreo.dev ObservabilityAlertRules of the bindings a scope
+// selects from the observability planes their environments use. An unscoped cleanup removes
+// every such rule and the CRD, and needs every binding out of the legacy phase. A scoped one
+// removes the rules of the bindings that left it, by the release that applied them.
+func (m *Migrator) cleanupPlanes(ctx context.Context, scope Scope) error {
+	bindings, err := m.selectBindings(ctx, scope)
 	if err != nil {
 		return err
 	}
 	var legacy []string
 	planes := map[string]client.Client{}
+	releaseUIDs := map[string][]string{}
 	for _, b := range bindings {
-		if labelphase.Of(b.obj) == labelphase.Legacy {
+		inLegacy := labelphase.Of(b.obj) == labelphase.Legacy
+		if inLegacy {
 			legacy = append(legacy, b.String())
 		}
 		releases, err := m.releasesOf(ctx, b)
@@ -254,16 +317,40 @@ func (m *Migrator) cleanupPlanes(ctx context.Context) error {
 				return err
 			}
 			planes[key] = c
+			if !inLegacy && labelphase.Of(rr) != labelphase.Legacy {
+				releaseUIDs[key] = append(releaseUIDs[key], string(labels.EffectiveUID(rr)))
+			}
 		}
 	}
 	if len(legacy) > 0 {
-		return fmt.Errorf("bindings are still in the legacy phase, and apply openchoreo.dev alert rules: %s", strings.Join(legacy, ", "))
+		if scope.IsZero() {
+			return fmt.Errorf("bindings are still in the legacy phase, and apply openchoreo.dev alert rules: %s", strings.Join(legacy, ", "))
+		}
+		m.printf("left the alert rules of the bindings still in the legacy phase: %s", strings.Join(legacy, ", "))
 	}
 	gvk := openchoreov1alpha1.LegacyGroupVersion.WithKind("ObservabilityAlertRuleList")
-	for key, c := range planes {
+	uidKey := labels.Legacy(labels.LabelKeyRenderedReleaseUID)
+	keys := make([]string, 0, len(planes))
+	for key := range planes {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	for _, key := range keys {
+		c := planes[key]
+		var listOpts []client.ListOption
+		if !scope.IsZero() {
+			if len(releaseUIDs[key]) == 0 {
+				continue
+			}
+			req, err := k8slabels.NewRequirement(uidKey, selection.In, releaseUIDs[key])
+			if err != nil {
+				return err
+			}
+			listOpts = append(listOpts, client.MatchingLabelsSelector{Selector: k8slabels.NewSelector().Add(*req)})
+		}
 		list := &unstructured.UnstructuredList{}
 		list.SetGroupVersionKind(gvk)
-		if err := c.List(ctx, list); err != nil {
+		if err := c.List(ctx, list, listOpts...); err != nil {
 			if apimeta.IsNoMatchError(err) {
 				continue
 			}
@@ -275,8 +362,10 @@ func (m *Migrator) cleanupPlanes(ctx context.Context) error {
 			}
 		}
 		m.printf("removed %d openchoreo.dev alert rules on %s", len(list.Items), key)
-		if err := m.deleteCRD(ctx, c, "observabilityalertrules."+openchoreov1alpha1.LegacyGroupVersion.Group); err != nil {
-			return err
+		if scope.IsZero() {
+			if err := m.deleteCRD(ctx, c, "observabilityalertrules."+openchoreov1alpha1.LegacyGroupVersion.Group); err != nil {
+				return err
+			}
 		}
 	}
 	return nil

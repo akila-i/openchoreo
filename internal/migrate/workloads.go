@@ -77,6 +77,16 @@ func keptReplicas(live, desired *unstructured.Unstructured) (int64, bool) {
 // renders them in its current phase, and its workloads rolled out. It says why when they
 // are not.
 func (m *Migrator) releaseSettled(ctx context.Context, rr *openchoreov1alpha1.RenderedRelease) (bool, string, error) {
+	return m.releaseState(ctx, rr, true)
+}
+
+// releaseApplied reports whether the objects of a release on its plane are as the release
+// renders them in its current phase, whether or not its workloads finished rolling out.
+func (m *Migrator) releaseApplied(ctx context.Context, rr *openchoreov1alpha1.RenderedRelease) (bool, string, error) {
+	return m.releaseState(ctx, rr, false)
+}
+
+func (m *Migrator) releaseState(ctx context.Context, rr *openchoreov1alpha1.RenderedRelease, rollout bool) (bool, string, error) {
 	if rr.Spec.Mode == openchoreov1alpha1.RenderedReleaseModeObserve {
 		return true, "", nil
 	}
@@ -115,7 +125,7 @@ func (m *Migrator) releaseSettled(ctx context.Context, rr *openchoreov1alpha1.Re
 		if !containsLabels(liveTemplate, wantTemplate) || hasStaleLegacyKeys(liveTemplate, wantTemplate) {
 			return false, desc + " has the pod template of another phase", nil
 		}
-		if reason := rolloutPending(live); reason != "" {
+		if reason := rolloutPending(live); rollout && reason != "" {
 			return false, desc + ": " + reason, nil
 		}
 	}

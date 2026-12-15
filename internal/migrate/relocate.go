@@ -32,8 +32,13 @@ import (
 const (
 	// annotationRelocatedFrom marks a plane namespace with the namespace it replaces.
 	annotationRelocatedFrom = "openriti.dev/relocated-from"
-	// annotationServiceType records the type of a Service whose node ports were released.
-	annotationServiceType = "openriti.dev/migrate-service-type"
+	// annotationRelocatedPlane marks a plane namespace with the plane relocated to it.
+	annotationRelocatedPlane = "openriti.dev/relocated-plane"
+	// annotationService records the type, node ports and external traffic policy of a Service
+	// whose node ports were released.
+	annotationService = "openriti.dev/migrate-service"
+	// annotationOriginalClaim records, on a carried volume, the claim it was carried from.
+	annotationOriginalClaim = "openriti.dev/migrate-original-claim"
 	// annotationReclaimPolicy records the reclaim policy of a volume while it is carried.
 	annotationReclaimPolicy = "openriti.dev/migrate-reclaim-policy"
 
@@ -45,6 +50,9 @@ const (
 	gatewayCAName = "cluster-gateway-ca"
 	// planConfigMap holds the releases a relocation uninstalled and has yet to install again.
 	planConfigMap = "openriti-migrate-relocation"
+	// rollbackConfigMap holds, in an old plane namespace, the releases a relocation moved out
+	// of it, as they were, for rollback.
+	rollbackConfigMap = "openriti-migrate-rollback"
 )
 
 const (
@@ -124,6 +132,8 @@ type moduleMove struct {
 	Values  map[string]any `json:"values"`
 	// Adopt moves a release of cluster-scoped objects only, such as CRDs, without deleting them.
 	Adopt bool `json:"adopt,omitempty"`
+	// Original is the values the operator set on the release, before they were renamed.
+	Original map[string]any `json:"original,omitempty"`
 	// installOnly marks a move a failed run uninstalled already.
 	installOnly bool
 }
@@ -261,7 +271,7 @@ func (m *Migrator) printRelocation(rl *relocation) {
 // prepareRelocation creates the new namespace with its inputs, stops what must not run while
 // volumes move, and keeps the volumes.
 func (m *Migrator) prepareRelocation(ctx context.Context, rl *relocation) error {
-	if err := m.ensureNamespace(ctx, rl.opts.From, rl.opts.To); err != nil {
+	if err := m.ensureNamespace(ctx, rl.opts.From, rl.opts.To, rl.opts.Plane); err != nil {
 		return err
 	}
 	if err := m.copyInputs(ctx, rl.opts.From, rl.opts.To); err != nil {
@@ -283,7 +293,26 @@ func (m *Migrator) prepareRelocation(ctx context.Context, rl *relocation) error 
 			return err
 		}
 	}
+	if err := m.recordRollback(ctx, rl.opts.From, rl.modules); err != nil {
+		return err
+	}
 	return m.savePlan(ctx, rl.opts.To, rl.modules)
+}
+
+// recordRollback keeps, in the old namespace, the releases the relocation moves out of it, as
+// they were. A release recorded by an earlier run keeps its record.
+func (m *Migrator) recordRollback(ctx context.Context, ns string, modules []moduleMove) error {
+	recorded, err := m.loadMoves(ctx, ns, rollbackConfigMap)
+	if err != nil {
+		return err
+	}
+	for _, mv := range modules {
+		if mv.installOnly || slices.ContainsFunc(recorded, func(r moduleMove) bool { return r.Release.Name == mv.Release.Name }) {
+			continue
+		}
+		recorded = append(recorded, mv)
+	}
+	return m.saveMoves(ctx, ns, rollbackConfigMap, recorded)
 }
 
 // moveReleases adopts or uninstalls the other releases, carries the volumes, and installs the
@@ -320,7 +349,7 @@ func (m *Migrator) moveReleases(ctx context.Context, helm helmCLI, rl *relocatio
 		}
 	}
 	if slices.ContainsFunc(rl.modules, func(mv moduleMove) bool { return mv.Release.Chart == "kgateway" }) {
-		if err := m.restartGatewayProxies(ctx); err != nil {
+		if err := m.restartGatewayProxies(ctx, nil); err != nil {
 			return err
 		}
 	}
@@ -331,14 +360,15 @@ func (m *Migrator) moveReleases(ctx context.Context, helm helmCLI, rl *relocatio
 // restartGatewayProxies rolls the gateway proxies kgateway runs. A proxy reads the address of
 // kgateway only when it starts, so without a restart it keeps serving the routes and endpoints
 // it had when kgateway moved.
-func (m *Migrator) restartGatewayProxies(ctx context.Context) error {
-	proxies := &appsv1.DeploymentList{}
-	if err := m.cp.List(ctx, proxies, client.MatchingLabels{labelManagedBy: "kgateway"}); err != nil {
+func (m *Migrator) restartGatewayProxies(ctx context.Context, skip map[string]bool) error {
+	list := &appsv1.DeploymentList{}
+	if err := m.cp.List(ctx, list, client.MatchingLabels{labelManagedBy: "kgateway"}); err != nil {
 		return err
 	}
+	proxies := slices.DeleteFunc(list.Items, func(d appsv1.Deployment) bool { return skip[d.Namespace] })
 	now := time.Now().Format(time.RFC3339)
-	for i := range proxies.Items {
-		d := &proxies.Items[i]
+	for i := range proxies {
+		d := &proxies[i]
 		m.printf("restarting gateway proxy %s/%s", d.Namespace, d.Name)
 		patch := client.MergeFrom(d.DeepCopy())
 		if d.Spec.Template.Annotations == nil {
@@ -349,8 +379,8 @@ func (m *Migrator) restartGatewayProxies(ctx context.Context) error {
 			return fmt.Errorf("restart gateway proxy %s/%s: %w", d.Namespace, d.Name, err)
 		}
 	}
-	for i := range proxies.Items {
-		if err := m.waitRolledOut(ctx, &proxies.Items[i]); err != nil {
+	for i := range proxies {
+		if err := m.waitRolledOut(ctx, &proxies[i]); err != nil {
 			return err
 		}
 	}
@@ -371,6 +401,7 @@ func (m *Migrator) planModuleMove(ctx context.Context, helm helmCLI, opts *Reloc
 	if err != nil {
 		return mv, err
 	}
+	mv.Original = user
 	mv.Values = rn.moduleValues(user, all)
 	objects, err := helm.manifest(ctx, r)
 	if err != nil {
@@ -406,7 +437,7 @@ func (m *Migrator) relocatedNamespaces(ctx context.Context) (map[string]string, 
 	return out, nil
 }
 
-func (m *Migrator) ensureNamespace(ctx context.Context, from, to string) error {
+func (m *Migrator) ensureNamespace(ctx context.Context, from, to, plane string) error {
 	old := &corev1.Namespace{}
 	if err := m.cp.Get(ctx, client.ObjectKey{Name: from}, old); err != nil {
 		return fmt.Errorf("namespace %s: %w", from, err)
@@ -420,7 +451,7 @@ func (m *Migrator) ensureNamespace(ctx context.Context, from, to string) error {
 				ns.Labels[k] = v
 			}
 		}
-		ns.Annotations = map[string]string{annotationRelocatedFrom: from}
+		ns.Annotations = map[string]string{annotationRelocatedFrom: from, annotationRelocatedPlane: plane}
 		m.printf("creating namespace %s", to)
 		return m.cp.Create(ctx, ns, client.FieldOwner(FieldManager))
 	}
@@ -435,6 +466,7 @@ func (m *Migrator) ensureNamespace(ctx context.Context, from, to string) error {
 		ns.Annotations = map[string]string{}
 	}
 	ns.Annotations[annotationRelocatedFrom] = from
+	ns.Annotations[annotationRelocatedPlane] = plane
 	if ns.Labels == nil {
 		ns.Labels = map[string]string{}
 	}
@@ -605,7 +637,13 @@ func (m *Migrator) releaseNodePorts(ctx context.Context, ns string) error {
 		if svc.Annotations == nil {
 			svc.Annotations = map[string]string{}
 		}
-		svc.Annotations[annotationServiceType] = string(svc.Spec.Type)
+		recorded, err := json.Marshal(releasedService{
+			Type: svc.Spec.Type, ExternalTrafficPolicy: svc.Spec.ExternalTrafficPolicy, Ports: svc.Spec.Ports,
+		})
+		if err != nil {
+			return err
+		}
+		svc.Annotations[annotationService] = string(recorded)
 		svc.Spec.Type = corev1.ServiceTypeClusterIP
 		svc.Spec.ExternalTrafficPolicy = ""
 		for j := range svc.Spec.Ports {
@@ -616,6 +654,13 @@ func (m *Migrator) releaseNodePorts(ctx context.Context, ns string) error {
 		}
 	}
 	return nil
+}
+
+// releasedService is what releaseNodePorts changed on a Service.
+type releasedService struct {
+	Type                  corev1.ServiceType                  `json:"type"`
+	ExternalTrafficPolicy corev1.ServiceExternalTrafficPolicy `json:"externalTrafficPolicy,omitempty"`
+	Ports                 []corev1.ServicePort                `json:"ports"`
 }
 
 func workloadKind(obj client.Object) string {
@@ -758,6 +803,9 @@ func (m *Migrator) carryClaim(ctx context.Context, old *corev1.PersistentVolumeC
 	if err := m.cp.Get(ctx, client.ObjectKey{Name: pvName}, pv); err != nil {
 		return fmt.Errorf("volume %s: %w", pvName, err)
 	}
+	if err := m.recordOriginalClaim(ctx, pv, old); err != nil {
+		return err
+	}
 	claim.Spec = corev1.PersistentVolumeClaimSpec{
 		AccessModes:      old.Spec.AccessModes,
 		StorageClassName: old.Spec.StorageClassName,
@@ -786,6 +834,35 @@ func (m *Migrator) carryClaim(ctx context.Context, old *corev1.PersistentVolumeC
 		return err
 	}
 	return m.bindVolume(ctx, pvName, claim)
+}
+
+// recordOriginalClaim keeps, on a volume, the claim it is carried from, for rollback. A volume
+// carried before keeps its first record.
+func (m *Migrator) recordOriginalClaim(ctx context.Context, pv *corev1.PersistentVolume, old *corev1.PersistentVolumeClaim) error {
+	if _, ok := pv.Annotations[annotationOriginalClaim]; ok {
+		return nil
+	}
+	original := &corev1.PersistentVolumeClaim{ObjectMeta: metav1.ObjectMeta{
+		Namespace: old.Namespace, Name: old.Name, Labels: old.Labels, Annotations: map[string]string{},
+	}, Spec: corev1.PersistentVolumeClaimSpec{
+		AccessModes: old.Spec.AccessModes, StorageClassName: old.Spec.StorageClassName,
+		VolumeMode: old.Spec.VolumeMode, Resources: old.Spec.Resources,
+	}}
+	for k, v := range old.Annotations {
+		if k != annotationLastApplied && !strings.HasPrefix(k, "pv.kubernetes.io/") {
+			original.Annotations[k] = v
+		}
+	}
+	data, err := json.Marshal(original)
+	if err != nil {
+		return err
+	}
+	patch := client.MergeFrom(pv.DeepCopy())
+	if pv.Annotations == nil {
+		pv.Annotations = map[string]string{}
+	}
+	pv.Annotations[annotationOriginalClaim] = string(data)
+	return m.cp.Patch(ctx, pv, patch, client.FieldOwner(FieldManager))
 }
 
 // bindPendingClaims binds the claims an earlier run created but did not bind, once their
@@ -821,19 +898,7 @@ func (m *Migrator) bindPendingClaims(ctx context.Context, from, to string) error
 }
 
 func (m *Migrator) loadPlan(ctx context.Context, ns string) ([]moduleMove, error) {
-	cm := &corev1.ConfigMap{}
-	err := m.cp.Get(ctx, client.ObjectKey{Namespace: ns, Name: planConfigMap}, cm)
-	if apierrors.IsNotFound(err) {
-		return nil, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-	var moves []moduleMove
-	if err := json.Unmarshal([]byte(cm.Data["releases"]), &moves); err != nil {
-		return nil, fmt.Errorf("configmap %s/%s: %w", ns, planConfigMap, err)
-	}
-	return moves, nil
+	return m.loadMoves(ctx, ns, planConfigMap)
 }
 
 // savePlan records the releases to install, so that a run that fails after uninstalling one
@@ -845,11 +910,31 @@ func (m *Migrator) savePlan(ctx context.Context, ns string, moves []moduleMove) 
 			keep = append(keep, mv)
 		}
 	}
-	data, err := json.Marshal(keep)
+	return m.saveMoves(ctx, ns, planConfigMap, keep)
+}
+
+func (m *Migrator) loadMoves(ctx context.Context, ns, name string) ([]moduleMove, error) {
+	cm := &corev1.ConfigMap{}
+	err := m.cp.Get(ctx, client.ObjectKey{Namespace: ns, Name: name}, cm)
+	if apierrors.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var moves []moduleMove
+	if err := json.Unmarshal([]byte(cm.Data["releases"]), &moves); err != nil {
+		return nil, fmt.Errorf("configmap %s/%s: %w", ns, name, err)
+	}
+	return moves, nil
+}
+
+func (m *Migrator) saveMoves(ctx context.Context, ns, name string, moves []moduleMove) error {
+	data, err := json.Marshal(moves)
 	if err != nil {
 		return err
 	}
-	cm := &corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Namespace: ns, Name: planConfigMap}}
+	cm := &corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Namespace: ns, Name: name}}
 	err = m.cp.Get(ctx, client.ObjectKeyFromObject(cm), cm)
 	if apierrors.IsNotFound(err) {
 		cm.Data = map[string]string{"releases": string(data)}

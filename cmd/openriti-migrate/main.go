@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 
 	"github.com/openchoreo/openchoreo/internal/labelphase"
 	"github.com/openchoreo/openchoreo/internal/migrate"
@@ -23,20 +24,37 @@ labels, annotations and finalizers from openchoreo.dev/ keys to openriti.dev/ ke
 move from the openchoreo-* namespaces to openriti-* ones, installed from the OpenRiti charts.
 User workloads keep running throughout.
 
-  1. freeze     stop the controller manager and the API server, make openchoreo.dev read-only
-  2. copy       copy every openchoreo.dev object to openriti.dev (apply the CRDs of the
-                OpenRiti control plane chart first)
-  3. verify     check the copies
-  4. relocate   move a plane's namespace, then install its OpenRiti chart there: the control
-                plane first, whose controllers take over in the legacy phase and render the
-                planes exactly as OpenChoreo did, then each data and observability plane,
-                followed by register
-  5. gateways   cut the routes over to the new gateways
-  6. promote    move bindings to the hybrid phase (pods roll once), then to the new phase
-                (workloads are recreated around their running pods)
-  7. cleanup    remove the openchoreo.dev objects and CRDs, and the old namespaces
+Part 1 switches the control plane, once for the whole installation. OpenRiti then renders the
+planes as OpenChoreo did, so no pod changes, and rollback goes back to OpenChoreo.
 
-unfreeze undoes freeze, to go back to OpenChoreo before the control plane is relocated.`
+  freeze               stop the controller manager and the API server, make openchoreo.dev
+                       read-only
+  copy, verify         copy every openchoreo.dev object to openriti.dev (apply the CRDs of the
+                       OpenRiti control plane chart first), and check the copies
+  relocate, register   move a plane's namespace and install its OpenRiti chart there: the
+                       control plane first, then each data and observability plane
+  gateways --platform  move the routes of the API, the portal and the observer
+
+Part 2 rolls the change out to the workloads, one environment, project or component at a
+time if you like. Each step can be undone for the same scope.
+
+  promote              move bindings to the hybrid phase (pods roll once), then to the new
+                       phase (workloads are recreated around their running pods); back with
+                       --phase hybrid or legacy
+  gateways --environment
+                       move an environment's routes to the new gateways; back with --revert
+  verify               check how the bindings' releases settled
+
+Part 3 finishes the migration; there is no way back after it.
+
+  gateways             move every route left, and delete the old gateways
+  cleanup              remove the openchoreo.dev objects and CRDs, and the old namespaces
+  promote --phase native
+                       once global.legacyLabelKeys is off on every plane chart, drop the
+                       openchoreo.dev keys from the planes; each pod rolls once more
+
+rollback goes back to OpenChoreo while every binding is in the legacy phase and no environment
+routes through a new gateway. unfreeze undoes freeze alone, before anything is relocated.`
 
 func main() {
 	opts := migrate.Options{Out: os.Stdout}
@@ -127,6 +145,7 @@ func main() {
 	}
 	copyCmd.Flags().BoolVar(&copyOpts.Force, "force", false, "copy although the control plane is not frozen")
 
+	var verifyOpts migrate.VerifyOptions
 	verify := &cobra.Command{
 		Use:   "verify",
 		Short: "Check the copies, and report the phases of the bindings and how their releases settled",
@@ -135,9 +154,10 @@ func main() {
 			if err != nil {
 				return err
 			}
-			return m.Verify(cmd.Context())
+			return m.Verify(cmd.Context(), verifyOpts)
 		},
 	}
+	addScopeFlags(verify.Flags(), &verifyOpts.Scope)
 
 	var promoteOpts migrate.PromoteOptions
 	var phase string
@@ -154,9 +174,12 @@ their RenderedReleases in the phase.
   native  openriti.dev keys only, as on a fresh OpenRiti install; each pod rolls once. Set
           global.legacyLabelKeys to false on every plane chart first
 
-A binding moves one phase at a time, and to or from new only once its releases settled.
-Project bindings move first. A binding without the label is in the new phase while the planes
-write the openchoreo.dev keys, and in the native phase after.`,
+Try a phase on one component, project or environment first, and move the rest after it.
+A binding moves one phase at a time, back as well as forward, and to or from new only once
+its releases settled. Project bindings move first. A release is held while its workloads are
+recreated; a run that stops partway finishes them when it runs again. A binding without the
+label is in the new phase while the planes write the openchoreo.dev keys, and in the native
+phase after.`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			p, err := labelphase.Parse(phase)
 			if err != nil {
@@ -172,10 +195,7 @@ write the openchoreo.dev keys, and in the native phase after.`,
 	}
 	pf := promote.Flags()
 	pf.StringVar(&phase, "phase", "", "phase to move to: "+strings.Join(phaseNames(), ", "))
-	pf.StringVarP(&promoteOpts.Namespace, "namespace", "n", "", "only bindings in this control plane namespace")
-	pf.StringVar(&promoteOpts.Project, "project", "", "only bindings of this project")
-	pf.StringVar(&promoteOpts.Environment, "environment", "", "only bindings to this environment")
-	pf.StringVar(&promoteOpts.Component, "component", "", "only the ReleaseBindings of this component")
+	addScopeFlags(pf, &promoteOpts.Scope)
 	pf.BoolVar(&promoteOpts.Wait, "wait", false, "wait until the releases settled in the phase")
 	pf.BoolVar(&promoteOpts.Force, "force", false, "skip the checks on the current phase and on settled releases")
 	_ = promote.MarkFlagRequired("phase")
@@ -243,17 +263,28 @@ plane's new agent.`,
 
 	var gatewaysOpts migrate.GatewaysOptions
 	gateways := &cobra.Command{
-		Use:   "gateways",
-		Short: "Cut the routes over from the old plane gateways to the relocated ones",
-		Long: `Cut the routes over from the gateways of the old plane namespaces to the relocated ones.
+		Use:   "gateways [--platform | --environment ENV -n NAMESPACE [--revert]] [--prepare]",
+		Short: "Move routes from the gateways of the old plane namespaces to the relocated ones",
+		Long: `Move routes from the gateways of the old plane namespaces to the relocated ones.
 
-The controller manager is paused, every route attached to an old gateway is attached to the new
-one too, and once the new gateways accept them the old gateways are deleted. The routes are
-then detached from the old gateways, the planes and environments are pointed at the new ones,
-and the controller manager resumes.
+  --platform        the gateways of the control plane and observability planes, which serve
+                    the API, the portal and the observer; no environment routes through them
+  --environment E   the routes of one environment; the old gateways keep serving the others.
+                    The environment gets gateway settings of its own that name the new
+                    gateways. --revert moves it back
+  (neither)         every route left; the old gateways are deleted, and the data planes and
+                    environments point at the new ones
 
-Where a new gateway gets a new address, as on clouds, run with --prepare first: it stops while
-both gateways serve the routes, so that DNS can be repointed; then run again to finish.`,
+The releases whose routes move are held: nothing is applied to them while their routes are
+attached to both gateways and their bindings render them again for the new ones. Lifting the
+hold applies them, which detaches their routes from the old gateways.
+
+An environment moves alone only where the new gateways serve at addresses of their own, as
+with cloud load balancers. On a single node they get an address once the old gateways free
+the ports, so move every environment at once.
+
+Where a new gateway gets a new address, run with --prepare first: it stops while both
+gateways serve the routes, so that DNS can move; then run again to finish.`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			m, err := connect()
 			if err != nil {
@@ -262,7 +293,13 @@ both gateways serve the routes, so that DNS can be repointed; then run again to 
 			return m.Gateways(cmd.Context(), gatewaysOpts)
 		},
 	}
-	gateways.Flags().BoolVar(&gatewaysOpts.Prepare, "prepare", false, "stop while both gateways serve the routes")
+	gf := gateways.Flags()
+	gf.BoolVar(&gatewaysOpts.Prepare, "prepare", false, "stop while both gateways serve the routes")
+	gf.BoolVar(&gatewaysOpts.Platform, "platform", false,
+		"only the gateways of the control plane and observability planes")
+	gf.StringVar(&gatewaysOpts.Environment, "environment", "", "only the routes of this environment")
+	gf.StringVarP(&gatewaysOpts.Namespace, "namespace", "n", "", "control plane namespace of the environment")
+	gf.BoolVar(&gatewaysOpts.Revert, "revert", false, "move the environment back to the old gateways")
 
 	var cleanupOpts migrate.CleanupOptions
 	cleanup := &cobra.Command{
@@ -281,6 +318,7 @@ both gateways serve the routes, so that DNS can be repointed; then run again to 
 	cleanup.Flags().BoolVar(&cleanupOpts.Force, "force", false, "remove the old objects although some have no copy")
 	cleanup.Flags().BoolVar(&cleanupOpts.Releases, "releases", false,
 		"also uninstall the releases of the relocated namespaces and delete the namespaces; needs --planes")
+	addScopeFlags(cleanup.Flags(), &cleanupOpts.Scope)
 	cleanup.PreRunE = func(*cobra.Command, []string) error {
 		if cleanupOpts.Releases && !cleanupOpts.Planes {
 			return fmt.Errorf("--releases needs --planes, so that no openchoreo.dev alert rule holds up a namespace's deletion")
@@ -288,11 +326,50 @@ both gateways serve the routes, so that DNS can be repointed; then run again to 
 		return nil
 	}
 
-	root.AddCommand(preflight, freeze, unfreeze, copyCmd, verify, relocate, register, gateways, promote, cleanup)
+	var rollbackOpts migrate.RollbackOptions
+	rollback := &cobra.Command{
+		Use:   "rollback",
+		Short: "Go back to OpenChoreo while every binding is in the legacy phase",
+		Long: `Go back to OpenChoreo after the control plane switched to OpenRiti.
+
+It needs every binding in the legacy phase, with its releases applied there, and every
+environment on the old gateways: move them back with promote --phase legacy --wait and
+gateways --environment E --revert first. The planes then hold what OpenChoreo applied.
+
+The OpenRiti control plane is stopped. Each relocated namespace moves back, the control plane
+last: the releases of the new namespace are uninstalled, the volumes go back to their claims,
+the releases relocate moved out are installed again from the same chart, version and values,
+and the node ports, the gateways and the stopped workloads are restored. The openriti.dev
+copies are removed, and the OpenChoreo control plane is unfrozen.
+
+Objects created through OpenRiti since the switch have no OpenChoreo counterpart: rollback
+stops on them, or deletes them with --force. It also stops on a release not yet applied in the
+legacy phase, which --force leaves for OpenChoreo to apply again. Changes made through OpenRiti
+are lost.`,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			m, err := connect()
+			if err != nil {
+				return err
+			}
+			return m.Rollback(cmd.Context(), rollbackOpts)
+		},
+	}
+	rollback.Flags().BoolVar(&rollbackOpts.Force, "force", false,
+		"delete the objects created through OpenRiti since the switch, and roll back over releases not applied in legacy")
+
+	root.AddCommand(preflight, freeze, unfreeze, copyCmd, verify, relocate, register, gateways, promote, rollback, cleanup)
 	if err := root.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(1)
 	}
+}
+
+// addScopeFlags adds the flags that select bindings.
+func addScopeFlags(fs *pflag.FlagSet, scope *migrate.Scope) {
+	fs.StringVarP(&scope.Namespace, "namespace", "n", "", "only bindings in this control plane namespace")
+	fs.StringVar(&scope.Project, "project", "", "only bindings of this project")
+	fs.StringVar(&scope.Environment, "environment", "", "only bindings to this environment")
+	fs.StringVar(&scope.Component, "component", "", "only the ReleaseBindings of this component")
 }
 
 func phaseNames() []string {

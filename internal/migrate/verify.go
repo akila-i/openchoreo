@@ -48,9 +48,15 @@ func (m *Migrator) Preflight(ctx context.Context) error {
 	return nil
 }
 
+// VerifyOptions tunes Verify.
+type VerifyOptions struct {
+	// Scope selects the bindings whose releases are checked. The copies are always checked.
+	Scope Scope
+}
+
 // Verify checks that every openchoreo.dev object has its openriti.dev copy, and reports the
-// label migration phase of the bindings and how their releases settled.
-func (m *Migrator) Verify(ctx context.Context) error {
+// label migration phase of the selected bindings and how their releases settled.
+func (m *Migrator) Verify(ctx context.Context, opts VerifyOptions) error {
 	kinds, err := m.legacyKinds(ctx)
 	if err != nil {
 		return err
@@ -83,7 +89,7 @@ func (m *Migrator) Verify(ctx context.Context) error {
 		m.printf("%-40s %d old, %d new", kind.Kind, len(items), len(list.Items))
 	}
 
-	bindings, err := m.selectBindings(ctx, PromoteOptions{})
+	bindings, err := m.selectBindings(ctx, opts.Scope)
 	if err != nil {
 		return err
 	}
@@ -91,6 +97,7 @@ func (m *Migrator) Verify(ctx context.Context) error {
 		labels.SetLegacyKeys(on)
 	}
 	counts := map[labelphase.Phase]int{}
+	held := 0
 	for _, b := range bindings {
 		phase := labelphase.Of(b.obj)
 		counts[phase]++
@@ -99,6 +106,11 @@ func (m *Migrator) Verify(ctx context.Context) error {
 			return err
 		}
 		for _, rr := range releases {
+			if holder := heldBy(rr); holder != "" {
+				held++
+				problems = append(problems, fmt.Sprintf("%s: RenderedRelease %s is held by %s", b, objectKey(rr), holder))
+				continue
+			}
 			settled, reason, err := m.releaseSettled(ctx, rr)
 			if err != nil {
 				problems = append(problems, fmt.Sprintf("%s: RenderedRelease %s: %v", b, objectKey(rr), err))
@@ -109,8 +121,11 @@ func (m *Migrator) Verify(ctx context.Context) error {
 			}
 		}
 	}
-	m.printf("bindings by phase: legacy %d, hybrid %d, new %d, native %d",
+	m.printf("bindings by phase (%s): legacy %d, hybrid %d, new %d, native %d", opts.Scope,
 		counts[labelphase.Legacy], counts[labelphase.Hybrid], counts[labelphase.New], counts[labelphase.Native])
+	if held > 0 {
+		m.printf("%d releases are held; run the command that holds them again to finish it", held)
+	}
 	if len(problems) > 0 {
 		return fmt.Errorf("%d problems:\n  %s", len(problems), strings.Join(problems, "\n  "))
 	}

@@ -35,9 +35,12 @@ const (
 	// ControllerName is the name of the controller managing RenderedRelease resources
 	ControllerName = "renderedrelease-controller"
 
-	// DisableFlag is the controller manager flag that leaves this controller out, so that
-	// releases are rendered but not applied.
-	DisableFlag = "disable-renderedrelease-controller"
+	// HoldAnnotation holds a release: while it is set, nothing is applied to or removed from
+	// the release's plane, though the release's binding keeps rendering it. Its value names
+	// who holds it. openriti-migrate sets it while it recreates a release's workloads or moves
+	// its routes to other gateways. Removing it is a metadata change, so the release is
+	// reconciled at once.
+	HoldAnnotation = "openriti.dev/migrate-hold"
 
 	targetPlaneDataPlane          = "dataplane"
 	targetPlaneObservabilityPlane = "observabilityplane"
@@ -123,6 +126,13 @@ func (r *Reconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Resu
 	if finalizerAdded, err := r.ensureFinalizer(ctx, release); err != nil || finalizerAdded {
 		// Return after adding the finalizer to ensure the finalizer is persisted
 		return ctrl.Result{}, err
+	}
+
+	// A held release is left as it is, status included: its binding stays as it was, and
+	// lifting the hold brings the release back through the watch.
+	if holder, held := release.Annotations[HoldAnnotation]; held {
+		logger.Info("RenderedRelease is held; nothing is applied to or removed from its plane", "heldBy", holder)
+		return ctrl.Result{}, nil
 	}
 
 	// Get plane client (dataplane or observabilityplane) for the environment based on targetPlane

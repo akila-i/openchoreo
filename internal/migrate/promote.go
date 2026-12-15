@@ -19,6 +19,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	openchoreov1alpha1 "github.com/openchoreo/openchoreo/api/v1alpha1"
+	"github.com/openchoreo/openchoreo/internal/controller/observabilityalertrule"
 	"github.com/openchoreo/openchoreo/internal/controller/renderedrelease"
 	"github.com/openchoreo/openchoreo/internal/labelphase"
 	"github.com/openchoreo/openchoreo/internal/labels"
@@ -26,11 +27,9 @@ import (
 
 // PromoteOptions selects the bindings to move and the phase to move them to.
 type PromoteOptions struct {
-	Phase       labelphase.Phase
-	Namespace   string
-	Project     string
-	Environment string
-	Component   string
+	Scope
+	// Phase is the phase to move to. A binding can move back as well as forward.
+	Phase labelphase.Phase
 	// Wait waits until every release of the bindings applied the phase and its workloads
 	// rolled out.
 	Wait bool
@@ -47,33 +46,25 @@ type binding struct {
 
 func (b binding) String() string { return b.kind + " " + objectKey(b.obj) }
 
-// selectBindings returns the bindings the options select, project bindings first.
-func (m *Migrator) selectBindings(ctx context.Context, opts PromoteOptions) ([]binding, error) {
+// selectBindings returns the bindings a scope selects, project bindings first.
+func (m *Migrator) selectBindings(ctx context.Context, scope Scope) ([]binding, error) {
 	var out []binding
 	for _, kind := range bindingKinds {
-		if opts.Component != "" && kind != "ReleaseBinding" {
+		if scope.Component != "" && kind != "ReleaseBinding" {
 			continue
 		}
 		list := &unstructured.UnstructuredList{}
 		list.SetGroupVersionKind(openchoreov1alpha1.GroupVersion.WithKind(kind + "List"))
 		var listOpts []client.ListOption
-		if opts.Namespace != "" {
-			listOpts = append(listOpts, client.InNamespace(opts.Namespace))
+		if scope.Namespace != "" {
+			listOpts = append(listOpts, client.InNamespace(scope.Namespace))
 		}
 		if err := m.cp.List(ctx, list, listOpts...); err != nil {
 			return nil, fmt.Errorf("list %s: %w", kind, err)
 		}
 		for i := range list.Items {
 			obj := &list.Items[i]
-			if obj.GetDeletionTimestamp() != nil {
-				continue
-			}
-			project, _, _ := unstructured.NestedString(obj.Object, "spec", "owner", "projectName")
-			environment, _, _ := unstructured.NestedString(obj.Object, "spec", "environment")
-			component, _, _ := unstructured.NestedString(obj.Object, "spec", "owner", "componentName")
-			if opts.Project != "" && project != opts.Project ||
-				opts.Environment != "" && environment != opts.Environment ||
-				opts.Component != "" && component != opts.Component {
+			if obj.GetDeletionTimestamp() != nil || !scope.matches(kind, obj) {
 				continue
 			}
 			out = append(out, binding{kind: kind, obj: obj})
@@ -104,11 +95,13 @@ type promoteStep struct {
 	releases []*openchoreov1alpha1.RenderedRelease
 }
 
-// Promote moves the selected bindings to a label migration phase. The binding controllers then
-// render the releases of each binding in the phase. Moving between hybrid and new changes the
-// selectors of workloads, which Kubernetes does not allow; for those the workload is deleted
-// with its pods orphaned and created again from the release, and adopts them. Every phase but
-// native needs an install that writes the openchoreo.dev keys, and native one that does not.
+// Promote moves the selected bindings to a label migration phase, forward or back. The binding
+// controllers then render the releases of each binding in the phase. Moving between hybrid and
+// new changes the selectors of workloads, which Kubernetes does not allow; for those the
+// workload is deleted with its pods orphaned and created again from the release, and adopts
+// them. A release is held while that happens, so that its controller does not create the
+// workload first. Every phase but native needs an install that writes the openchoreo.dev keys,
+// and native one that does not.
 func (m *Migrator) Promote(ctx context.Context, opts PromoteOptions) error {
 	legacyKeys, err := m.installLegacyKeys(ctx)
 	if err != nil {
@@ -121,12 +114,12 @@ func (m *Migrator) Promote(ctx context.Context, opts PromoteOptions) error {
 		}
 		return fmt.Errorf("the controller manager runs without --%s, which phase %s needs: set global.legacyLabelKeys on every plane chart", labels.LegacyKeysFlag, opts.Phase)
 	}
-	bindings, err := m.selectBindings(ctx, opts)
+	bindings, err := m.selectBindings(ctx, opts.Scope)
 	if err != nil {
 		return err
 	}
 	if len(bindings) == 0 {
-		m.printf("no bindings selected")
+		m.printf("no bindings selected: %s", opts.Scope)
 		return nil
 	}
 	steps, err := m.planPromotion(ctx, bindings, opts)
@@ -184,8 +177,12 @@ func (m *Migrator) planPromotion(ctx context.Context, bindings []binding, opts P
 func (m *Migrator) promotionProblems(ctx context.Context, from labelphase.Phase, releases []*openchoreov1alpha1.RenderedRelease, opts PromoteOptions) ([]string, error) {
 	var problems []string
 	for _, rr := range releases {
-		if from == labelphase.Legacy && opts.Phase != labelphase.Legacy && rr.Spec.TargetPlane == targetPlaneObservability {
-			problem, err := m.checkAlertRuleCRD(ctx, rr)
+		if holder := heldBy(rr); holder != "" && holder != holderPromote {
+			problems = append(problems, fmt.Sprintf("RenderedRelease %s is held by %s; finish it first", objectKey(rr), holder))
+			continue
+		}
+		if rr.Spec.TargetPlane == targetPlaneObservability && (from == labelphase.Legacy) != (opts.Phase == labelphase.Legacy) {
+			problem, err := m.checkAlertRuleCRD(ctx, rr, opts.Phase)
 			if err != nil {
 				return nil, err
 			}
@@ -207,10 +204,11 @@ func (m *Migrator) promotionProblems(ctx context.Context, from labelphase.Phase,
 	return problems, nil
 }
 
-// promoteStep labels a binding with the phase. When the phase changes the selectors of its
-// workloads, it waits for the binding to render its releases in the phase and recreates the
-// workloads. A binding already in the phase has its workloads recreated if a move to it was
-// interrupted.
+// promoteStep labels a binding with the phase; its controller then renders its releases in the
+// phase. A release whose workloads the phase recreates, or whose alert rules it hands back, is
+// held from before the binding is labeled until promote has recreated them from the release as
+// rendered in the phase, so that the RenderedRelease controller does not create them first. A
+// binding already in the phase finishes a move to it that stopped partway.
 func (m *Migrator) promoteStep(ctx context.Context, s promoteStep, phase labelphase.Phase) error {
 	inPhase := s.from == phase && releasesInPhase(s.releases, phase)
 	if inPhase {
@@ -221,43 +219,85 @@ func (m *Migrator) promoteStep(ctx context.Context, s promoteStep, phase labelph
 	if m.opts.DryRun {
 		return nil
 	}
+	for _, rr := range s.releases {
+		if needsHold(rr, phase) {
+			if err := m.hold(ctx, rr, holderPromote); err != nil {
+				return err
+			}
+		}
+	}
 	if !inPhase {
 		if err := m.setPhase(ctx, s.binding.obj, phase); err != nil {
 			return fmt.Errorf("%s: %w", s.binding, err)
 		}
-		if !selectorsChange(s.from, phase) {
-			return nil
-		}
 	}
 	for _, rr := range s.releases {
-		if rr.Spec.TargetPlane == targetPlaneObservability {
+		if heldBy(rr) != holderPromote {
 			continue
 		}
-		rendered, err := m.waitRendered(ctx, rr, phase)
-		if err != nil {
-			return err
-		}
-		if err := m.recreateWorkloads(ctx, rendered, phase); err != nil {
+		if err := m.moveRelease(ctx, rr, phase); err != nil {
 			return fmt.Errorf("RenderedRelease %s: %w", objectKey(rr), err)
 		}
 	}
 	return nil
 }
 
-// waitRendered waits until the binding of a release rendered it in the phase, and returns it.
+// waitRendered waits until the binding of a release rendered it in the phase, and returns it,
+// or nil when the release was deleted meanwhile.
 func (m *Migrator) waitRendered(ctx context.Context, rr *openchoreov1alpha1.RenderedRelease, phase labelphase.Phase) (*openchoreov1alpha1.RenderedRelease, error) {
 	key := client.ObjectKeyFromObject(rr)
 	fresh := &openchoreov1alpha1.RenderedRelease{}
+	gone := false
 	err := m.wait(ctx, "RenderedRelease "+key.String()+" to be rendered in phase "+string(phase), func(ctx context.Context) (bool, error) {
 		if err := m.cp.Get(ctx, key, fresh); err != nil {
-			return false, err
+			gone = apierrors.IsNotFound(err)
+			return gone, client.IgnoreNotFound(err)
 		}
 		return labelphase.Of(fresh) == phase, nil
 	})
 	if err != nil {
-		return nil, fmt.Errorf("%w; once its binding renders, run promote again to recreate its workloads", err)
+		return nil, fmt.Errorf("%w; the release stays held: once its binding renders it, run promote again", err)
+	}
+	if gone {
+		return nil, nil
 	}
 	return fresh, nil
+}
+
+// needsHold reports whether a release is held while it moves to the phase: its workloads are
+// recreated, its alert rules handed back, or an earlier run of promote held it and stopped.
+func needsHold(rr *openchoreov1alpha1.RenderedRelease, phase labelphase.Phase) bool {
+	from := labelphase.Of(rr)
+	if heldBy(rr) == holderPromote {
+		return true
+	}
+	if from == phase {
+		return false
+	}
+	if rr.Spec.TargetPlane == targetPlaneObservability {
+		return phase == labelphase.Legacy
+	}
+	return selectorsChange(from, phase)
+}
+
+// moveRelease finishes the move of a release promote holds: once the binding rendered it in
+// the phase, it recreates the release's workloads, or hands back its alert rules, and lifts
+// the hold.
+func (m *Migrator) moveRelease(ctx context.Context, rr *openchoreov1alpha1.RenderedRelease, phase labelphase.Phase) error {
+	rendered, err := m.waitRendered(ctx, rr, phase)
+	if err != nil || rendered == nil {
+		return err
+	}
+	if rendered.Spec.TargetPlane == targetPlaneObservability {
+		if phase == labelphase.Legacy {
+			if err := m.handBackAlertRules(ctx, rendered); err != nil {
+				return err
+			}
+		}
+	} else if err := m.recreateWorkloads(ctx, rendered, phase); err != nil {
+		return err
+	}
+	return m.release(ctx, rendered, holderPromote)
 }
 
 // waitSettled waits until a release applied the phase and its workloads rolled out.
@@ -335,9 +375,11 @@ func (m *Migrator) installLegacyKeys(ctx context.Context) (bool, error) {
 	return false, nil
 }
 
+// releasesInPhase reports whether every release is in the phase, with no move of promote's
+// left to finish.
 func releasesInPhase(releases []*openchoreov1alpha1.RenderedRelease, phase labelphase.Phase) bool {
 	for _, rr := range releases {
-		if labelphase.Of(rr) != phase {
+		if labelphase.Of(rr) != phase || heldBy(rr) == holderPromote {
 			return false
 		}
 	}
@@ -464,19 +506,81 @@ func (m *Migrator) recreate(ctx context.Context, planeClient client.Client, rr *
 }
 
 // checkAlertRuleCRD reports a problem when the observability plane of a release cannot hold
-// openriti.dev alert rules, which the release applies once it leaves the legacy phase.
-func (m *Migrator) checkAlertRuleCRD(ctx context.Context, rr *openchoreov1alpha1.RenderedRelease) (string, error) {
+// the alert rules the release applies in the phase: openriti.dev rules outside the legacy
+// phase, openchoreo.dev ones in it.
+func (m *Migrator) checkAlertRuleCRD(ctx context.Context, rr *openchoreov1alpha1.RenderedRelease, phase labelphase.Phase) (string, error) {
 	planeClient, key, err := m.releaseClient(ctx, rr)
 	if err != nil {
 		return "", err
 	}
+	gv := openchoreov1alpha1.GroupVersion
+	remedy := "upgrade it first"
+	if phase == labelphase.Legacy {
+		gv = openchoreov1alpha1.LegacyGroupVersion
+		remedy = "cleanup --planes removed it, so the binding cannot move back"
+	}
 	list := &unstructured.UnstructuredList{}
-	list.SetGroupVersionKind(openchoreov1alpha1.GroupVersion.WithKind("ObservabilityAlertRuleList"))
+	list.SetGroupVersionKind(gv.WithKind("ObservabilityAlertRuleList"))
 	if err := planeClient.List(ctx, list, client.Limit(1)); err != nil {
 		if apimeta.IsNoMatchError(err) {
-			return fmt.Sprintf("observability plane %s has no openriti.dev ObservabilityAlertRule CRD; upgrade it first", key), nil
+			return fmt.Sprintf("observability plane %s has no %s ObservabilityAlertRule CRD; %s", key, gv.Group, remedy), nil
 		}
 		return "", fmt.Errorf("observability plane %s: %w", key, err)
 	}
 	return "", nil
+}
+
+// handBackAlertRules prepares a held release that moves back to the legacy phase, where it
+// applies openchoreo.dev alert rules in place of its openriti.dev ones. The openriti.dev rules
+// are marked to leave their backend rules when the release removes them, since the
+// openchoreo.dev rules of the same names take those over. The openchoreo.dev rules that are
+// still terminating from the move out of legacy are removed, so that the release creates
+// them again.
+func (m *Migrator) handBackAlertRules(ctx context.Context, rr *openchoreov1alpha1.RenderedRelease) error {
+	planeClient, key, err := m.releaseClient(ctx, rr)
+	if err != nil {
+		return err
+	}
+	uid := string(labels.EffectiveUID(rr))
+
+	keep, err := json.Marshal(map[string]any{"metadata": map[string]any{
+		"annotations": map[string]string{observabilityalertrule.AnnotationKeepBackendRule: ""},
+	}})
+	if err != nil {
+		return err
+	}
+	current := &unstructured.UnstructuredList{}
+	current.SetGroupVersionKind(openchoreov1alpha1.GroupVersion.WithKind("ObservabilityAlertRuleList"))
+	if err := planeClient.List(ctx, current, client.MatchingLabels{labels.SelectorKey(labels.LabelKeyRenderedReleaseUID): uid}); err != nil &&
+		!apimeta.IsNoMatchError(err) {
+		return fmt.Errorf("list alert rules on %s: %w", key, err)
+	}
+	for i := range current.Items {
+		rule := &current.Items[i]
+		if _, ok := rule.GetAnnotations()[observabilityalertrule.AnnotationKeepBackendRule]; ok {
+			continue
+		}
+		if err := planeClient.Patch(ctx, rule, client.RawPatch(types.MergePatchType, keep), client.FieldOwner(FieldManager)); err != nil {
+			return fmt.Errorf("alert rule %s on %s: %w", objectKey(rule), key, err)
+		}
+	}
+
+	legacy := &unstructured.UnstructuredList{}
+	legacy.SetGroupVersionKind(openchoreov1alpha1.LegacyGroupVersion.WithKind("ObservabilityAlertRuleList"))
+	if err := planeClient.List(ctx, legacy, client.MatchingLabels{labels.Legacy(labels.LabelKeyRenderedReleaseUID): uid}); err != nil {
+		return fmt.Errorf("list openchoreo.dev alert rules on %s: %w", key, err)
+	}
+	for i := range legacy.Items {
+		rule := &legacy.Items[i]
+		if rule.GetDeletionTimestamp() == nil {
+			continue
+		}
+		if err := m.removeLegacyObject(ctx, planeClient, rule); err != nil {
+			return fmt.Errorf("openchoreo.dev alert rule %s on %s: %w", objectKey(rule), key, err)
+		}
+	}
+	if n := len(current.Items); n > 0 {
+		m.printf("  handed %d alert rules on %s back to the openchoreo.dev group", n, key)
+	}
+	return nil
 }
