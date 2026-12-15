@@ -15,6 +15,7 @@ import (
 
 	agentclient "github.com/openchoreo/openchoreo/internal/cluster-agent"
 	"github.com/openchoreo/openchoreo/internal/cmdutil"
+	"github.com/openchoreo/openchoreo/internal/labels"
 )
 
 const (
@@ -67,7 +68,9 @@ func main() {
 	flag.DurationVar(&heartbeatInterval, "heartbeat-interval", defaultHeartbeatInterval, "Heartbeat message interval")
 	flag.DurationVar(&requestTimeout, "request-timeout", defaultRequestTimeout, "Request timeout duration")
 	flag.StringVar(&logLevel, "log-level", cmdutil.GetEnv("LOG_LEVEL", "info"), "Log level (debug, info, warn, error)")
+	legacyLabelKeys := flag.Bool(labels.LegacyKeysFlag, false, labels.LegacyKeysUsage)
 	flag.Parse()
+	labels.SetLegacyKeys(*legacyLabelKeys)
 
 	if planeType == "" {
 		planeType = "dataplane"

@@ -438,7 +438,7 @@ paths:
         Multi-value filters OR within a parameter and AND across parameters.
 
         `labels` selects on the pod labels each record carries - for example
-        `labels=openchoreo.dev/plane%3Dcontrolplane` narrows the search for logs
+        `labels=openriti.dev/plane%3Dcontrolplane` narrows the search for logs
         from OpenChoreo control plane components. Being a label selector, its commas
         mean AND rather than OR.
       operationId: getPlatformLogs
@@ -1532,11 +1532,11 @@ components:
         Kubernetes label selector over the pod labels on each record. Comma means AND
         here, matching `kubectl -l`. Equality-based selectors only (`key=value`); set-based
         operators are not supported. This is how plane attribution is expressed, for
-        example `openchoreo.dev/plane=controlplane,app.kubernetes.io/name=openbao`.
+        example `openriti.dev/plane=controlplane,app.kubernetes.io/name=openbao`.
       schema:
         type: string
         maxLength: 256
-        example: openchoreo.dev/plane=controlplane
+        example: openriti.dev/plane=controlplane
     PlatformLogsLogLevels:
       name: logLevels
       in: query

@@ -921,13 +921,17 @@ func (m *Migrator) adoptRelease(ctx context.Context, helm helmCLI, mv moduleMove
 }
 
 // writePlaneValues writes the values the plane release was installed with, renamed for the
-// OpenRiti chart.
+// OpenRiti chart, with the chart writing the openchoreo.dev label keys as well.
 func (m *Migrator) writePlaneValues(ctx context.Context, helm helmCLI, plane helmRelease, moves map[string]string, path string) error {
 	user, err := helm.values(ctx, plane, false)
 	if err != nil {
 		return err
 	}
-	values := newRenamer(moves, true).value(user)
+	values, _ := newRenamer(moves, true).value(user).(map[string]any)
+	if values == nil {
+		values = map[string]any{}
+	}
+	setPath(values, []string{"global", "legacyLabelKeys"}, true)
 	data, err := yaml.Marshal(values)
 	if err != nil {
 		return err

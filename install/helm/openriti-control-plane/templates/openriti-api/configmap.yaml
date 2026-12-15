@@ -9,6 +9,8 @@ metadata:
     app.kubernetes.io/component: api-server
 data:
   config.yaml: |
+    legacy_label_keys: {{ .Values.global.legacyLabelKeys }}
+
     server:
       bind_address: {{ .Values.openritiApi.config.server.bind_address | quote }}
       port: {{ .Values.openritiApi.config.server.port }}

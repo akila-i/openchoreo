@@ -139,8 +139,10 @@ Parameters:
   - The current Helm context (usually .)
 */}}
 {{- define "openriti-control-plane.platformIdentityLabels" -}}
-openchoreo.dev/plane: controlplane
 openriti.dev/plane: controlplane
+{{- if .Values.global.legacyLabelKeys }}
+openchoreo.dev/plane: controlplane
+{{- end }}
 {{- end }}
 
 {{/*

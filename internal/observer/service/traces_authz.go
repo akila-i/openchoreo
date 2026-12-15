@@ -8,6 +8,7 @@ import (
 	"log/slog"
 
 	authzcore "github.com/openchoreo/openchoreo/internal/authz/core"
+	oclabels "github.com/openchoreo/openchoreo/internal/labels"
 	observerAuthz "github.com/openchoreo/openchoreo/internal/observer/authz"
 	"github.com/openchoreo/openchoreo/internal/observer/labels"
 	"github.com/openchoreo/openchoreo/internal/observer/types"
@@ -105,9 +106,13 @@ func (s *tracesServiceWithAuthz) GetSpanDetails(ctx context.Context, traceID str
 }
 
 // resourceAttrString returns the string value for key, or "" if absent or not a string.
+// resourceAttrString reads a scope attribute under its openriti.dev key, or under the
+// openchoreo.dev key the pods of a migrated install carry.
 func resourceAttrString(attrs map[string]interface{}, key string) string {
-	if v, ok := attrs[key].(string); ok {
-		return v
+	for _, k := range []string{oclabels.Canonical(key), key} {
+		if v, ok := attrs[k].(string); ok {
+			return v
+		}
 	}
 	return ""
 }

@@ -305,6 +305,8 @@ func TestFindReleaseLineCollision(t *testing.T) {
 		renderedRelease("other-main-staging", "other", manifest("Service", "v1", "shared")),
 		releaseOn(openchoreov1alpha1.TargetPlaneObservabilityPlane, "comp-main-staging-observability", testComponentName,
 			manifest("ObservabilityAlertRule", "openriti.dev/v1alpha1", "comp-high-error-rate")),
+		releaseOn(openchoreov1alpha1.TargetPlaneObservabilityPlane, "comp-legacy-staging-observability", testComponentName,
+			manifest("ObservabilityAlertRule", "openchoreo.dev/v1alpha1", "comp-legacy-rule")),
 	).Build()}
 
 	rb := makeValidReleaseBinding(testProjectName, testComponentName)
@@ -344,6 +346,16 @@ func TestFindReleaseLineCollision(t *testing.T) {
 			openchoreov1alpha1.TargetPlaneDataPlane, []openchoreov1alpha1.RenderedManifest{alert})
 		require.NoError(t, err)
 		assert.Empty(t, msg, "releases on another plane are not compared")
+	})
+
+	t.Run("release in the legacy label migration phase", func(t *testing.T) {
+		msg, err := r.findReleaseLineCollision(context.Background(), rb, own+"-observability",
+			openchoreov1alpha1.TargetPlaneObservabilityPlane, []openchoreov1alpha1.RenderedManifest{
+				manifest("ObservabilityAlertRule", "openriti.dev/v1alpha1", "comp-legacy-rule"),
+			})
+		require.NoError(t, err)
+		assert.Contains(t, msg, "ObservabilityAlertRule.openriti.dev dp-ns/comp-legacy-rule")
+		assert.Contains(t, msg, `"comp-legacy-staging-observability"`)
 	})
 
 	t.Run("own release is ignored", func(t *testing.T) {

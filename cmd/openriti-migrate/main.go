@@ -142,17 +142,21 @@ func main() {
 	var promoteOpts migrate.PromoteOptions
 	var phase string
 	promote := &cobra.Command{
-		Use:   "promote --phase hybrid|new",
+		Use:   "promote --phase hybrid|new|native",
 		Short: "Move bindings to a label migration phase",
-		Long: `Move the selected bindings, and the RenderedReleases they produce, to a label migration phase.
+		Long: `Label the selected bindings with a label migration phase. Their controllers then render
+their RenderedReleases in the phase.
 
   legacy  openchoreo.dev keys only, as OpenChoreo rendered the planes
   hybrid  selectors keep the openchoreo.dev keys, labels carry both; each pod rolls once
   new     selectors use the openriti.dev keys; Deployments, StatefulSets and DaemonSets are
           deleted with their pods orphaned and created again, and adopt the pods without a restart
+  native  openriti.dev keys only, as on a fresh OpenRiti install; each pod rolls once. Set
+          global.legacyLabelKeys to false on every plane chart first
 
 A binding moves one phase at a time, and to or from new only once its releases settled.
-Project bindings move first.`,
+Project bindings move first. A binding without the label is in the new phase while the planes
+write the openchoreo.dev keys, and in the native phase after.`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			p, err := labelphase.Parse(phase)
 			if err != nil {

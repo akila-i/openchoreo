@@ -4,13 +4,26 @@
 package labelphase
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/yaml"
+
+	openchoreov1alpha1 "github.com/openchoreo/openchoreo/api/v1alpha1"
+	"github.com/openchoreo/openchoreo/internal/labels"
 )
+
+// withLegacyKeys turns on, for the test, the writing of the openchoreo.dev keys.
+func withLegacyKeys(t *testing.T) {
+	t.Helper()
+	labels.SetLegacyKeys(true)
+	t.Cleanup(func() { labels.SetLegacyKeys(false) })
+}
 
 func parse(t *testing.T, doc string) *unstructured.Unstructured {
 	t.Helper()
@@ -171,8 +184,7 @@ spec:
 	assert.Equal(t, map[string]any{"openchoreo.dev/component": "db"}, vctLabels, "immutable templates get no second key")
 }
 
-func TestTransformJobKeepsLegacyPodTemplate(t *testing.T) {
-	doc := `
+const job = `
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -190,16 +202,17 @@ spec:
         - name: main
           image: busybox
 `
+
+func TestTransformJobKeepsLegacyPodTemplate(t *testing.T) {
 	for _, phase := range Phases {
-		obj := parse(t, doc)
+		obj := parse(t, job)
 		Transform(obj, phase)
 		tpl, _, _ := unstructured.NestedStringMap(obj.Object, "spec", "template", "metadata", "labels")
 		assert.Equal(t, map[string]string{"openchoreo.dev/component": "once"}, tpl, phase)
 	}
 }
 
-func TestTransformNetworkPolicyPeers(t *testing.T) {
-	doc := `
+const networkPolicy = `
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -221,6 +234,9 @@ spec:
               - key: openriti.dev/system-component
                 operator: Exists
 `
+
+func TestTransformNetworkPolicyPeers(t *testing.T) {
+	doc := networkPolicy
 	legacy := parse(t, doc)
 	Transform(legacy, Legacy)
 	peers, _, _ := unstructured.NestedSlice(legacy.Object, "spec", "ingress")
@@ -275,11 +291,157 @@ func TestLegacyFormIsPhaseIndependent(t *testing.T) {
 
 func TestOf(t *testing.T) {
 	obj := &unstructured.Unstructured{}
-	assert.Equal(t, New, Of(obj))
+	assert.Equal(t, Native, Of(obj))
 	obj.SetLabels(map[string]string{"openriti.dev/label-migration-phase": "hybrid"})
 	assert.Equal(t, Hybrid, Of(obj))
 	obj.SetLabels(map[string]string{"openriti.dev/label-migration-phase": "bogus"})
-	assert.Equal(t, New, Of(obj))
+	assert.Equal(t, Native, Of(obj))
 	assert.True(t, Legacy.Before(Hybrid))
 	assert.False(t, New.Before(Hybrid))
+	assert.True(t, New.Before(Native))
+
+	withLegacyKeys(t)
+	assert.Equal(t, New, Of(obj), "an install that writes the openchoreo.dev keys")
+	assert.Equal(t, New, Of(&unstructured.Unstructured{}))
+}
+
+func TestTransformNative(t *testing.T) {
+	obj := parse(t, deployment)
+	Transform(obj, Native)
+	assert.Equal(t, map[string]string{"openriti.dev/component": "web", "app": "web"}, obj.GetLabels())
+	tpl, _, _ := unstructured.NestedStringMap(obj.Object, "spec", "template", "metadata", "labels")
+	assert.Equal(t, map[string]string{"openriti.dev/component": "web", "openriti.dev/component-uid": "uid-1"}, tpl)
+	assert.NotContains(t, mustJSON(t, obj.Object), "openchoreo.dev")
+
+	policy := parse(t, networkPolicy)
+	Transform(policy, Native)
+	assert.Equal(t, parse(t, networkPolicy).Object, policy.Object, "network policy peers get no twins")
+}
+
+func mustJSON(t *testing.T, v any) string {
+	t.Helper()
+	b, err := json.Marshal(v)
+	require.NoError(t, err)
+	return string(b)
+}
+
+const alertRule = `
+apiVersion: openriti.dev/v1alpha1
+kind: ObservabilityAlertRule
+metadata:
+  name: rule
+  labels:
+    openriti.dev/component-uid: uid-1
+`
+
+func TestCanonicalFormUndoesEveryPhase(t *testing.T) {
+	for _, doc := range []string{deployment, networkPolicy, alertRule, job} {
+		rendered := parse(t, doc)
+		for _, phase := range Phases {
+			obj := parse(t, doc)
+			Transform(obj, phase)
+			got := CanonicalForm(obj.Object)
+			assert.Equal(t, LegacyForm(rendered.Object), LegacyForm(got), "%s in %s", rendered.GetKind(), phase)
+		}
+	}
+
+	pinned := parse(t, job)
+	Transform(pinned, New)
+	tpl, _, _ := unstructured.NestedStringMap(CanonicalForm(pinned.Object), "spec", "template", "metadata", "labels")
+	assert.Equal(t, map[string]string{"openriti.dev/component": "once"}, tpl, "a Job's pod template is in the pipeline's form too")
+
+	rule := parse(t, alertRule)
+	Transform(rule, Legacy)
+	require.Equal(t, "openchoreo.dev/v1alpha1", rule.GetAPIVersion())
+	assert.Equal(t, "openriti.dev/v1alpha1", (&unstructured.Unstructured{Object: CanonicalForm(rule.Object)}).GetAPIVersion())
+
+	hybrid := parse(t, deployment)
+	Transform(hybrid, Hybrid)
+	got := &unstructured.Unstructured{Object: CanonicalForm(hybrid.Object)}
+	annotations, _, _ := unstructured.NestedStringMap(got.Object, "spec", "template", "metadata", "annotations")
+	assert.Equal(t, map[string]string{"openriti.dev/dp-resource-hash": "abc"}, annotations)
+	assert.Equal(t, map[string]string{"openriti.dev/component": "web", "app": "web"}, got.GetLabels())
+
+	policy := parse(t, networkPolicy)
+	Transform(policy, New)
+	rules, _, _ := unstructured.NestedSlice(CanonicalForm(policy.Object), "spec", "ingress")
+	assert.Len(t, rules[0].(map[string]any)["from"], 3, "the twins of the peers are dropped")
+	rules, _, _ = unstructured.NestedSlice(policy.Object, "spec", "ingress")
+	assert.Len(t, rules[0].(map[string]any)["from"], 5, "CanonicalForm leaves its input alone")
+}
+
+func TestRender(t *testing.T) {
+	web, err := json.Marshal(parse(t, deployment).Object)
+	require.NoError(t, err)
+	pod := []byte(`{"apiVersion":"v1","kind":"Pod","metadata":{"name":"p"},"spec":{"securityContext":{"runAsUser":9007199254740993}}}`)
+	manifests := []openchoreov1alpha1.RenderedManifest{
+		{ID: "web", Object: &runtime.RawExtension{Raw: web}},
+		{ID: "pod", Object: &runtime.RawExtension{Raw: pod}},
+		{ID: "empty"},
+	}
+
+	for _, tc := range []struct {
+		name       string
+		label      string
+		legacyKeys bool
+		wantLabel  string
+		phase      Phase
+	}{
+		{name: "labeled binding", label: "legacy", wantLabel: "legacy", phase: Legacy},
+		{name: "hybrid binding", label: "hybrid", wantLabel: "hybrid", phase: Hybrid},
+		{name: "unlabeled binding", phase: Native},
+		{name: "unlabeled binding on a migrated install", legacyKeys: true, phase: New},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if tc.legacyKeys {
+				withLegacyKeys(t)
+			}
+			binding := &metav1.ObjectMeta{}
+			if tc.label != "" {
+				binding.Labels = map[string]string{"openriti.dev/label-migration-phase": tc.label}
+			}
+			release := &openchoreov1alpha1.RenderedRelease{
+				ObjectMeta: metav1.ObjectMeta{Labels: map[string]string{"openriti.dev/component": "web"}},
+				Spec:       openchoreov1alpha1.RenderedReleaseSpec{Resources: manifests},
+			}
+			require.NoError(t, Render(binding, release))
+
+			assert.Equal(t, tc.wantLabel, release.Labels["openriti.dev/label-migration-phase"])
+			assert.Equal(t, "web", release.Labels["openriti.dev/component"])
+
+			want := parse(t, deployment)
+			Transform(want, tc.phase)
+			wantJSON, err := json.Marshal(want.Object)
+			require.NoError(t, err)
+			assert.JSONEq(t, string(wantJSON), string(release.Spec.Resources[0].Object.Raw))
+			assert.Contains(t, string(release.Spec.Resources[1].Object.Raw), "9007199254740993", "numbers are kept as written")
+			assert.Nil(t, release.Spec.Resources[2].Object)
+			assert.Equal(t, web, manifests[0].Object.Raw, "the caller's manifests keep the pipeline form")
+		})
+	}
+}
+
+func TestRenderJob(t *testing.T) {
+	raw, err := json.Marshal(parse(t, job).Object)
+	require.NoError(t, err)
+	templateLabels := func(t *testing.T, binding metav1.Object) map[string]string {
+		t.Helper()
+		release := &openchoreov1alpha1.RenderedRelease{Spec: openchoreov1alpha1.RenderedReleaseSpec{
+			Resources: []openchoreov1alpha1.RenderedManifest{{ID: "once", Object: &runtime.RawExtension{Raw: raw}}},
+		}}
+		require.NoError(t, Render(binding, release))
+		obj := map[string]any{}
+		require.NoError(t, json.Unmarshal(release.Spec.Resources[0].Object.Raw, &obj))
+		tpl, _, _ := unstructured.NestedStringMap(obj, "spec", "template", "metadata", "labels")
+		return tpl
+	}
+
+	assert.Equal(t, map[string]string{"openriti.dev/component": "once"}, templateLabels(t, &metav1.ObjectMeta{}),
+		"a binding that was never migrated")
+	native := &metav1.ObjectMeta{Labels: map[string]string{"openriti.dev/label-migration-phase": "native"}}
+	assert.Equal(t, map[string]string{"openchoreo.dev/component": "once"}, templateLabels(t, native),
+		"a migrated binding keeps the keys its Jobs were created with")
+	withLegacyKeys(t)
+	assert.Equal(t, map[string]string{"openchoreo.dev/component": "once"}, templateLabels(t, &metav1.ObjectMeta{}),
+		"a binding created during the migration")
 }

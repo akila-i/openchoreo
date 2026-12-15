@@ -498,8 +498,10 @@ func (p *remoteAgentProvisioner) applyService(ctx context.Context, dpClient clie
 	meta := p.objectMeta(ns)
 	// The shared SNI router discovers this agent by this annotation.
 	meta.Annotations[sniAnnotationKey] = sni
-	// A data plane on an OpenChoreo release runs a router that reads the openchoreo.dev key.
-	meta.Annotations[labels.Legacy(sniAnnotationKey)] = sni
+	if labels.LegacyKeys() {
+		// A data plane on an OpenChoreo release runs a router that reads the openchoreo.dev key.
+		meta.Annotations[labels.Legacy(sniAnnotationKey)] = sni
+	}
 	svc := &corev1.Service{
 		TypeMeta:   metav1.TypeMeta{APIVersion: "v1", Kind: "Service"},
 		ObjectMeta: meta,
@@ -555,7 +557,8 @@ func (p *remoteAgentProvisioner) objectMeta(ns string) metav1.ObjectMeta {
 
 // labelSet is applied to all provisioned resources and pods. The system-component
 // label admits the agent through per-component NetworkPolicies to reach dependency
-// services in other namespaces; it carries both keys so policies of every label phase match.
+// services in other namespaces; on a migrated install it carries both keys so policies
+// of every label phase match.
 func (p *remoteAgentProvisioner) labelSet() map[string]string {
 	return labels.WithLegacy(map[string]string{
 		"app":                          remoteAgentName,

@@ -1,9 +1,9 @@
 // Copyright 2026 The OpenChoreo Authors
 // SPDX-License-Identifier: Apache-2.0
 
-// Package labelphase rewrites the objects a RenderedRelease applies to a plane for the label
-// migration phase of its binding, so that objects OpenChoreo created move from openchoreo.dev
-// keys to openriti.dev keys without breaking immutable selectors.
+// Package labelphase rewrites the objects a binding renders into its RenderedRelease for the
+// label migration phase of the binding, so that objects OpenChoreo created move from
+// openchoreo.dev keys to openriti.dev keys without breaking immutable selectors.
 //
 //   - legacy: everything is rendered with openchoreo.dev keys and the openchoreo.dev group, as
 //     OpenChoreo rendered it, so nothing on the plane changes.
@@ -11,16 +11,24 @@
 //     every pod rolls once and ends up with both. Network policy peers match either key.
 //   - new: selectors use the openriti.dev keys; labels and annotations still carry both. Objects
 //     with an immutable selector must be recreated with the orphan propagation policy.
+//   - native: everything uses the openriti.dev keys only, so every pod rolls once more. It needs
+//     an install that no longer writes the openchoreo.dev keys, see labels.SetLegacyKeys.
 //
-// A binding without the phase label is in the new phase.
+// A Job's pod template is immutable, so a binding with the phase label keeps the openchoreo.dev
+// keys there in every phase. A binding without the label is in the native phase, or in the new
+// phase on an install that still writes the openchoreo.dev keys.
 package labelphase
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
+	"reflect"
 	"strings"
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/runtime"
 
 	openchoreov1alpha1 "github.com/openchoreo/openchoreo/api/v1alpha1"
 	"github.com/openchoreo/openchoreo/internal/labels"
@@ -33,10 +41,11 @@ const (
 	Legacy Phase = "legacy"
 	Hybrid Phase = "hybrid"
 	New    Phase = "new"
+	Native Phase = "native"
 )
 
 // Phases lists the phases in the order a binding moves through them.
-var Phases = []Phase{Legacy, Hybrid, New}
+var Phases = []Phase{Legacy, Hybrid, New, Native}
 
 const (
 	fieldMatchLabels      = "matchLabels"
@@ -46,20 +55,29 @@ const (
 // Parse returns the phase a label value names.
 func Parse(s string) (Phase, error) {
 	switch p := Phase(s); p {
-	case Legacy, Hybrid, New:
+	case Legacy, Hybrid, New, Native:
 		return p, nil
 	}
-	return "", fmt.Errorf("unknown label migration phase %q: must be one of legacy, hybrid, new", s)
+	return "", fmt.Errorf("unknown label migration phase %q: must be one of legacy, hybrid, new, native", s)
 }
 
-// Of returns the phase the label of an object names: New when it has none, or one that is not
-// a phase.
+// Of returns the phase the label of an object names. Without one, or with one that is not a
+// phase, it is Native, or New while the install writes the openchoreo.dev keys.
 func Of(obj metav1.Object) Phase {
 	p, err := Parse(obj.GetLabels()[labels.LabelKeyLabelMigrationPhase])
 	if err != nil {
-		return New
+		if labels.LegacyKeys() {
+			return New
+		}
+		return Native
 	}
 	return p
+}
+
+// pinsJobs reports whether a binding keeps the openchoreo.dev keys in its Jobs' pod templates.
+func pinsJobs(binding metav1.Object) bool {
+	_, labeled := binding.GetLabels()[labels.LabelKeyLabelMigrationPhase]
+	return labeled || Of(binding) != Native
 }
 
 // Before reports whether p comes before other.
@@ -78,7 +96,7 @@ func (p Phase) rank() int {
 
 // selectorPrefix is the key prefix selectors use in the phase.
 func (p Phase) selectorPrefix() string {
-	if p == New {
+	if p == New || p == Native {
 		return labels.KeyPrefix
 	}
 	return labels.LegacyKeyPrefix
@@ -104,9 +122,10 @@ func (p Phase) group() string {
 	return openchoreov1alpha1.GroupVersion.Group
 }
 
-// Transform rewrites a rendered object, in place, for the phase.
+// Transform rewrites a rendered object, in place, for the phase, keeping the openchoreo.dev keys
+// in a Job's pod template.
 func Transform(obj *unstructured.Unstructured, phase Phase) {
-	transform(obj.Object, phase)
+	transform(obj.Object, phase, true)
 }
 
 // LegacyForm returns a copy of a rendered object with every key and the group of OpenRiti kinds
@@ -114,19 +133,79 @@ func Transform(obj *unstructured.Unstructured, phase Phase) {
 // over it, so that they don't change when a binding moves to another phase.
 func LegacyForm(obj map[string]any) map[string]any {
 	out, _ := deepCopy(obj).(map[string]any)
-	transform(out, Legacy)
+	transform(out, Legacy, true)
 	return out
 }
 
-func transform(obj map[string]any, phase Phase) {
+// CanonicalForm returns a copy of an object a phase rendered, in the form the pipeline renders
+// it: every key and the group of OpenRiti kinds in their openriti.dev form, without the second
+// keys and network policy peers the phase added.
+func CanonicalForm(obj map[string]any) map[string]any {
+	out, _ := deepCopy(obj).(map[string]any)
+	kind, _ := out["kind"].(string)
+	setGroup(out, openchoreov1alpha1.GroupVersion.Group)
+	walker{prefix: labels.KeyPrefix, jobPrefix: labels.KeyPrefix, kind: kind}.object(out)
+	forEachPeerList(out, kind, dedupePeers)
+	return out
+}
+
+// Render rewrites the objects of a release a binding produced for the phase of the binding, and
+// copies the phase label of the binding to the release. The objects are replaced, not changed in
+// place, so the caller's manifests keep the form the pipeline rendered.
+func Render(binding metav1.Object, release *openchoreov1alpha1.RenderedRelease) error {
+	if v, ok := binding.GetLabels()[labels.LabelKeyLabelMigrationPhase]; ok {
+		if release.Labels == nil {
+			release.Labels = map[string]string{}
+		}
+		release.Labels[labels.LabelKeyLabelMigrationPhase] = v
+	}
+	phase, pin := Of(binding), pinsJobs(binding)
+	manifests := make([]openchoreov1alpha1.RenderedManifest, len(release.Spec.Resources))
+	for i, manifest := range release.Spec.Resources {
+		manifests[i] = manifest
+		if manifest.Object == nil || len(manifest.Object.Raw) == 0 {
+			continue
+		}
+		obj, err := decode(manifest.Object.Raw)
+		if err != nil {
+			return fmt.Errorf("decode resource %s: %w", manifest.ID, err)
+		}
+		transform(obj, phase, pin)
+		raw, err := json.Marshal(obj)
+		if err != nil {
+			return fmt.Errorf("encode resource %s: %w", manifest.ID, err)
+		}
+		manifests[i].Object = &runtime.RawExtension{Raw: raw}
+	}
+	release.Spec.Resources = manifests
+	return nil
+}
+
+// decode keeps numbers as written, so that encoding the object again does not change them.
+func decode(raw []byte) (map[string]any, error) {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
+	var obj map[string]any
+	if err := dec.Decode(&obj); err != nil {
+		return nil, err
+	}
+	return obj, nil
+}
+
+func transform(obj map[string]any, phase Phase, pinJobs bool) {
 	kind, _ := obj["kind"].(string)
 	setGroup(obj, phase.group())
 
-	w := walker{prefix: phase.selectorPrefix(), extra: phase.extraPrefix(), kind: kind}
+	w := walker{prefix: phase.selectorPrefix(), extra: phase.extraPrefix(), jobPrefix: phase.selectorPrefix(), kind: kind}
+	if pinJobs {
+		w.jobPrefix = labels.LegacyKeyPrefix
+	}
 	w.object(obj)
 
 	if w.extra != "" {
-		addPeerTwins(obj, kind, w.prefix, w.extra)
+		forEachPeerList(obj, kind, func(rule map[string]any, field string) {
+			twinPeers(rule, field, w.prefix, w.extra)
+		})
 	}
 }
 
@@ -142,11 +221,13 @@ func setGroup(obj map[string]any, group string) {
 }
 
 // walker renames the keys of the label sites of an object to one prefix and, with extra set,
-// adds a second key with the other prefix to the labels and annotations.
+// adds a second key with the other prefix to the labels and annotations. A Job's pod template
+// takes jobPrefix.
 type walker struct {
-	prefix string
-	extra  string
-	kind   string
+	prefix    string
+	extra     string
+	jobPrefix string
+	kind      string
 }
 
 func (w walker) object(obj map[string]any) {
@@ -161,11 +242,11 @@ func (w walker) object(obj map[string]any) {
 			spec["selector"] = renameMap(selector, w.prefix)
 		}
 	case "Job":
-		// A Job's pod template is immutable, so it keeps the keys OpenChoreo created it with.
+		// A Job's pod template is immutable, so it gets no second key.
 		if template, ok := spec["template"].(map[string]any); ok {
-			legacy := walker{prefix: labels.LegacyKeyPrefix, kind: w.kind}
-			legacy.metadata(template["metadata"], false)
-			legacy.walk(template["spec"], false, true)
+			pinned := walker{prefix: w.jobPrefix, kind: w.kind}
+			pinned.metadata(template["metadata"], false)
+			pinned.walk(template["spec"], false, true)
 		}
 		for k, child := range spec {
 			if k != "template" {
@@ -297,15 +378,14 @@ func withPrefix(key, prefix string) string {
 	return key
 }
 
-// addPeerTwins adds, to the peers of a network policy that select on OpenRiti keys, a copy that
-// selects on the other prefix. Peers are ORed, so the policy admits pods and namespaces that
-// carry either key.
-func addPeerTwins(obj map[string]any, kind, prefix, extra string) {
+// forEachPeerList calls fn with every rule of a network policy and the field that holds the
+// peers of the rule.
+func forEachPeerList(obj map[string]any, kind string, fn func(rule map[string]any, field string)) {
 	spec, _ := obj["spec"].(map[string]any)
 	switch kind {
 	case "NetworkPolicy":
-		twinRulePeers(spec, "ingress", "from", prefix, extra)
-		twinRulePeers(spec, "egress", "to", prefix, extra)
+		forEachRule(spec, "ingress", "from", fn)
+		forEachRule(spec, "egress", "to", fn)
 	case "CiliumNetworkPolicy", "CiliumClusterwideNetworkPolicy":
 		specs := []any{spec}
 		if more, ok := obj["specs"].([]any); ok {
@@ -313,38 +393,66 @@ func addPeerTwins(obj map[string]any, kind, prefix, extra string) {
 		}
 		for _, s := range specs {
 			m, _ := s.(map[string]any)
-			twinRulePeers(m, "ingress", "fromEndpoints", prefix, extra)
-			twinRulePeers(m, "egress", "toEndpoints", prefix, extra)
+			forEachRule(m, "ingress", "fromEndpoints", fn)
+			forEachRule(m, "egress", "toEndpoints", fn)
 		}
 	}
 }
 
-func twinRulePeers(spec map[string]any, rulesField, peersField, prefix, extra string) {
+func forEachRule(spec map[string]any, rulesField, peersField string, fn func(rule map[string]any, field string)) {
 	if spec == nil {
 		return
 	}
 	rules, _ := spec[rulesField].([]any)
 	for _, r := range rules {
-		rule, ok := r.(map[string]any)
-		if !ok {
-			continue
+		if rule, ok := r.(map[string]any); ok {
+			fn(rule, peersField)
 		}
-		peers, ok := rule[peersField].([]any)
-		if !ok {
-			continue
-		}
-		var twins []any
-		for _, p := range peers {
-			peer, ok := p.(map[string]any)
-			if !ok || !selectsOn(peer, prefix) {
-				continue
-			}
-			twin, _ := deepCopy(peer).(map[string]any)
-			renameSelectors(twin, extra)
-			twins = append(twins, twin)
-		}
-		rule[peersField] = append(peers, twins...)
 	}
+}
+
+// twinPeers adds, to the peers of a rule that select on OpenRiti keys, a copy that selects on
+// the other prefix. Peers are ORed, so the policy admits pods and namespaces that carry either
+// key.
+func twinPeers(rule map[string]any, field, prefix, extra string) {
+	peers, ok := rule[field].([]any)
+	if !ok {
+		return
+	}
+	var twins []any
+	for _, p := range peers {
+		peer, ok := p.(map[string]any)
+		if !ok || !selectsOn(peer, prefix) {
+			continue
+		}
+		twin, _ := deepCopy(peer).(map[string]any)
+		renameSelectors(twin, extra)
+		twins = append(twins, twin)
+	}
+	rule[field] = append(peers, twins...)
+}
+
+// dedupePeers removes the peers of a rule that repeat an earlier one, as twins do once their
+// keys share a prefix.
+func dedupePeers(rule map[string]any, field string) {
+	peers, ok := rule[field].([]any)
+	if !ok {
+		return
+	}
+	kept := make([]any, 0, len(peers))
+	for _, p := range peers {
+		repeated := false
+		for _, k := range kept {
+			if reflect.DeepEqual(k, p) {
+				repeated = true
+				break
+			}
+		}
+		if !repeated {
+			kept = append(kept, p)
+		}
+	}
+	rule[field] = kept
 }
 
 // selectsOn reports whether a peer or selector uses a key under prefix.
@@ -426,12 +534,4 @@ func deepCopy(v any) any {
 		return out
 	}
 	return v
-}
-
-// Propagate copies the phase label of a binding to the labels of the RenderedRelease it
-// produces, which applies the phase.
-func Propagate(binding metav1.Object, releaseLabels map[string]string) {
-	if v, ok := binding.GetLabels()[labels.LabelKeyLabelMigrationPhase]; ok {
-		releaseLabels[labels.LabelKeyLabelMigrationPhase] = v
-	}
 }

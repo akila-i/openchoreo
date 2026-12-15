@@ -2,25 +2,26 @@
 
 OpenRiti 1.4 moves the control plane resources from the `openchoreo.dev` API group to `openriti.dev`, and every `openchoreo.dev/` label, annotation and finalizer key to `openriti.dev/`. The charts are renamed too: `openriti-control-plane`, `openriti-data-plane`, `openriti-observability-plane` and `openriti-workflow-plane`. They install into `openriti-*` namespaces, with images from `ghcr.io/openriti` and internal names such as `openriti-api`. The Go module and binary names stay as they are.
 
-This guide moves a running OpenChoreo 1.3 installation to OpenRiti without restarting user workloads, except for one rolling restart of each pod in the hybrid phase. The planes move to their new namespaces side by side with the old ones, which are removed at the end.
+This guide moves a running OpenChoreo 1.3 installation to OpenRiti without restarting user workloads, except for one rolling restart of each pod in the hybrid phase and one more in the final step, which drops the `openchoreo.dev/` keys. The planes move to their new namespaces side by side with the old ones, which are removed at the end.
 
 ## How it works
 
 The control plane objects are copied to the new group by `openriti-migrate`. Each copy keeps its name, spec and status, and records the UID of the object it was copied from in the `openriti.dev/legacy-uid` annotation. The OpenRiti controllers use that UID wherever OpenChoreo used the object's UID, such as the `openchoreo.dev/component-uid` labels on the planes, so the planes see the same values.
 
-What the controllers apply to the planes depends on the label migration phase of each binding, set in the `openriti.dev/label-migration-phase` label of ReleaseBindings, EndpointReleaseBindings, ResourceReleaseBindings and ProjectReleaseBindings, and copied to their RenderedReleases:
+What the controllers apply to the planes depends on the label migration phase of each binding, set in the `openriti.dev/label-migration-phase` label of ReleaseBindings, EndpointReleaseBindings, ResourceReleaseBindings and ProjectReleaseBindings. The binding controllers render the RenderedReleases of a binding in its phase and copy the label to them. The RenderedRelease controller applies the objects as they are rendered:
 
 | Phase | Selectors | Pod template and object labels | API group of alert rules | Effect of moving to it |
 | --- | --- | --- | --- | --- |
-| `legacy` | `openchoreo.dev/` keys | `openchoreo.dev/` keys | `openchoreo.dev` | Nothing changes on the planes |
+| `legacy` | `openchoreo.dev/` keys | `openchoreo.dev/` keys | `openchoreo.dev` | No pod changes |
 | `hybrid` | `openchoreo.dev/` keys | both keys | `openriti.dev` | Each pod rolls once |
 | `new` | `openriti.dev/` keys | both keys | `openriti.dev` | Workloads are recreated around their running pods |
+| `native` | `openriti.dev/` keys | `openriti.dev/` keys | `openriti.dev` | Each pod rolls once |
 
-Copies start in `legacy`, so the OpenRiti controllers render the planes as OpenChoreo did. A binding without the label is in `new`: bindings created after the migration start there.
+Copies start in `legacy`, so the OpenRiti controllers render the planes as OpenChoreo did. A binding without the label is in `new` while the planes write the `openchoreo.dev/` keys, and in `native` after. That is set by the `global.legacyLabelKeys` value of the plane charts. It is off by default, so a fresh install carries no `openchoreo.dev/` keys. `relocate` turns it on in the values it writes, so bindings created during the migration start in `new`. A Job's pod template cannot change, so the Jobs of a binding with the label keep the `openchoreo.dev/` keys there in every phase, `native` included.
 
-Moving from `hybrid` to `new` changes the selectors of Deployments, StatefulSets and DaemonSets, which Kubernetes does not allow. `openriti-migrate promote` deletes each such workload with its dependents orphaned and applies it again with the new selector. The pod template is the same in both phases, so the new workload adopts the existing ReplicaSets or pods and nothing restarts.
+`openriti-migrate promote` sets the label on bindings and leaves the RenderedReleases to their controllers. Moving from `hybrid` to `new` changes the selectors of Deployments, StatefulSets and DaemonSets, which Kubernetes does not allow. Once the binding controller has rendered a release in `new`, `promote` deletes each such workload with its dependents orphaned and applies it again from the release. Until then, applying the release fails on the selector and the RenderedRelease controller retries. The pod template is the same in both phases, so the new workload adopts the existing ReplicaSets or pods and nothing restarts.
 
-Every phase keeps the `openchoreo.dev/` keys on plane objects, so the observability plane, network policies of projects in other phases, and plane-side tooling keep matching them. The platform pods of the OpenRiti charts carry them too: the network policies of user namespaces admit any pod labelled `openchoreo.dev/system-component`, which lets the new gateways reach user pods.
+Every phase but `native` keeps the `openchoreo.dev/` keys on plane objects, so the observability plane, network policies of projects in other phases, and plane-side tooling keep matching them. While `global.legacyLabelKeys` is on, the platform pods of the OpenRiti charts carry them too: the network policies of user namespaces admit any pod labelled `openchoreo.dev/system-component`, which lets the new gateways reach user pods. The RenderedRelease controller then labels the objects it applies with its tracking keys under both prefixes, so the first apply of the OpenRiti controller adds the `openriti.dev/` ones to the objects OpenChoreo created. The RenderedRelease controller, `occ exec` and the wire logs of the cluster agents find plane objects and pods by the `openchoreo.dev/` keys while the value is on, since every object carries those, and by the `openriti.dev/` keys after.
 
 Objects written for OpenChoreo keep working: the API server and `occ` translate an `openchoreo.dev` apiVersion and `openchoreo.dev/` keys to their OpenRiti form, and warn that they did.
 
@@ -149,11 +150,26 @@ The old gateways keep serving until `openriti-migrate gateways` cuts the routes 
 
     The old chart's admission webhooks for openchoreo.dev objects are removed first, as they reject every change once the old controller manager is stopped. The objects' finalizers are removed next and they are deleted with their dependents orphaned, so nothing acts on their deletion. `--planes` also removes the openchoreo.dev alert rules and their CRD from the observability planes, once no binding is in the legacy phase. `--releases` uninstalls the releases left in the relocated namespaces and deletes those namespaces. The old control plane namespace stays while an agent outside the relocated namespaces, such as the workflow plane's, still connects to it.
 
+12. Drop the `openchoreo.dev/` keys. Do this once nothing reads them any more, such as observability modules, dashboards and alerts that query them. Logs and metrics stored before this step keep the old keys. Set `global.legacyLabelKeys` to `false` in the values files of the control plane, data plane and observability plane releases, and upgrade each:
+
+    ```bash
+    helm upgrade openriti-control-plane oci://ghcr.io/openriti/helm-charts/openriti-control-plane \
+      --version <version> -n openriti-control-plane --values <control plane values file>
+    ```
+
+    The platform pods roll once. Then move every binding to the native phase. Each user pod rolls once more:
+
+    ```bash
+    openriti-migrate promote --phase native --wait
+    ```
+
+    `promote --phase native` refuses to run while the controller manager still writes the `openchoreo.dev/` keys, and the other phases refuse after. Secrets that External Secrets created keep the `openchoreo.dev/` labels they had, as External Secrets adds labels to a Secret but never removes them. Bindings created during the migration without the label render in `native` as soon as the controller manager restarts. A Job such a binding created before then fails to apply until `promote` labels the binding.
+
 Every command takes `--dry-run`.
 
 ## After the migration
 
 - Manifests, GitOps repositories, scripts and CI that write `openchoreo.dev` resources keep working through the API server and `occ`, with a warning. `kubectl apply` goes to the Kubernetes API directly, so move those manifests to `openriti.dev/v1alpha1` and `openriti.dev/` keys.
 - ComponentTypes and Traits that set `openchoreo.dev/` keys keep working: the controllers render those keys by phase as they do their own.
-- Platform pods carry the `openriti.dev/plane` and `openriti.dev/plane-id` labels next to the `openchoreo.dev/` ones.
+- Platform pods carry the `openriti.dev/plane` and `openriti.dev/plane-id` labels, next to the `openchoreo.dev/` ones until step 12.
 - Scripts and dashboards that name the `openchoreo-*` namespaces or the `openchoreo-api` service move to the `openriti-*` namespaces and `openriti-api`. External hostnames, such as those of the portal and the API, do not change.

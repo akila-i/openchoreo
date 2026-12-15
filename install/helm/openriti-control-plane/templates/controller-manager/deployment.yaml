@@ -85,6 +85,9 @@ spec:
         {{- if .Values.controllerManager.manager.logLevel }}
         - --zap-log-level={{ .Values.controllerManager.manager.logLevel }}
         {{- end }}
+        {{- if .Values.global.legacyLabelKeys }}
+        - --legacy-label-keys
+        {{- end }}
         {{- if .Values.controllerManager.manager.celCostLimit }}
         {{- /* int64: Helm decodes values.yaml numbers as float64, so a bare render emits
                2e+06, which the controller's uint64 flag parser rejects at startup. */}}

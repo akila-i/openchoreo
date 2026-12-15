@@ -2311,7 +2311,7 @@ type GetPlatformLogsParams struct {
 	// Labels Kubernetes label selector over the pod labels on each record. Comma means AND
 	// here, matching `kubectl -l`. Equality-based selectors only (`key=value`); set-based
 	// operators are not supported. This is how plane attribution is expressed, for
-	// example `openchoreo.dev/plane=controlplane,app.kubernetes.io/name=openbao`.
+	// example `openriti.dev/plane=controlplane,app.kubernetes.io/name=openbao`.
 	Labels *PlatformLogsLabels `form:"labels,omitempty" json:"labels,omitempty"`
 
 	// LogLevels Log severities to include. Comma-separated; OR within. Named to match
@@ -2374,7 +2374,7 @@ type GetPlatformLogFilterValuesParams struct {
 	// Labels Kubernetes label selector over the pod labels on each record. Comma means AND
 	// here, matching `kubectl -l`. Equality-based selectors only (`key=value`); set-based
 	// operators are not supported. This is how plane attribution is expressed, for
-	// example `openchoreo.dev/plane=controlplane,app.kubernetes.io/name=openbao`.
+	// example `openriti.dev/plane=controlplane,app.kubernetes.io/name=openbao`.
 	Labels *PlatformLogsLabels `form:"labels,omitempty" json:"labels,omitempty"`
 
 	// LogLevels Log severities to include. Comma-separated; OR within. Named to match

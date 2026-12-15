@@ -32,6 +32,12 @@ var trackingLabels = []string{
 	labels.LabelKeyRenderedReleaseNamespace,
 }
 
+// IsTrackingLabel reports whether key is one of the labels a release puts on every object it
+// applies.
+func IsTrackingLabel(key string) bool {
+	return slices.Contains(trackingLabels, key)
+}
+
 // hasClaimedLabel reports whether an object carries the claimed label, whatever its value,
 // under either key.
 func hasClaimedLabel(obj *unstructured.Unstructured) bool {

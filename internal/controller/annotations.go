@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"strings"
 
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 )
 
@@ -19,10 +20,9 @@ const (
 
 	// AnnotationKeyRestartedAt is set on a ReleaseBinding to trigger a rolling
 	// restart of every Deployment deployed by the binding. The ReleaseBinding
-	// controller propagates the annotation to the dataplane RenderedRelease,
-	// and the rendered release controller sets the same annotation on each
-	// Deployment's pod template at apply time. The value is opaque; any change
-	// triggers a restart.
+	// controller renders the same annotation into each Deployment's pod
+	// template in the dataplane RenderedRelease. The value is opaque; any
+	// change triggers a restart.
 	AnnotationKeyRestartedAt = "openriti.dev/restartedAt"
 
 	// SchemaExtensionComponentParameterRepositoryPrefix is the common prefix for all openAPIV3Schema
@@ -91,6 +91,28 @@ func walkSchemaForComponentRepository(schema map[string]interface{}, prefix stri
 		if err := walkSchemaForComponentRepository(propSchema, childPath, result); err != nil {
 			return err
 		}
+	}
+	return nil
+}
+
+// InjectRestartedAt sets the restart annotation, under key, on the pod template of an apps/v1
+// Deployment, so that a change to the value restarts its pods. Other kinds are left alone.
+func InjectRestartedAt(obj map[string]any, key, value string) error {
+	apiVersion, _ := obj["apiVersion"].(string)
+	group, _, _ := strings.Cut(apiVersion, "/")
+	if kind, _ := obj["kind"].(string); group != "apps" || kind != "Deployment" {
+		return nil
+	}
+	annotations, _, err := unstructured.NestedStringMap(obj, "spec", "template", "metadata", "annotations")
+	if err != nil {
+		return fmt.Errorf("read pod template annotations: %w", err)
+	}
+	if annotations == nil {
+		annotations = map[string]string{}
+	}
+	annotations[key] = value
+	if err := unstructured.SetNestedStringMap(obj, annotations, "spec", "template", "metadata", "annotations"); err != nil {
+		return fmt.Errorf("set pod template annotations: %w", err)
 	}
 	return nil
 }

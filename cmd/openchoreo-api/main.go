@@ -27,6 +27,7 @@ import (
 	gatewayClient "github.com/openchoreo/openchoreo/internal/clients/gateway"
 	kubernetesClient "github.com/openchoreo/openchoreo/internal/clients/kubernetes"
 	coreconfig "github.com/openchoreo/openchoreo/internal/config"
+	"github.com/openchoreo/openchoreo/internal/labels"
 	"github.com/openchoreo/openchoreo/internal/logging"
 	"github.com/openchoreo/openchoreo/internal/openchoreo-api/api/gen"
 	openapihandlers "github.com/openchoreo/openchoreo/internal/openchoreo-api/api/handlers"
@@ -94,6 +95,7 @@ func main() {
 
 	// Set up runtime logger from configuration
 	logger := logging.NewWithComponent(cfg.Logging.ToLoggingConfig(), version.Get().Name)
+	labels.SetLegacyKeys(cfg.LegacyLabelKeys)
 
 	// Log startup with version info
 	logger.Info("Starting", version.GetLogKeyValues()...)
@@ -402,6 +404,7 @@ func setupFlags() (*pflag.FlagSet, *cliFlags) {
 	flags.String("server-bind-address", config.ServerDefaults().BindAddress, "Server bind address")
 	flags.Int("server-port", config.ServerDefaults().Port, "Server port")
 	flags.String("log-level", config.LoggingDefaults().Level, "Log level (debug, info, warn, error)")
+	flags.Bool(labels.LegacyKeysFlag, false, labels.LegacyKeysUsage)
 
 	// Direct flags - bound to variables for immediate use
 	flags.StringVar(&cli.configPath, "config", "", "Path to config file")

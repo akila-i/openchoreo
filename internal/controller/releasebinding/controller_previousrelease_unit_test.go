@@ -75,6 +75,17 @@ func TestPreviousDataPlaneResources(t *testing.T) {
 			}},
 		},
 		{
+			name: "Release rendered in a label migration phase is returned as the pipeline renders it",
+			objects: []client.Object{release(true,
+				`{"apiVersion":"v1","kind":"ConfigMap","metadata":{"name":"app-env","labels":{"openchoreo.dev/component":"web"}},"data":{"LOG_LEVEL":"info"}}`)},
+			want: []map[string]any{{
+				"apiVersion": "v1",
+				"kind":       "ConfigMap",
+				"metadata":   map[string]any{"name": "app-env", "labels": map[string]any{"openriti.dev/component": "web"}},
+				"data":       map[string]any{"LOG_LEVEL": "info"},
+			}},
+		},
+		{
 			name:    "Release not controlled by the ReleaseBinding",
 			objects: []client.Object{release(false, configMap)},
 			want:    nil,

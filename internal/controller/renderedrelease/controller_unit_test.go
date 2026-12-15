@@ -1366,15 +1366,6 @@ func TestMakeDesiredResources(t *testing.T) {
 				},
 			},
 		}
-		result, err := r.makeDesiredResources(release)
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
-		if len(result) != 1 {
-			t.Fatalf("expected 1, got %d", len(result))
-		}
-
-		lbls := result[0].GetLabels()
 		checks := map[string]string{
 			labels.LabelKeyManagedBy:                 ControllerName,
 			labels.LabelKeyRenderedReleaseResourceID: "res-configmap",
@@ -1382,10 +1373,58 @@ func TestMakeDesiredResources(t *testing.T) {
 			labels.LabelKeyRenderedReleaseName:       "my-release",
 			labels.LabelKeyRenderedReleaseNamespace:  "cp-ns",
 		}
-		for key, want := range checks {
-			if got := lbls[key]; got != want {
-				t.Errorf("label %s: expected %q, got %q", key, want, got)
+		for _, legacyKeys := range []bool{false, true} {
+			labels.SetLegacyKeys(legacyKeys)
+			result, err := r.makeDesiredResources(release)
+			labels.SetLegacyKeys(false)
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
 			}
+			if len(result) != 1 {
+				t.Fatalf("expected 1, got %d", len(result))
+			}
+
+			lbls := result[0].GetLabels()
+			for key, want := range checks {
+				if got := lbls[key]; got != want {
+					t.Errorf("label %s: expected %q, got %q", key, want, got)
+				}
+				legacyWant := ""
+				if legacyKeys {
+					legacyWant = want
+				}
+				if got := lbls[labels.Legacy(key)]; got != legacyWant {
+					t.Errorf("legacy keys %t: label %s: expected %q, got %q", legacyKeys, labels.Legacy(key), legacyWant, got)
+				}
+			}
+		}
+	})
+
+	t.Run("objects are applied as rendered whatever the phase label", func(t *testing.T) {
+		release := &openchoreov1alpha1.RenderedRelease{
+			ObjectMeta: metav1.ObjectMeta{
+				Name: "r", Namespace: "ns", UID: "uid",
+				Labels: map[string]string{labels.LabelKeyLabelMigrationPhase: "legacy"},
+			},
+			Spec: openchoreov1alpha1.RenderedReleaseSpec{
+				Resources: []openchoreov1alpha1.RenderedManifest{{
+					ID:     "rule",
+					Object: &runtime.RawExtension{Raw: []byte(`{"apiVersion":"openriti.dev/v1alpha1","kind":"ObservabilityAlertRule","metadata":{"name":"rule","labels":{"openriti.dev/component":"web"}}}`)},
+				}},
+			},
+		}
+		result, err := r.makeDesiredResources(release)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got := result[0].GetAPIVersion(); got != "openriti.dev/v1alpha1" {
+			t.Errorf("apiVersion: expected openriti.dev/v1alpha1, got %q", got)
+		}
+		if got := result[0].GetLabels()["openriti.dev/component"]; got != "web" {
+			t.Errorf("rendered label: expected web, got %q", got)
+		}
+		if _, ok := result[0].GetLabels()["openchoreo.dev/component"]; ok {
+			t.Error("rendered labels are not given a second key")
 		}
 	})
 
@@ -2004,6 +2043,9 @@ func TestBuildResourceStatusReadsDesiredVersionAndNamespace(t *testing.T) {
 // has none and the list response names its own, so the controller stamps them
 // rather than rely on each plane client to.
 func TestListLiveResourcesByGVKsStampsListedGVK(t *testing.T) {
+	// On a migrated install, objects are listed by the openchoreo.dev keys OpenChoreo set.
+	labels.SetLegacyKeys(true)
+	t.Cleanup(func() { labels.SetLegacyKeys(false) })
 	ctx := context.Background()
 	release := &openchoreov1alpha1.RenderedRelease{ObjectMeta: metav1.ObjectMeta{UID: "rr-uid-1"}}
 	configMapGVK := schema.GroupVersionKind{Version: "v1", Kind: "ConfigMap"}

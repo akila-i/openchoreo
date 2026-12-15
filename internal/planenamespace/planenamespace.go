@@ -43,8 +43,8 @@ func (k Kind) Name(cpNamespace string) string {
 	return k.prefix + cpNamespace
 }
 
-// Labels returns the labels that identify the plane namespace of cpNamespace, under both the
-// openriti.dev and the openchoreo.dev keys.
+// Labels returns the labels that identify the plane namespace of cpNamespace, also under the
+// openchoreo.dev keys on a migrated install.
 func (k Kind) Labels(cpNamespace string) map[string]string {
 	return labels.WithLegacy(map[string]string{
 		k.marker:                     labels.LabelValueTrue,
@@ -53,11 +53,12 @@ func (k Kind) Labels(cpNamespace string) map[string]string {
 }
 
 // selector selects the plane namespaces of cpNamespace. OpenChoreo labeled them with the
-// openchoreo.dev keys only, so those are the ones every plane namespace carries.
+// openchoreo.dev keys only, so on a migrated install those are the ones every plane namespace
+// carries.
 func (k Kind) selector(cpNamespace string) client.MatchingLabels {
 	return client.MatchingLabels{
-		labels.Legacy(k.marker):                     labels.LabelValueTrue,
-		labels.Legacy(labels.LabelKeyNamespaceName): cpNamespace,
+		labels.SelectorKey(k.marker):                     labels.LabelValueTrue,
+		labels.SelectorKey(labels.LabelKeyNamespaceName): cpNamespace,
 	}
 }
 
@@ -71,8 +72,9 @@ func (k Kind) Ensure(ctx context.Context, planeClient client.Client, cpNamespace
 	ns := &corev1.Namespace{}
 	err := planeClient.Get(ctx, client.ObjectKey{Name: name}, ns)
 	if apierrors.IsNotFound(err) {
-		want[labels.LabelKeyCreatedBy] = createdBy
-		want[labels.Legacy(labels.LabelKeyCreatedBy)] = createdBy
+		for key, value := range labels.WithLegacy(map[string]string{labels.LabelKeyCreatedBy: createdBy}) {
+			want[key] = value
+		}
 		ns = &corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: name, Labels: want}}
 		if err := planeClient.Create(ctx, ns); err != nil && !apierrors.IsAlreadyExists(err) {
 			return fmt.Errorf("failed to create namespace %s: %w", name, err)
@@ -123,7 +125,7 @@ func Sweep(ctx context.Context, planeClient client.Client, cached, live client.R
 	var deleted []string
 	var errs []error
 	for _, k := range kinds {
-		err := forEach(ctx, planeClient, map[string]string{labels.Legacy(k.marker): labels.LabelValueTrue}, func(ns *corev1.Namespace) error {
+		err := forEach(ctx, planeClient, map[string]string{labels.SelectorKey(k.marker): labels.LabelValueTrue}, func(ns *corev1.Namespace) error {
 			cpNamespace := labels.Get(ns.Labels, labels.LabelKeyNamespaceName)
 			if cpNamespace == "" {
 				return nil

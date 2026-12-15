@@ -20,6 +20,13 @@ global:
   commonLabels: {}
 
   # @schema
+  # type: boolean
+  # description: Also write, and match on, the openchoreo.dev label keys OpenChoreo used. openriti-migrate sets it on an install migrated from OpenChoreo. Turn it off in the migration's final step, together with the other planes. Leave it off on a fresh install.
+  # default: false
+  # @schema
+  legacyLabelKeys: false
+
+  # @schema
   # type: string
   # description: Registry override for all first-party container images. When set, it replaces the registry host of each image repository. May include a path (e.g. registry.example.com/ghcr.io) for path-preserving mirrors. Empty uses each image's default registry.
   # default: ""
@@ -191,7 +198,7 @@ features:
   referencedConfigRollout:
     # @schema
     # type: boolean
-    # description: Limit the configuration changes that restart a component's pods to the ConfigMaps, Secrets and ExternalSecrets their pod template references, instead of any change to the component's rendered resources, such as a Service, HTTPRoute or HorizontalPodAutoscaler. Also enables the openchoreo.dev/restart-on-change annotation, which lets ComponentType and Trait authors include or exclude a resource. Changes to the pod template itself, such as a new image, still roll out the pods. Turning it on does not restart pods by itself.
+    # description: Limit the configuration changes that restart a component's pods to the ConfigMaps, Secrets and ExternalSecrets their pod template references, instead of any change to the component's rendered resources, such as a Service, HTTPRoute or HorizontalPodAutoscaler. Also enables the openriti.dev/restart-on-change annotation, which lets ComponentType and Trait authors include or exclude a resource. Changes to the pod template itself, such as a new image, still roll out the pods. Turning it on does not restart pods by itself.
     # default: false
     # @schema
     enabled: false

@@ -138,10 +138,12 @@ Parameters:
   - The current Helm context (usually .)
 */}}
 {{- define "openriti-workflow-plane.platformIdentityLabels" -}}
-openchoreo.dev/plane: workflowplane
-openchoreo.dev/plane-id: {{ .Values.clusterAgent.planeID | default .Release.Name | quote }}
 openriti.dev/plane: workflowplane
 openriti.dev/plane-id: {{ .Values.clusterAgent.planeID | default .Release.Name | quote }}
+{{- if .Values.global.legacyLabelKeys }}
+openchoreo.dev/plane: workflowplane
+openchoreo.dev/plane-id: {{ .Values.clusterAgent.planeID | default .Release.Name | quote }}
+{{- end }}
 {{- end }}
 
 {{/*

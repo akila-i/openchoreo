@@ -138,10 +138,12 @@ Parameters:
   - The current Helm context (usually .)
 */}}
 {{- define "openriti-data-plane.platformIdentityLabels" -}}
-openchoreo.dev/plane: dataplane
-openchoreo.dev/plane-id: {{ .Values.clusterAgent.planeID | default .Release.Name | quote }}
 openriti.dev/plane: dataplane
 openriti.dev/plane-id: {{ .Values.clusterAgent.planeID | default .Release.Name | quote }}
+{{- if .Values.global.legacyLabelKeys }}
+openchoreo.dev/plane: dataplane
+openchoreo.dev/plane-id: {{ .Values.clusterAgent.planeID | default .Release.Name | quote }}
+{{- end }}
 {{- end }}
 
 {{/*
@@ -164,7 +166,18 @@ Parameters:
 {{- define "openriti-data-plane.gatewayInfrastructureLabels" -}}
 {{- $infra := .Values.gateway.infrastructure | default dict -}}
 {{- $platform := include "openriti-data-plane.platformIdentityLabels" . | fromYaml -}}
-{{- toYaml (merge (dict) $platform ($infra.labels | default dict)) -}}
+{{- $labels := merge (dict) $platform ($infra.labels | default dict) -}}
+{{- if .Values.global.legacyLabelKeys -}}
+{{- range $key, $value := $labels -}}
+{{- if hasPrefix "openriti.dev/" $key -}}
+{{- $legacy := printf "openchoreo.dev/%s" (trimPrefix "openriti.dev/" $key) -}}
+{{- if not (hasKey $labels $legacy) -}}
+{{- $_ := set $labels $legacy $value -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- toYaml $labels -}}
 {{- end }}
 
 {{/*

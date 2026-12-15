@@ -138,10 +138,12 @@ Parameters:
   - The current Helm context (usually .)
 */}}
 {{- define "openriti-observability-plane.platformIdentityLabels" -}}
-openchoreo.dev/plane: observabilityplane
-openchoreo.dev/plane-id: {{ .Values.clusterAgent.planeID | default .Release.Name | quote }}
 openriti.dev/plane: observabilityplane
 openriti.dev/plane-id: {{ .Values.clusterAgent.planeID | default .Release.Name | quote }}
+{{- if .Values.global.legacyLabelKeys }}
+openchoreo.dev/plane: observabilityplane
+openchoreo.dev/plane-id: {{ .Values.clusterAgent.planeID | default .Release.Name | quote }}
+{{- end }}
 {{- end }}
 
 {{/*

@@ -659,6 +659,17 @@ func (r *Reconciler) reconcileRelease(ctx context.Context, releaseBinding *openc
 
 	dataPlaneResources = append(dataPlaneResources, componentNetpols...)
 
+	if restartedAt := releaseBinding.Annotations[controller.AnnotationKeyRestartedAt]; restartedAt != "" {
+		for _, resource := range dataPlaneResources {
+			if err := controller.InjectRestartedAt(resource, controller.AnnotationKeyRestartedAt, restartedAt); err != nil {
+				msg := fmt.Sprintf("Failed to set the restart annotation: %v", err)
+				controller.MarkFalseCondition(releaseBinding, ConditionReleaseSynced,
+					ReasonRenderingFailed, msg)
+				return ctrl.Result{}, fmt.Errorf("failed to set the restart annotation: %w", err)
+			}
+		}
+	}
+
 	// Convert filtered dataplane resources to Release format
 	dataPlaneReleaseResources, err := r.convertToReleaseResources(dataPlaneResources)
 	if err != nil {
@@ -738,16 +749,8 @@ func (r *Reconciler) reconcileRelease(ctx context.Context, releaseBinding *openc
 		if line := releaseBinding.Spec.Owner.ReleaseLine; line != "" {
 			dataPlaneRelease.Labels[labels.LabelKeyReleaseLine] = line
 		}
-		labelphase.Propagate(releaseBinding, dataPlaneRelease.Labels)
-
-		if v, ok := releaseBinding.Annotations[controller.AnnotationKeyRestartedAt]; ok {
-			if dataPlaneRelease.Annotations == nil {
-				dataPlaneRelease.Annotations = map[string]string{}
-			}
-			dataPlaneRelease.Annotations[controller.AnnotationKeyRestartedAt] = v
-		} else {
-			delete(dataPlaneRelease.Annotations, controller.AnnotationKeyRestartedAt)
-		}
+		// The restart is rendered into the pod templates; releases from before carry it here.
+		delete(dataPlaneRelease.Annotations, controller.AnnotationKeyRestartedAt)
 
 		dataPlaneRelease.Spec = openchoreov1alpha1.RenderedReleaseSpec{
 			Owner: openchoreov1alpha1.RenderedReleaseOwner{
@@ -758,6 +761,9 @@ func (r *Reconciler) reconcileRelease(ctx context.Context, releaseBinding *openc
 			TargetPlane:     openchoreov1alpha1.TargetPlaneDataPlane,
 			Mode:            renderedrelease.ManageMode(dataPlaneRelease.Spec.Mode),
 			Resources:       dataPlaneReleaseResources,
+		}
+		if err := labelphase.Render(releaseBinding, dataPlaneRelease); err != nil {
+			return err
 		}
 
 		return controllerutil.SetControllerReference(releaseBinding, dataPlaneRelease, r.Scheme)
@@ -1058,7 +1064,6 @@ func (r *Reconciler) reconcileObservabilityRelease(
 			if line := releaseBinding.Spec.Owner.ReleaseLine; line != "" {
 				observabilityRelease.Labels[labels.LabelKeyReleaseLine] = line
 			}
-			labelphase.Propagate(releaseBinding, observabilityRelease.Labels)
 
 			observabilityRelease.Spec = openchoreov1alpha1.RenderedReleaseSpec{
 				Owner: openchoreov1alpha1.RenderedReleaseOwner{
@@ -1069,6 +1074,9 @@ func (r *Reconciler) reconcileObservabilityRelease(
 				TargetPlane:     openchoreov1alpha1.TargetPlaneObservabilityPlane,
 				Mode:            renderedrelease.ManageMode(observabilityRelease.Spec.Mode),
 				Resources:       observabilityPlaneReleaseResources,
+			}
+			if err := labelphase.Render(releaseBinding, observabilityRelease); err != nil {
+				return err
 			}
 
 			return controllerutil.SetControllerReference(releaseBinding, observabilityRelease, r.Scheme)
@@ -1213,7 +1221,8 @@ func withoutResources(resources, excluded []map[string]any) []map[string]any {
 // previousDataPlaneResources returns the resources of the existing dataplane Release of the
 // ReleaseBinding. It returns nil if the Release does not exist yet or is not controlled by the
 // ReleaseBinding, and skips resources that cannot be decoded. The Release is replaced after
-// rendering, so the render then goes ahead with what is available.
+// rendering, so the render then goes ahead with what is available. The resources are in the form
+// the pipeline renders, whichever label migration phase rendered them.
 func (r *Reconciler) previousDataPlaneResources(
 	ctx context.Context,
 	releaseBinding *openchoreov1alpha1.ReleaseBinding,
@@ -1243,7 +1252,7 @@ func (r *Reconciler) previousDataPlaneResources(
 			continue
 		}
 		if obj != nil {
-			resources = append(resources, obj)
+			resources = append(resources, labelphase.CanonicalForm(obj))
 		}
 	}
 	return resources, nil

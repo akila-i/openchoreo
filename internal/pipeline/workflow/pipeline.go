@@ -256,9 +256,9 @@ func (p *Pipeline) BuildCELContext(input *RenderInput) (map[string]any, error) {
 	// Enforced namespace
 	workflowNamespace := fmt.Sprintf("workflows-%s", input.Context.NamespaceName)
 
-	// Expose WorkflowRun labels to CEL context; default to empty map for safe access. Every
-	// openriti.dev label is also exposed under its openchoreo.dev key, which Workflows written
-	// for OpenChoreo read.
+	// Expose WorkflowRun labels to CEL context; default to empty map for safe access. On a
+	// migrated install, every openriti.dev label is also exposed under its openchoreo.dev key,
+	// which Workflows written for OpenChoreo read.
 	labels := oclabels.WithLegacy(input.Context.Labels)
 	if labels == nil {
 		labels = map[string]string{}

@@ -26,24 +26,24 @@ import (
 
 // buildHubbleFlowFilters returns the OR'd whitelist of FlowFilters used to follow
 // Hubble flows for components in the specified environment. The list contains two filters
-// so flows match when the matching pods are EITHER source OR destination. Pods carry the
-// openchoreo.dev keys in every label phase, so the filters use them.
+// so flows match when the matching pods are EITHER source OR destination. On a migrated install,
+// pods carry the openchoreo.dev keys in every label phase, so the filters use them.
 func buildHubbleFlowFilters(scope wirelogsScope) []*flow.FlowFilter {
 	parts := []string{
-		fmt.Sprintf("k8s:%s=%s", labels.Legacy(labels.LabelKeyNamespaceName), scope.namespace),
-		fmt.Sprintf("k8s:%s=%s", labels.Legacy(labels.LabelKeyEnvironmentName), scope.environment),
+		fmt.Sprintf("k8s:%s=%s", labels.SelectorKey(labels.LabelKeyNamespaceName), scope.namespace),
+		fmt.Sprintf("k8s:%s=%s", labels.SelectorKey(labels.LabelKeyEnvironmentName), scope.environment),
 	}
 	if scope.project != "" {
-		parts = append(parts, fmt.Sprintf("k8s:%s=%s", labels.Legacy(labels.LabelKeyProjectName), scope.project))
+		parts = append(parts, fmt.Sprintf("k8s:%s=%s", labels.SelectorKey(labels.LabelKeyProjectName), scope.project))
 	}
 	if scope.component != "" {
-		parts = append(parts, fmt.Sprintf("k8s:%s=%s", labels.Legacy(labels.LabelKeyComponentName), scope.component))
+		parts = append(parts, fmt.Sprintf("k8s:%s=%s", labels.SelectorKey(labels.LabelKeyComponentName), scope.component))
 		// The main line's pods carry no release line label.
 		if !scope.allReleaseLines {
 			if scope.releaseLine != "" {
-				parts = append(parts, fmt.Sprintf("k8s:%s=%s", labels.Legacy(labels.LabelKeyReleaseLine), scope.releaseLine))
+				parts = append(parts, fmt.Sprintf("k8s:%s=%s", labels.SelectorKey(labels.LabelKeyReleaseLine), scope.releaseLine))
 			} else {
-				parts = append(parts, "!k8s:"+labels.Legacy(labels.LabelKeyReleaseLine))
+				parts = append(parts, "!k8s:"+labels.SelectorKey(labels.LabelKeyReleaseLine))
 			}
 		}
 	}

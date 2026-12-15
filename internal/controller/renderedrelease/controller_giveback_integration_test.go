@@ -161,7 +161,7 @@ var _ = Describe("giving an object back", func() {
 		Expect(requests).To(HaveLen(2))
 		Expect(requests[0].query).To(Equal("fieldManager=renderedrelease-takeover"), "without force")
 		Expect(requests[0].body).To(MatchJSON(`{"apiVersion": "v1", "kind": "ConfigMap", "metadata": {
-			"name": "cm", "namespace": "give-back", "uid": "` + string(applied.GetUID()) + `", "labels": {"openriti.dev/claimed": "true", "openchoreo.dev/claimed": "true"}}}`))
+			"name": "cm", "namespace": "give-back", "uid": "` + string(applied.GetUID()) + `", "labels": {"openriti.dev/claimed": "true"}}}`))
 		Expect(isGiveBack(requests[1])).To(BeTrue())
 	})
 

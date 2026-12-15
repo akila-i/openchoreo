@@ -21,6 +21,13 @@ global:
   commonLabels: {}
 
   # @schema
+  # type: boolean
+  # description: Also write, and match on, the openchoreo.dev label keys OpenChoreo used. openriti-migrate sets it on an install migrated from OpenChoreo. Turn it off in the migration's final step, together with the other planes. Leave it off on a fresh install.
+  # default: false
+  # @schema
+  legacyLabelKeys: false
+
+  # @schema
   # type: string
   # description: Registry override for all first-party container images. When set, it replaces the registry host of each image repository. May include a path (e.g. registry.example.com/ghcr.io) for path-preserving mirrors. Empty uses each image's default registry.
   # default: ""
@@ -88,10 +95,9 @@ gateway:
     # properties: {}
     # additionalProperties:
     #   type: string
-    # default: {"openchoreo.dev/system-component": "gateway", "openriti.dev/system-component": "gateway"}
+    # default: {"openriti.dev/system-component": "gateway"}
     # @schema
     labels:
-      openchoreo.dev/system-component: gateway
       openriti.dev/system-component: gateway
 
   # @schema
@@ -439,7 +445,7 @@ clusterAgent:
   # description: |
   #   Logical plane identifier shared across multiple CRs connecting to the same physical plane.
   #   Ships as the literal "default"; falls back to Helm release name if set as "". Rendered as
-  #   the openchoreo.dev/plane-id pod label, so it must be a valid Kubernetes label value.
+  #   the openriti.dev/plane-id pod label, so it must be a valid Kubernetes label value.
   # default: default
   # pattern: "^(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?$"
   # maxLength: 63

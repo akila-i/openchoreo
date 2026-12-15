@@ -5,6 +5,7 @@ package labels
 
 import (
 	"strings"
+	"sync/atomic"
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
@@ -21,10 +22,44 @@ const (
 	// so the data plane objects and observability data of migrated objects keep their identity.
 	AnnotationKeyLegacyUID = "openriti.dev/legacy-uid"
 
-	// LabelKeyLabelMigrationPhase sets the label migration phase of a binding and of the
-	// RenderedRelease it produces. See the labelphase package.
+	// LabelKeyLabelMigrationPhase sets the label migration phase of a binding. Its
+	// RenderedReleases carry a copy, naming the phase they were rendered in. See the
+	// labelphase package.
 	LabelKeyLabelMigrationPhase = "openriti.dev/label-migration-phase"
 )
+
+// LegacyKeysFlag is the command line flag that sets SetLegacyKeys in the binaries that write or
+// match labels on the planes.
+const LegacyKeysFlag = "legacy-label-keys"
+
+// LegacyKeysUsage is the help text of LegacyKeysFlag.
+const LegacyKeysUsage = "Also write, and match on, the openchoreo.dev label keys. Set on an install " +
+	"migrated from OpenChoreo until the migration's final step."
+
+// legacyKeys is set on an install migrated from OpenChoreo.
+var legacyKeys atomic.Bool
+
+// SetLegacyKeys sets whether this install also writes, and matches on, the openchoreo.dev keys
+// OpenChoreo used. It is on for an install migrated from OpenChoreo until the migration's final
+// step, and off on a fresh install.
+func SetLegacyKeys(on bool) {
+	legacyKeys.Store(on)
+}
+
+// LegacyKeys reports whether this install also writes, and matches on, the openchoreo.dev keys.
+func LegacyKeys() bool {
+	return legacyKeys.Load()
+}
+
+// SelectorKey returns the key to select plane objects on: the openchoreo.dev key while the
+// install writes the legacy keys, which every object it labeled carries, else the openriti.dev
+// key.
+func SelectorKey(key string) string {
+	if LegacyKeys() {
+		return Legacy(key)
+	}
+	return key
+}
 
 // Legacy returns the openchoreo.dev key of an openriti.dev key. Other keys are returned as is.
 func Legacy(key string) string {
@@ -72,12 +107,20 @@ func Has(m map[string]string, key string) bool {
 	return ok
 }
 
-// WithLegacy returns a copy of m in which every openriti.dev key also has its openchoreo.dev
-// key. Objects written to a plane carry both, so that the selectors of OpenChoreo and of
-// observability modules that match the old keys keep matching.
+// WithLegacy returns a copy of m in which, while the install writes the legacy keys, every
+// openriti.dev key also has its openchoreo.dev key. Objects written to a plane of a migrated
+// install carry both, so that the selectors of OpenChoreo and of observability modules that
+// match the old keys keep matching.
 func WithLegacy(m map[string]string) map[string]string {
 	if m == nil {
 		return nil
+	}
+	if !LegacyKeys() {
+		out := make(map[string]string, len(m))
+		for k, v := range m {
+			out[k] = v
+		}
+		return out
 	}
 	out := make(map[string]string, len(m)*2)
 	for k, v := range m {

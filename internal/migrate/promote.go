@@ -7,9 +7,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
-	"time"
 
+	appsv1 "k8s.io/api/apps/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	apimeta "k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -22,9 +23,6 @@ import (
 	"github.com/openchoreo/openchoreo/internal/labelphase"
 	"github.com/openchoreo/openchoreo/internal/labels"
 )
-
-// AnnotationRetrigger is set on a RenderedRelease to make its controller apply it again.
-const AnnotationRetrigger = "openriti.dev/migrate-retrigger"
 
 // PromoteOptions selects the bindings to move and the phase to move them to.
 type PromoteOptions struct {
@@ -106,10 +104,23 @@ type promoteStep struct {
 	releases []*openchoreov1alpha1.RenderedRelease
 }
 
-// Promote moves the selected bindings to a label migration phase. Moving between hybrid and
-// new changes the selectors of workloads, which Kubernetes does not allow; for those the
-// workload is deleted with its pods orphaned and created again, and adopts them.
+// Promote moves the selected bindings to a label migration phase. The binding controllers then
+// render the releases of each binding in the phase. Moving between hybrid and new changes the
+// selectors of workloads, which Kubernetes does not allow; for those the workload is deleted
+// with its pods orphaned and created again from the release, and adopts them. Every phase but
+// native needs an install that writes the openchoreo.dev keys, and native one that does not.
 func (m *Migrator) Promote(ctx context.Context, opts PromoteOptions) error {
+	legacyKeys, err := m.installLegacyKeys(ctx)
+	if err != nil {
+		return err
+	}
+	labels.SetLegacyKeys(legacyKeys)
+	if !opts.Force && legacyKeys == (opts.Phase == labelphase.Native) {
+		if legacyKeys {
+			return fmt.Errorf("the controller manager runs with --%s: set global.legacyLabelKeys to false on every plane chart first", labels.LegacyKeysFlag)
+		}
+		return fmt.Errorf("the controller manager runs without --%s, which phase %s needs: set global.legacyLabelKeys on every plane chart", labels.LegacyKeysFlag, opts.Phase)
+	}
 	bindings, err := m.selectBindings(ctx, opts)
 	if err != nil {
 		return err
@@ -196,35 +207,57 @@ func (m *Migrator) promotionProblems(ctx context.Context, from labelphase.Phase,
 	return problems, nil
 }
 
-// promoteStep labels a binding and its releases with the phase, and recreates the workloads
-// whose selector it changes.
+// promoteStep labels a binding with the phase. When the phase changes the selectors of its
+// workloads, it waits for the binding to render its releases in the phase and recreates the
+// workloads. A binding already in the phase has its workloads recreated if a move to it was
+// interrupted.
 func (m *Migrator) promoteStep(ctx context.Context, s promoteStep, phase labelphase.Phase) error {
-	if s.from == phase && releasesInPhase(s.releases, phase) {
+	inPhase := s.from == phase && releasesInPhase(s.releases, phase)
+	if inPhase {
 		m.printf("%s is in phase %s", s.binding, phase)
-		return nil
+	} else {
+		m.printf("%s: %s -> %s", s.binding, s.from, phase)
 	}
-	m.printf("%s: %s -> %s", s.binding, s.from, phase)
 	if m.opts.DryRun {
 		return nil
 	}
-	if err := m.setPhase(ctx, s.binding.obj, phase); err != nil {
-		return fmt.Errorf("%s: %w", s.binding, err)
+	if !inPhase {
+		if err := m.setPhase(ctx, s.binding.obj, phase); err != nil {
+			return fmt.Errorf("%s: %w", s.binding, err)
+		}
+		if !selectorsChange(s.from, phase) {
+			return nil
+		}
 	}
 	for _, rr := range s.releases {
-		if err := m.setPhase(ctx, rr, phase); err != nil {
-			return fmt.Errorf("RenderedRelease %s: %w", objectKey(rr), err)
-		}
-		if !selectorsChange(s.from, phase) || rr.Spec.TargetPlane == targetPlaneObservability {
+		if rr.Spec.TargetPlane == targetPlaneObservability {
 			continue
 		}
-		if err := m.recreateWorkloads(ctx, rr, phase); err != nil {
-			return fmt.Errorf("RenderedRelease %s: %w", objectKey(rr), err)
+		rendered, err := m.waitRendered(ctx, rr, phase)
+		if err != nil {
+			return err
 		}
-		if err := m.retrigger(ctx, rr); err != nil {
+		if err := m.recreateWorkloads(ctx, rendered, phase); err != nil {
 			return fmt.Errorf("RenderedRelease %s: %w", objectKey(rr), err)
 		}
 	}
 	return nil
+}
+
+// waitRendered waits until the binding of a release rendered it in the phase, and returns it.
+func (m *Migrator) waitRendered(ctx context.Context, rr *openchoreov1alpha1.RenderedRelease, phase labelphase.Phase) (*openchoreov1alpha1.RenderedRelease, error) {
+	key := client.ObjectKeyFromObject(rr)
+	fresh := &openchoreov1alpha1.RenderedRelease{}
+	err := m.wait(ctx, "RenderedRelease "+key.String()+" to be rendered in phase "+string(phase), func(ctx context.Context) (bool, error) {
+		if err := m.cp.Get(ctx, key, fresh); err != nil {
+			return false, err
+		}
+		return labelphase.Of(fresh) == phase, nil
+	})
+	if err != nil {
+		return nil, fmt.Errorf("%w; once its binding renders, run promote again to recreate its workloads", err)
+	}
+	return fresh, nil
 }
 
 // waitSettled waits until a release applied the phase and its workloads rolled out.
@@ -249,24 +282,57 @@ func (m *Migrator) waitSettled(ctx context.Context, rr *openchoreov1alpha1.Rende
 }
 
 func phaseDistance(a, b labelphase.Phase) int {
-	rank := map[labelphase.Phase]int{labelphase.Legacy: 0, labelphase.Hybrid: 1, labelphase.New: 2}
-	d := rank[a] - rank[b]
+	d := slices.Index(labelphase.Phases, a) - slices.Index(labelphase.Phases, b)
 	if d < 0 {
 		d = -d
 	}
 	return d
 }
 
+// between returns the phase next to a on the way to b.
 func between(a, b labelphase.Phase) labelphase.Phase {
-	if a != labelphase.Hybrid && b != labelphase.Hybrid {
-		return labelphase.Hybrid
+	i := slices.Index(labelphase.Phases, a)
+	if slices.Index(labelphase.Phases, b) < i {
+		return labelphase.Phases[i-1]
 	}
-	return b
+	return labelphase.Phases[i+1]
 }
 
 // selectorsChange reports whether moving between two phases changes the keys selectors use.
 func selectorsChange(from, to labelphase.Phase) bool {
-	return (from == labelphase.New) != (to == labelphase.New)
+	return newSelectors(from) != newSelectors(to)
+}
+
+func newSelectors(p labelphase.Phase) bool {
+	return p == labelphase.New || p == labelphase.Native
+}
+
+// installLegacyKeys reports whether the relocated controller manager writes the openchoreo.dev
+// keys.
+func (m *Migrator) installLegacyKeys(ctx context.Context) (bool, error) {
+	moved, err := m.relocatedNamespaces(ctx)
+	if err != nil {
+		return false, err
+	}
+	newCP := moved[m.opts.ControlPlaneNamespace]
+	if newCP == "" {
+		return false, fmt.Errorf("relocate the control plane first")
+	}
+	d := &appsv1.Deployment{}
+	if err := m.cp.Get(ctx, client.ObjectKey{Namespace: newCP, Name: DefaultFreezeDeployments[0]}, d); err != nil {
+		return false, fmt.Errorf("controller manager in %s: %w", newCP, err)
+	}
+	for _, c := range d.Spec.Template.Spec.Containers {
+		if c.Name != managerContainer {
+			continue
+		}
+		for _, arg := range c.Args {
+			if arg == "--"+labels.LegacyKeysFlag || arg == "--"+labels.LegacyKeysFlag+"=true" {
+				return true, nil
+			}
+		}
+	}
+	return false, nil
 }
 
 func releasesInPhase(releases []*openchoreov1alpha1.RenderedRelease, phase labelphase.Phase) bool {
@@ -278,6 +344,7 @@ func releasesInPhase(releases []*openchoreov1alpha1.RenderedRelease, phase label
 	return true
 }
 
+// setPhase labels a binding with the phase.
 func (m *Migrator) setPhase(ctx context.Context, obj client.Object, phase labelphase.Phase) error {
 	body, err := json.Marshal(map[string]any{"metadata": map[string]any{
 		"labels": map[string]string{labels.LabelKeyLabelMigrationPhase: string(phase)},
@@ -297,19 +364,9 @@ func (m *Migrator) setPhase(ctx context.Context, obj client.Object, phase labelp
 	return nil
 }
 
-func (m *Migrator) retrigger(ctx context.Context, rr *openchoreov1alpha1.RenderedRelease) error {
-	body, err := json.Marshal(map[string]any{"metadata": map[string]any{
-		"annotations": map[string]string{AnnotationRetrigger: time.Now().UTC().Format(time.RFC3339Nano)},
-	}})
-	if err != nil {
-		return err
-	}
-	return m.cp.Patch(ctx, rr, client.RawPatch(types.MergePatchType, body), client.FieldOwner(FieldManager))
-}
-
-// recreateWorkloads deletes, with their pods orphaned, the workloads of a release whose
-// selector the phase changes, and applies them as the release would, so that they adopt the
-// pods again.
+// recreateWorkloads deletes, with their pods orphaned, the workloads of a release rendered in a
+// phase whose selector differs from the live one, and applies them as the release would, so
+// that they adopt the pods again.
 func (m *Migrator) recreateWorkloads(ctx context.Context, rr *openchoreov1alpha1.RenderedRelease, phase labelphase.Phase) error {
 	if rr.Spec.Mode == openchoreov1alpha1.RenderedReleaseModeObserve {
 		return nil
@@ -318,12 +375,7 @@ func (m *Migrator) recreateWorkloads(ctx context.Context, rr *openchoreov1alpha1
 	if err != nil {
 		return err
 	}
-	phased := rr.DeepCopy()
-	if phased.Labels == nil {
-		phased.Labels = map[string]string{}
-	}
-	phased.Labels[labels.LabelKeyLabelMigrationPhase] = string(phase)
-	desired, err := renderedrelease.DesiredResources(phased)
+	desired, err := renderedrelease.DesiredResources(rr)
 	if err != nil {
 		return err
 	}
@@ -365,8 +417,9 @@ func (m *Migrator) recreate(ctx context.Context, planeClient client.Client, rr *
 	obj := desired.DeepCopy()
 	if labels.Has(live.GetLabels(), labels.LabelKeyClaimed) {
 		objLabels := obj.GetLabels()
-		objLabels[labels.LabelKeyClaimed] = labels.Get(live.GetLabels(), labels.LabelKeyClaimed)
-		objLabels[labels.Legacy(labels.LabelKeyClaimed)] = labels.Get(live.GetLabels(), labels.LabelKeyClaimed)
+		for k, v := range labels.WithLegacy(map[string]string{labels.LabelKeyClaimed: labels.Get(live.GetLabels(), labels.LabelKeyClaimed)}) {
+			objLabels[k] = v
+		}
 		obj.SetLabels(objLabels)
 	}
 

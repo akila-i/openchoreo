@@ -223,9 +223,10 @@ func registerTools(s *mcpsdk.Server, handler *MCPHandler) {
 			"labels": stringProperty(
 				"Kubernetes label selector over the pod labels, as 'key=value' pairs joined by commas, " +
 					"where a comma means AND (the syntax 'kubectl -l' accepts). This is how a plane is selected: " +
-					"'openchoreo.dev/plane=controlplane' (or dataplane, workflowplane, observabilityplane), " +
-					"narrowed further with 'openchoreo.dev/plane-id=<planeID>'. Components OpenChoreo does not " +
-					"ship carry no plane label"),
+					"'openriti.dev/plane=controlplane' (or dataplane, workflowplane, observabilityplane), " +
+					"narrowed further with 'openriti.dev/plane-id=<planeID>'. Logs from before a migration from " +
+					"OpenChoreo carry the openchoreo.dev keys instead. Components OpenRiti does not ship carry " +
+					"no plane label"),
 			"start_time":    stringProperty("Start of time range in RFC3339 format (e.g., 2025-11-04T08:29:02.452Z)"),
 			"end_time":      stringProperty("End of time range in RFC3339 format (e.g., 2025-11-04T09:29:02.452Z)"),
 			"search_phrase": stringProperty("Text to search within log messages"),

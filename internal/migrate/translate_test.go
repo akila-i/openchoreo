@@ -85,6 +85,31 @@ func TestTranslateKeepsPhaseAndUnphasedKinds(t *testing.T) {
 	}
 }
 
+func TestTranslateRendersRestart(t *testing.T) {
+	old := legacyObject("RenderedRelease", "default", "api-dev", "u1")
+	old.SetAnnotations(map[string]string{"openchoreo.dev/restartedAt": "t1"})
+	old.Object["spec"] = map[string]any{"resources": []any{
+		map[string]any{"id": "web", "object": map[string]any{"apiVersion": "apps/v1", "kind": "Deployment", "metadata": map[string]any{"name": "web"}}},
+		map[string]any{"id": "svc", "object": map[string]any{"apiVersion": "v1", "kind": "Service", "metadata": map[string]any{"name": "web"}}},
+	}}
+
+	got := translate(old)
+
+	resources := got.Object["spec"].(map[string]any)["resources"].([]any)
+	web := resources[0].(map[string]any)["object"].(map[string]any)
+	annotations, _, _ := unstructured.NestedStringMap(web, "spec", "template", "metadata", "annotations")
+	assert.Equal(t, map[string]string{"openchoreo.dev/restartedAt": "t1"}, annotations, "OpenChoreo applied the restart there")
+	assert.NotContains(t, resources[1].(map[string]any)["object"], "spec")
+	oldWeb := old.Object["spec"].(map[string]any)["resources"].([]any)[0].(map[string]any)["object"].(map[string]any)
+	assert.NotContains(t, oldWeb, "spec", "the old object is not shared")
+
+	unrestarted := legacyObject("RenderedRelease", "default", "api-prod", "u2")
+	unrestarted.Object["spec"] = map[string]any{"resources": []any{
+		map[string]any{"id": "web", "object": map[string]any{"apiVersion": "apps/v1", "kind": "Deployment"}},
+	}}
+	assert.Equal(t, unrestarted.Object["spec"], translate(unrestarted).Object["spec"])
+}
+
 func TestTranslateOwnerRefs(t *testing.T) {
 	old := legacyObject("RenderedRelease", "default", "api-dev", "rr-uid")
 	old.SetOwnerReferences([]metav1.OwnerReference{

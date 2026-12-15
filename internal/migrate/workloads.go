@@ -19,6 +19,7 @@ import (
 
 	openchoreov1alpha1 "github.com/openchoreo/openchoreo/api/v1alpha1"
 	"github.com/openchoreo/openchoreo/internal/controller/renderedrelease"
+	oclabels "github.com/openchoreo/openchoreo/internal/labels"
 )
 
 // immutableSelectorKinds are the kinds whose spec.selector cannot change.
@@ -100,7 +101,7 @@ func (m *Migrator) releaseSettled(ctx context.Context, rr *openchoreov1alpha1.Re
 		if !renderedrelease.OwnedBy(live, rr) {
 			continue
 		}
-		if !containsLabels(live.GetLabels(), want.GetLabels()) {
+		if !carriesLabels(live.GetLabels(), want.GetLabels()) {
 			return false, desc + " does not carry the labels of the phase", nil
 		}
 		if !immutableSelectorKinds[want.GroupVersionKind().GroupKind()] {
@@ -111,7 +112,7 @@ func (m *Migrator) releaseSettled(ctx context.Context, rr *openchoreov1alpha1.Re
 		}
 		wantTemplate, _, _ := unstructured.NestedStringMap(want.Object, "spec", "template", "metadata", "labels")
 		liveTemplate, _, _ := unstructured.NestedStringMap(live.Object, "spec", "template", "metadata", "labels")
-		if !containsLabels(liveTemplate, wantTemplate) {
+		if !containsLabels(liveTemplate, wantTemplate) || hasStaleLegacyKeys(liveTemplate, wantTemplate) {
 			return false, desc + " has the pod template of another phase", nil
 		}
 		if reason := rolloutPending(live); reason != "" {
@@ -119,6 +120,31 @@ func (m *Migrator) releaseSettled(ctx context.Context, rr *openchoreov1alpha1.Re
 		}
 	}
 	return true, "", nil
+}
+
+// carriesLabels is containsLabels for the labels of an object. Until the OpenRiti controller
+// first applies an object, its tracking labels are only under the openchoreo.dev keys.
+func carriesLabels(have, want map[string]string) bool {
+	for k, v := range want {
+		if renderedrelease.IsTrackingLabel(k) && oclabels.Get(have, k) == v {
+			continue
+		}
+		if have[k] != v {
+			return false
+		}
+	}
+	return true
+}
+
+// hasStaleLegacyKeys reports whether have carries an openchoreo.dev key that want does not, as
+// the pod template of a workload not yet moved to the native phase does.
+func hasStaleLegacyKeys(have, want map[string]string) bool {
+	for k := range have {
+		if _, ok := want[k]; !ok && oclabels.IsLegacy(k) {
+			return true
+		}
+	}
+	return false
 }
 
 func containsLabels(have, want map[string]string) bool {

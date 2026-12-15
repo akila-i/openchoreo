@@ -149,7 +149,12 @@ func manifestKeys(resources []openchoreov1alpha1.RenderedManifest) (map[string]b
 			return nil, fmt.Errorf("failed to decode rendered resource %q: %w", res.ID, err)
 		}
 		kind := obj.GetKind()
-		if group := obj.GroupVersionKind().Group; group != "" {
+		group := obj.GroupVersionKind().Group
+		if group == openchoreov1alpha1.LegacyGroupVersion.Group {
+			// Releases in the legacy label migration phase hold OpenRiti kinds in the old group.
+			group = openchoreov1alpha1.GroupVersion.Group
+		}
+		if group != "" {
 			kind += "." + group
 		}
 		keys[fmt.Sprintf("%s %s/%s", kind, obj.GetNamespace(), obj.GetName())] = true

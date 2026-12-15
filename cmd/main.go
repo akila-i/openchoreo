@@ -72,6 +72,7 @@ import (
 	ciliumv2 "github.com/openchoreo/openchoreo/internal/dataplane/kubernetes/types/cilium.io/v2"
 	esv1 "github.com/openchoreo/openchoreo/internal/dataplane/kubernetes/types/externalsecrets/v1"
 	csisecretv1 "github.com/openchoreo/openchoreo/internal/dataplane/kubernetes/types/secretstorecsi/v1"
+	"github.com/openchoreo/openchoreo/internal/labels"
 	"github.com/openchoreo/openchoreo/internal/version"
 	authzrolebindingwebhook "github.com/openchoreo/openchoreo/internal/webhook/authzrolebinding"
 	clusterauthzrolebindingwebhook "github.com/openchoreo/openchoreo/internal/webhook/clusterauthzrolebinding"
@@ -430,11 +431,14 @@ func main() {
 	flag.BoolVar(&disableRenderedRelease, renderedrelease.DisableFlag, false,
 		"Leave out the RenderedRelease controller, so that releases are rendered but not applied to the planes. "+
 			"openriti-migrate sets it while it moves the gateways.")
+	var legacyLabelKeys bool
+	flag.BoolVar(&legacyLabelKeys, labels.LegacyKeysFlag, false, labels.LegacyKeysUsage)
 	opts := zap.Options{
 		Development: true,
 	}
 	opts.BindFlags(flag.CommandLine)
 	flag.Parse()
+	labels.SetLegacyKeys(legacyLabelKeys)
 
 	ctrl.SetLogger(zap.New(zap.UseFlagOptions(&opts)))
 

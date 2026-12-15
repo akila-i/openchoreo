@@ -124,11 +124,13 @@ func (r *Reconciler) emitRenderedRelease(
 			labels.LabelKeyProjectName:     binding.Spec.Owner.ProjectName,
 			labels.LabelKeyEnvironmentName: binding.Spec.Environment,
 		}
-		labelphase.Propagate(binding, rr.Labels)
 		if spec.Mode == openchoreov1alpha1.RenderedReleaseModeManage {
 			spec.Mode = renderedrelease.ManageMode(rr.Spec.Mode)
 		}
 		rr.Spec = spec
+		if err := labelphase.Render(binding, rr); err != nil {
+			return err
+		}
 		return controllerutil.SetControllerReference(binding, rr, r.Scheme)
 	})
 

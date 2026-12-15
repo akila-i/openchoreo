@@ -116,3 +116,23 @@ func TestHistoryOfReplicaSetIsEmpty(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, history)
 }
+
+func TestCarriesLabels(t *testing.T) {
+	want := map[string]string{"openriti.dev/managed-by": "renderedrelease-controller", "openriti.dev/component": "api"}
+	assert.True(t, carriesLabels(map[string]string{
+		"openchoreo.dev/managed-by": "renderedrelease-controller",
+		"openriti.dev/component":    "api",
+	}, want), "a tracking label OpenChoreo set")
+	assert.False(t, carriesLabels(map[string]string{
+		"openriti.dev/managed-by":  "renderedrelease-controller",
+		"openchoreo.dev/component": "api",
+	}, want), "a label of another phase")
+}
+
+func TestHasStaleLegacyKeys(t *testing.T) {
+	native := map[string]string{"openriti.dev/component": "api"}
+	assert.True(t, hasStaleLegacyKeys(hybridTemplate, native))
+	assert.False(t, hasStaleLegacyKeys(native, native))
+	assert.False(t, hasStaleLegacyKeys(hybridTemplate, hybridTemplate))
+	assert.False(t, hasStaleLegacyKeys(map[string]string{"app": "api", "openriti.dev/component": "api"}, native))
+}

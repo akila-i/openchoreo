@@ -17,6 +17,7 @@ import (
 
 	openchoreov1alpha1 "github.com/openchoreo/openchoreo/api/v1alpha1"
 	authz "github.com/openchoreo/openchoreo/internal/authz/core"
+	"github.com/openchoreo/openchoreo/internal/labels"
 	"github.com/openchoreo/openchoreo/internal/openchoreo-api/services"
 	"github.com/openchoreo/openchoreo/internal/openchoreo-api/services/testutil"
 )
@@ -134,11 +135,18 @@ func TestExecHandler_ComponentNotFound(t *testing.T) {
 
 func TestExecPodSelector(t *testing.T) {
 	require.Equal(t,
-		"openchoreo.dev/component=hello,openchoreo.dev/environment=development,openchoreo.dev/namespace=default,!openchoreo.dev/release-line",
+		"openriti.dev/component=hello,openriti.dev/environment=development,openriti.dev/namespace=default,!openriti.dev/release-line",
 		execPodSelector("default", "hello", "development", ""))
 	require.Equal(t,
-		"openchoreo.dev/component=hello,openchoreo.dev/environment=development,openchoreo.dev/namespace=default,openchoreo.dev/release-line=next",
+		"openriti.dev/component=hello,openriti.dev/environment=development,openriti.dev/namespace=default,openriti.dev/release-line=next",
 		execPodSelector("default", "hello", "development", "next"))
+
+	// On a migrated install, pods carry the openchoreo.dev keys in every label phase.
+	labels.SetLegacyKeys(true)
+	t.Cleanup(func() { labels.SetLegacyKeys(false) })
+	require.Equal(t,
+		"openchoreo.dev/component=hello,openchoreo.dev/environment=development,openchoreo.dev/namespace=default,!openchoreo.dev/release-line",
+		execPodSelector("default", "hello", "development", ""))
 }
 
 // The release line requested for exec reaches the ABAC context, so the audit record names it.

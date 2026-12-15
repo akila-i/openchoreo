@@ -28,7 +28,6 @@ import (
 	openchoreov1alpha1 "github.com/openchoreo/openchoreo/api/v1alpha1"
 	kubernetesClient "github.com/openchoreo/openchoreo/internal/clients/kubernetes"
 	"github.com/openchoreo/openchoreo/internal/controller"
-	"github.com/openchoreo/openchoreo/internal/labelphase"
 	"github.com/openchoreo/openchoreo/internal/labels"
 )
 
@@ -484,9 +483,6 @@ func DesiredResources(release *openchoreov1alpha1.RenderedRelease) ([]*unstructu
 func (r *Reconciler) makeDesiredResources(release *openchoreov1alpha1.RenderedRelease) ([]*unstructured.Unstructured, error) {
 	desiredObjects := make([]*unstructured.Unstructured, 0, len(release.Spec.Resources))
 
-	restartedAt := release.Annotations[controller.AnnotationKeyRestartedAt]
-	phase := labelphase.Of(release)
-
 	for _, resource := range release.Spec.Resources {
 		// Convert RawExtension to Unstructured
 		obj := &unstructured.Unstructured{}
@@ -494,55 +490,27 @@ func (r *Reconciler) makeDesiredResources(release *openchoreov1alpha1.RenderedRe
 			return nil, fmt.Errorf("failed to unmarshal resource %s: %w", resource.ID, err)
 		}
 
-		// Add tracking labels
+		// Add tracking labels. On a migrated install they are also under the openchoreo.dev
+		// keys, which OpenChoreo set and live resources are listed by.
 		resourceLabels := obj.GetLabels()
 		if resourceLabels == nil {
 			resourceLabels = make(map[string]string)
 		}
-		resourceLabels[labels.LabelKeyManagedBy] = ControllerName
-		resourceLabels[labels.LabelKeyRenderedReleaseResourceID] = resource.ID
-		resourceLabels[labels.LabelKeyRenderedReleaseUID] = string(labels.EffectiveUID(release))
-		resourceLabels[labels.LabelKeyRenderedReleaseName] = release.Name
-		resourceLabels[labels.LabelKeyRenderedReleaseNamespace] = release.Namespace
-
-		obj.SetLabels(resourceLabels)
-
-		if restartedAt != "" {
-			if err := injectRestartedAt(obj, restartedAt); err != nil {
-				return nil, fmt.Errorf("failed to inject restartedAt on resource %s: %w", resource.ID, err)
-			}
+		for k, v := range labels.WithLegacy(map[string]string{
+			labels.LabelKeyManagedBy:                 ControllerName,
+			labels.LabelKeyRenderedReleaseResourceID: resource.ID,
+			labels.LabelKeyRenderedReleaseUID:        string(labels.EffectiveUID(release)),
+			labels.LabelKeyRenderedReleaseName:       release.Name,
+			labels.LabelKeyRenderedReleaseNamespace:  release.Namespace,
+		}) {
+			resourceLabels[k] = v
 		}
-
-		labelphase.Transform(obj, phase)
+		obj.SetLabels(resourceLabels)
 
 		desiredObjects = append(desiredObjects, obj)
 	}
 
 	return desiredObjects, nil
-}
-
-// injectRestartedAt sets openriti.dev/restartedAt on the pod template of an
-// apps/v1 Deployment so a change to the value causes the data plane to perform
-// a rolling restart. It is a no-op for any other kind. Returns an error if the
-// manifest is malformed (e.g. annotations is not a string map), so the caller
-// can surface it instead of silently dropping the restart trigger.
-func injectRestartedAt(obj *unstructured.Unstructured, value string) error {
-	gvk := obj.GroupVersionKind()
-	if gvk.Group != appsAPIGroup || gvk.Kind != deploymentKind {
-		return nil
-	}
-	annotations, _, err := unstructured.NestedStringMap(obj.Object, "spec", "template", "metadata", "annotations")
-	if err != nil {
-		return fmt.Errorf("read pod template annotations: %w", err)
-	}
-	if annotations == nil {
-		annotations = map[string]string{}
-	}
-	annotations[controller.AnnotationKeyRestartedAt] = value
-	if err := unstructured.SetNestedStringMap(obj.Object, annotations, "spec", "template", "metadata", "annotations"); err != nil {
-		return fmt.Errorf("set pod template annotations: %w", err)
-	}
-	return nil
 }
 
 // makeDesiredNamespaces creates namespace objects from the desired resources with proper labels
@@ -753,12 +721,13 @@ func (r *Reconciler) listLiveResourcesByGVKs(ctx context.Context, planeClient cl
 			Kind:    gvk.Kind + "List", // e.g., "Deployment" -> "DeploymentList"
 		})
 
-		// Every phase labels applied objects with the openchoreo.dev keys, and OpenChoreo did
-		// too, so selecting on them finds the objects of every phase.
+		// On a migrated install, applied objects carry the tracking labels under the
+		// openchoreo.dev keys, as they did under OpenChoreo, so selecting on them finds the
+		// objects of every phase.
 		labelSelector := metav1.LabelSelector{
 			MatchLabels: map[string]string{
-				labels.Legacy(labels.LabelKeyManagedBy):          ControllerName,
-				labels.Legacy(labels.LabelKeyRenderedReleaseUID): string(labels.EffectiveUID(release)),
+				labels.SelectorKey(labels.LabelKeyManagedBy):          ControllerName,
+				labels.SelectorKey(labels.LabelKeyRenderedReleaseUID): string(labels.EffectiveUID(release)),
 			},
 		}
 		selector, err := metav1.LabelSelectorAsSelector(&labelSelector)

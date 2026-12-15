@@ -312,7 +312,6 @@ func (r *Reconciler) renderAndEmit(
 			labels.LabelKeyResourceName:    binding.Spec.Owner.ResourceName,
 			labels.LabelKeyEnvironmentName: binding.Spec.Environment,
 		}
-		labelphase.Propagate(binding, rr.Labels)
 		rr.Spec = openchoreov1alpha1.RenderedReleaseSpec{
 			Owner: openchoreov1alpha1.RenderedReleaseOwner{
 				ProjectName:  binding.Spec.Owner.ProjectName,
@@ -322,6 +321,9 @@ func (r *Reconciler) renderAndEmit(
 			TargetPlane:     openchoreov1alpha1.TargetPlaneDataPlane,
 			Mode:            renderedrelease.ManageMode(rr.Spec.Mode),
 			Resources:       manifests,
+		}
+		if err := labelphase.Render(binding, rr); err != nil {
+			return err
 		}
 		return controllerutil.SetControllerReference(binding, rr, r.Scheme)
 	})

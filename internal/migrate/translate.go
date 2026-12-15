@@ -13,13 +13,14 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 
 	openchoreov1alpha1 "github.com/openchoreo/openchoreo/api/v1alpha1"
+	"github.com/openchoreo/openchoreo/internal/controller"
 	"github.com/openchoreo/openchoreo/internal/labelphase"
 	"github.com/openchoreo/openchoreo/internal/labels"
 	"github.com/openchoreo/openchoreo/internal/legacyinput"
 )
 
-// phasedKinds are the kinds whose label migration phase decides how their objects are
-// rendered on the planes. Copies of them start in the legacy phase.
+// phasedKinds are the kinds that carry the label migration phase: bindings, whose phase decides
+// how their objects are rendered, and the releases they render. Copies start in the legacy phase.
 var phasedKinds = map[string]bool{
 	"ReleaseBinding":         true,
 	"EndpointReleaseBinding": true,
@@ -49,6 +50,9 @@ func translate(old *unstructured.Unstructured) *unstructured.Unstructured {
 		obj.Object[k] = runtimeDeepCopy(v)
 	}
 	obj.SetGroupVersionKind(schema.GroupVersionKind{Group: openchoreov1alpha1.GroupVersion.Group, Version: gvk.Version, Kind: gvk.Kind})
+	if gvk.Kind == "RenderedRelease" {
+		renderRestart(obj, old.GetAnnotations()[labels.Legacy(controller.AnnotationKeyRestartedAt)])
+	}
 	obj.SetName(old.GetName())
 	obj.SetNamespace(old.GetNamespace())
 
@@ -89,6 +93,26 @@ func translate(old *unstructured.Unstructured) *unstructured.Unstructured {
 		obj.SetFinalizers(finalizers)
 	}
 	return obj
+}
+
+// renderRestart writes the restart of an OpenChoreo release into the pod templates of its
+// Deployments, where OpenChoreo applied it: the release now applies its objects as they are.
+func renderRestart(release *unstructured.Unstructured, restartedAt string) {
+	if restartedAt == "" {
+		return
+	}
+	spec, _ := release.Object["spec"].(map[string]any)
+	resources, _ := spec["resources"].([]any)
+	for _, r := range resources {
+		manifest, _ := r.(map[string]any)
+		obj, ok := manifest["object"].(map[string]any)
+		if !ok {
+			continue
+		}
+		// OpenChoreo failed to apply an object whose annotations it could not set, so it is
+		// left as it is.
+		_ = controller.InjectRestartedAt(obj, labels.Legacy(controller.AnnotationKeyRestartedAt), restartedAt)
+	}
 }
 
 // translateOwnerRefs returns the owner references of an old object, pointed at the copies of

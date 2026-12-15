@@ -87,6 +87,9 @@ func (m *Migrator) Verify(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	if on, err := m.installLegacyKeys(ctx); err == nil {
+		labels.SetLegacyKeys(on)
+	}
 	counts := map[labelphase.Phase]int{}
 	for _, b := range bindings {
 		phase := labelphase.Of(b.obj)
@@ -106,7 +109,8 @@ func (m *Migrator) Verify(ctx context.Context) error {
 			}
 		}
 	}
-	m.printf("bindings by phase: legacy %d, hybrid %d, new %d", counts[labelphase.Legacy], counts[labelphase.Hybrid], counts[labelphase.New])
+	m.printf("bindings by phase: legacy %d, hybrid %d, new %d, native %d",
+		counts[labelphase.Legacy], counts[labelphase.Hybrid], counts[labelphase.New], counts[labelphase.Native])
 	if len(problems) > 0 {
 		return fmt.Errorf("%d problems:\n  %s", len(problems), strings.Join(problems, "\n  "))
 	}

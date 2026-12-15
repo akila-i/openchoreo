@@ -62,6 +62,9 @@ spec:
         - --server-url={{ .Values.clusterAgent.serverUrl }}
         - --plane-type={{ .Values.clusterAgent.planeType }}
         - --plane-id={{ .Values.clusterAgent.planeID | default .Release.Name }}
+        {{- if .Values.global.legacyLabelKeys }}
+        - --legacy-label-keys
+        {{- end }}
         - --client-cert=/certs/tls.crt
         - --client-key=/certs/tls.key
         - --server-ca=/ca-certs/ca.crt

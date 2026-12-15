@@ -38,6 +38,10 @@ type Config struct {
 	// ResourceTree defines how the release resource tree walks from a root
 	// workload resource down to its children.
 	ResourceTree ResourceTreeConfig `koanf:"resource_tree"`
+
+	// LegacyLabelKeys also writes, and matches on, the openchoreo.dev label keys.
+	// See labels.SetLegacyKeys.
+	LegacyLabelKeys bool `koanf:"legacy_label_keys"`
 }
 
 // Defaults returns the default configuration.
@@ -61,6 +65,7 @@ var flagMappings = map[string]string{
 	"server-bind-address": "server.bind_address",
 	"server-port":         "server.port",
 	"log-level":           "logging.level",
+	"legacy-label-keys":   "legacy_label_keys",
 }
 
 // NewLoader creates a configuration loader with all sources loaded.
