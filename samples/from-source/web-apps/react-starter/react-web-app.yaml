@@ -31,7 +31,7 @@ spec:
           value: "build"
         - name: BP_WEB_SERVER_ENABLE_PUSH_STATE
           value: "true"
-        - name: PORT # Overrides listening port. paketo-buildpack/nginx defaults to 8080
+        - name: BPE_PORT # Sets PORT at runtime. paketo-buildpacks/nginx listens on 8080 by default
           value: "80"
 
 ---
@@ -61,5 +61,5 @@ spec:
           value: "build"
         - name: BP_WEB_SERVER_ENABLE_PUSH_STATE
           value: "true"
-        - name: PORT
+        - name: BPE_PORT
           value: "80"
