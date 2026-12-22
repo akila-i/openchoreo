@@ -92,8 +92,8 @@ This will create the cluster, build all components, load images, and install Ope
 
    Or check individual plane pods:
    ```sh
-   kubectl --context k3d-openriti-dev get pods -n openriti-control-plane
-   kubectl --context k3d-openriti-dev get pods -n openriti-data-plane
+   kubectl --context k3d-openriti get pods -n openriti-control-plane
+   kubectl --context k3d-openriti get pods -n openriti-data-plane
    ```
 
 7. Run controller manager locally (for development):
@@ -103,13 +103,13 @@ This will create the cluster, build all components, load images, and install Ope
    - First, remove the webhook registrations. Otherwise the API server rejects writes while the in-cluster controller is down:
    ```sh
    helm upgrade openriti-control-plane install/helm/openriti-control-plane \
-     --kube-context k3d-openriti-dev -n openriti-control-plane --reuse-values \
+     --kube-context k3d-openriti -n openriti-control-plane --reuse-values \
      --set-string controllerManager.manager.env.enableWebhooks=false
    ```
 
    - Next, scale down the existing controller deployment:
    ```sh
-   kubectl --context k3d-openriti-dev -n openriti-control-plane scale deployment controller-manager --replicas=0
+   kubectl --context k3d-openriti -n openriti-control-plane scale deployment controller-manager --replicas=0
    ```
 
    - Then, run the manager with webhooks disabled:
